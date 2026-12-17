@@ -1,0 +1,621 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "name": "captures",
+  "title": "Captures",
+  "description": "Table with encounters of ringed birds: one row per bird ringed, recaptured, resighted or recovered. Maps to a Darwin Core Occurrence; measurements and scores go to Extended MeasurementOrFact.",
+  "fields": [
+    {
+      "name": "capture_id",
+      "description": "Unique identifier of the encounter. Keep it stable between versions of the dataset.",
+      "type": "string",
+      "example": "C41796",
+      "constraints": { "required": true, "unique": true },
+      "dwc": "occurrenceID"
+    },
+    {
+      "name": "session_id",
+      "description": "Session in which the bird was caught. Empty for encounters outside a session (e.g. recoveries reported by the public).",
+      "type": "string",
+      "example": "S818",
+      "dwc": "eventID"
+    },
+    {
+      "name": "bird_id",
+      "description": "Identifier of the individual bird, the same on every encounter, also after a ring change. By default the EURING scheme code and the first ring number, joined by a colon.",
+      "type": "string",
+      "example": "GPN:K58415",
+      "constraints": { "required": true, "pattern": "^\\S+$" },
+      "dwc": "organismID"
+    },
+    {
+      "name": "ring_scheme",
+      "description": "EURING code of the scheme that issued the ring (e.g. `GPN` Kenya, `FPP` South Africa, `NAW` USA and Canada, `AAC` Australia).",
+      "type": "string",
+      "example": "GPN",
+      "constraints": { "required": true, "pattern": "^[A-Z]{3}$" }
+    },
+    {
+      "name": "ring_number",
+      "description": "Ring number as engraved, without spaces, dots or dashes.",
+      "type": "string",
+      "example": "K58415",
+      "constraints": { "required": true, "pattern": "^[A-Z0-9]+$" }
+    },
+    {
+      "name": "ring_action",
+      "description": "What happened to the ring at this encounter.",
+      "type": "string",
+      "example": "added",
+      "constraints": { "required": true, "enum": ["added", "present", "replaced", "removed", "unknown"] },
+      "vocabulary": "ring_action",
+      "categories": [
+        { "value": "added", "label": "ring added" },
+        { "value": "present", "label": "ring present" },
+        { "value": "replaced", "label": "ring replaced" },
+        { "value": "removed", "label": "ring removed" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "previous_ring_number",
+      "description": "Number of the ring that was replaced or removed.",
+      "type": "string",
+      "constraints": { "pattern": "^[A-Z0-9]+$" }
+    },
+    {
+      "name": "encounter_type",
+      "description": "Kind of encounter.",
+      "type": "string",
+      "example": "marking",
+      "constraints": { "required": true, "enum": ["marking", "recapture", "resighting", "recovery"] },
+      "vocabulary": "encounter_type",
+      "categories": [
+        { "value": "marking", "label": "first marking" },
+        { "value": "recapture", "label": "recapture" },
+        { "value": "resighting", "label": "resighting" },
+        { "value": "recovery", "label": "recovery" }
+      ]
+    },
+    {
+      "name": "datetime",
+      "description": "When the bird was caught (or the net round), seen or found. Required when `session_id` is empty; otherwise the session start is used. ISO 8601: a date (`2019-05-06`), or a date and time with its offset from UTC (`2019-05-06T07:30:00+03:00`). A recovery with an uncertain date may give a month (`2019-05`), a year or an interval (`2019-05-01/2019-05-10`). A time without an offset is not allowed.",
+      "type": "string",
+      "example": "2019-05-06T07:30:00+03:00",
+      "constraints": {
+        "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?(/\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?)?$"
+      },
+      "dwc": "eventDate"
+    },
+    {
+      "name": "site_id",
+      "description": "Site of the encounter; links to `sites`. Required when `session_id` is empty, or when the bird was encountered away from the session site.",
+      "type": "string",
+      "example": "L28",
+      "dwc": "locationID"
+    },
+    {
+      "name": "avibase_id",
+      "description": "Avibase taxon concept of the bird; links to `taxa`. Empty only if the species was not identified.",
+      "type": "string",
+      "example": "avibase-0E3C2C61",
+      "constraints": { "pattern": "^avibase-[0-9A-F]{8}$" },
+      "dwc": "taxonConceptID"
+    },
+    {
+      "name": "vitality",
+      "description": "Whether the bird was alive or dead.",
+      "type": "string",
+      "example": "alive",
+      "vocabulary": "vitality",
+      "dwc": "vitality",
+      "constraints": { "enum": ["alive", "dead", "unknown"] },
+      "categories": [
+        { "value": "alive", "label": "alive" },
+        { "value": "dead", "label": "dead" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "released",
+      "description": "Whether the bird was released (alive, at the place of capture or elsewhere).",
+      "type": "boolean",
+      "example": true
+    },
+    {
+      "name": "circumstances",
+      "description": "How the bird was encountered, mainly for recoveries.",
+      "type": "string",
+      "example": "ringer_capture",
+      "vocabulary": "circumstances",
+      "dwc": "causeOfDeath",
+      "constraints": {
+        "enum": ["ringer_capture", "field_reading", "found_dead", "shot", "predator", "collision", "trapped", "sick_or_injured", "other", "unknown"]
+      },
+      "categories": [
+        { "value": "ringer_capture", "label": "caught by a ringer" },
+        { "value": "field_reading", "label": "mark read in the field" },
+        { "value": "found_dead", "label": "found dead" },
+        { "value": "shot", "label": "shot or hunted" },
+        { "value": "predator", "label": "taken by a predator" },
+        { "value": "collision", "label": "collision" },
+        { "value": "trapped", "label": "trapped or caught deliberately" },
+        { "value": "sick_or_injured", "label": "sick or injured" },
+        { "value": "other", "label": "other" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "manipulation",
+      "description": "What was done to the bird beyond ringing and measuring, or its origin. Several values separated by commas.",
+      "type": "string",
+      "example": "sampled",
+      "vocabulary": "manipulation",
+      "multiple": true,
+      "constraints": {
+        "pattern": "^(hand_reared|captive_bred|rehabilitated|held_captive|translocated|sampled|cleaned|experiment|ringing_accident|euthanised)(,(hand_reared|captive_bred|rehabilitated|held_captive|translocated|sampled|cleaned|experiment|ringing_accident|euthanised))*$"
+      }
+    },
+    {
+      "name": "life_stage",
+      "description": "Plumage-based life stage. Filled from plumage age systems (RSEA, SAFRING 1–4) and from the pullus code of calendar-year systems.",
+      "type": "string",
+      "example": "adult",
+      "vocabulary": "life_stage",
+      "dwc": "lifeStage",
+      "constraints": { "enum": ["pullus", "juvenile", "immature", "subadult", "adult", "full_grown", "unknown"] },
+      "categories": [
+        { "value": "pullus", "label": "pullus" },
+        { "value": "juvenile", "label": "juvenile" },
+        { "value": "immature", "label": "immature" },
+        { "value": "subadult", "label": "subadult" },
+        { "value": "adult", "label": "adult" },
+        { "value": "full_grown", "label": "full-grown" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "calendar_year",
+      "description": "Calendar year of life: 1 = hatched this calendar year, 2 = hatched last calendar year, … Filled from calendar-year systems (EURING, North America).",
+      "type": "integer",
+      "example": 2,
+      "constraints": { "minimum": 1 }
+    },
+    {
+      "name": "calendar_year_exact",
+      "description": "`true` if the bird is in exactly `calendar_year`; `false` if it is in that year or older (e.g. EURING 4, BBL AHY).",
+      "type": "boolean",
+      "example": false
+    },
+    {
+      "name": "age_years_min",
+      "description": "Minimum age in years since hatching, when the scheme records age in years (ABBBS, New Zealand, SAFRING 5–9).",
+      "type": "number",
+      "example": 1,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "age_years_max",
+      "description": "Maximum age in years since hatching; empty when open-ended (e.g. ABBBS `2+`).",
+      "type": "number",
+      "example": 2,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "molt_cycle",
+      "description": "Molt-cycle code (Wolfe-Ryder-Pyle), e.g. `FCF`, `SCB`, `DCB`.",
+      "type": "string",
+      "example": "DCB",
+      "constraints": { "pattern": "^[A-Z0-9]{2,4}$" }
+    },
+    {
+      "name": "age_method",
+      "description": "How the age was determined.",
+      "type": "string",
+      "example": "plumage",
+      "vocabulary": "age_method",
+      "constraints": { "enum": ["plumage", "skull", "eye_colour", "known_age", "other"] },
+      "categories": [
+        { "value": "plumage", "label": "plumage" },
+        { "value": "skull", "label": "skull ossification" },
+        { "value": "eye_colour", "label": "iris colour" },
+        { "value": "known_age", "label": "known age" },
+        { "value": "other", "label": "other" }
+      ]
+    },
+    {
+      "name": "sex",
+      "description": "Sex of the bird. Empty when not recorded.",
+      "type": "string",
+      "example": "female",
+      "vocabulary": "sex",
+      "dwc": "sex",
+      "constraints": { "enum": ["male", "female", "unknown"] },
+      "categories": [
+        { "value": "male", "label": "male" },
+        { "value": "female", "label": "female" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "sex_certainty",
+      "description": "Certainty of the sex.",
+      "type": "string",
+      "example": "certain",
+      "vocabulary": "sex_certainty",
+      "constraints": { "enum": ["certain", "probable"] },
+      "categories": [
+        { "value": "certain", "label": "certain" },
+        { "value": "probable", "label": "probable" }
+      ]
+    },
+    {
+      "name": "sex_method",
+      "description": "How the sex was determined.",
+      "type": "string",
+      "example": "brood_patch",
+      "vocabulary": "sex_method",
+      "constraints": {
+        "enum": ["plumage", "size", "brood_patch", "cloacal_protuberance", "behaviour", "dna", "internal", "known_sex", "other"]
+      },
+      "categories": [
+        { "value": "plumage", "label": "plumage" },
+        { "value": "size", "label": "size" },
+        { "value": "brood_patch", "label": "brood patch" },
+        { "value": "cloacal_protuberance", "label": "cloacal protuberance" },
+        { "value": "behaviour", "label": "behaviour" },
+        { "value": "dna", "label": "DNA" },
+        { "value": "internal", "label": "internal examination" },
+        { "value": "known_sex", "label": "known sex" },
+        { "value": "other", "label": "other" }
+      ]
+    },
+    {
+      "name": "wing",
+      "description": "Wing length in mm.",
+      "type": "number",
+      "example": 64.5,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: wing length (P01 SPWLXX01)"
+    },
+    {
+      "name": "wing_method",
+      "description": "How the wing was measured.",
+      "type": "string",
+      "example": "maximum_chord",
+      "vocabulary": "wing_method",
+      "constraints": { "enum": ["maximum_chord", "natural_chord", "unknown"] },
+      "categories": [
+        { "value": "maximum_chord", "label": "maximum chord" },
+        { "value": "natural_chord", "label": "natural chord" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "p8",
+      "description": "Length of the 8th primary (numbered descendantly) in mm.",
+      "type": "number",
+      "example": 48,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "tarsus",
+      "description": "Tarsus length in mm.",
+      "type": "number",
+      "example": 21.3,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: tarsus length (P01 SPTLXX01)"
+    },
+    {
+      "name": "tarsus_method",
+      "description": "How the tarsus was measured.",
+      "type": "string",
+      "example": "maximum",
+      "vocabulary": "tarsus_method",
+      "constraints": { "enum": ["maximum", "minimum", "with_toe", "notch_to_folded_foot", "esf", "unknown"] },
+      "categories": [
+        { "value": "maximum", "label": "maximum" },
+        { "value": "minimum", "label": "minimum" },
+        { "value": "with_toe", "label": "tarsus and toe" },
+        { "value": "notch_to_folded_foot", "label": "notch to folded foot" },
+        { "value": "esf", "label": "ESF" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "bill",
+      "description": "Bill length in mm.",
+      "type": "number",
+      "example": 13.1,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: bill length (P01 SPCLXX01)"
+    },
+    {
+      "name": "bill_method",
+      "description": "How the bill was measured.",
+      "type": "string",
+      "example": "to_skull",
+      "vocabulary": "bill_method",
+      "constraints": {
+        "enum": ["to_skull", "to_feathers", "to_nostril", "to_nostril_proximal", "to_cere", "to_gape", "unknown"]
+      },
+      "categories": [
+        { "value": "to_skull", "label": "to skull" },
+        { "value": "to_feathers", "label": "to feathers" },
+        { "value": "to_nostril", "label": "to nostril" },
+        { "value": "to_nostril_proximal", "label": "to proximal nostril" },
+        { "value": "to_cere", "label": "to cere" },
+        { "value": "to_gape", "label": "to gape" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "head",
+      "description": "Head and bill length in mm.",
+      "type": "number",
+      "example": 32.4,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: head length (P01 SPHLXX01)"
+    },
+    {
+      "name": "tail",
+      "description": "Tail length in mm.",
+      "type": "number",
+      "example": 55,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: tail length (P01 TAILEN01)"
+    },
+    {
+      "name": "mass",
+      "description": "Body mass in g.",
+      "type": "number",
+      "example": 19.6,
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: body mass (P01 SPWGXX01)"
+    },
+    {
+      "name": "fat_score",
+      "description": "Fat score on the scale given in `fat_scale`.",
+      "type": "number",
+      "example": 2,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "fat_scale",
+      "description": "Scale of `fat_score`.",
+      "type": "string",
+      "example": "kaiser_1993",
+      "vocabulary": "fat_scale",
+      "constraints": { "enum": ["kaiser_1993", "euring_bwg", "euring_esf", "euring_baltic", "maps", "ngulia", "other"] },
+      "categories": [
+        { "value": "kaiser_1993", "label": "Kaiser 1993 (0–8)" },
+        { "value": "euring_bwg", "label": "EURING B (BWG)" },
+        { "value": "euring_esf", "label": "EURING E (ESF)" },
+        { "value": "euring_baltic", "label": "EURING P (Operation Baltic)" },
+        { "value": "maps", "label": "MAPS (0–7)" },
+        { "value": "ngulia", "label": "Ngulia (0–4)" },
+        { "value": "other", "label": "other" }
+      ]
+    },
+    {
+      "name": "muscle_score",
+      "description": "Pectoral muscle score on the scale given in `muscle_scale`.",
+      "type": "number",
+      "example": 2,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "muscle_scale",
+      "description": "Scale of `muscle_score`.",
+      "type": "string",
+      "example": "euring",
+      "vocabulary": "muscle_scale",
+      "constraints": { "enum": ["euring", "other"] },
+      "categories": [
+        { "value": "euring", "label": "EURING (0–3)" },
+        { "value": "other", "label": "other" }
+      ]
+    },
+    {
+      "name": "brood_patch",
+      "description": "Brood patch score on the scale given in `brood_patch_scale`.",
+      "type": "integer",
+      "example": 2,
+      "constraints": { "minimum": 0 },
+      "dwc": "reproductiveCondition"
+    },
+    {
+      "name": "brood_patch_scale",
+      "description": "Scale of `brood_patch`.",
+      "type": "string",
+      "example": "rsea",
+      "vocabulary": "brood_patch_scale",
+      "constraints": { "enum": ["rsea", "maps", "euring", "other"] },
+      "categories": [
+        { "value": "rsea", "label": "RSEA (0–2)" },
+        { "value": "maps", "label": "MAPS (0–5)" },
+        { "value": "euring", "label": "EURING" },
+        { "value": "other", "label": "other" }
+      ]
+    },
+    {
+      "name": "primary_moult",
+      "description": "Primary moult score: one digit (0 old … 5 new) per primary, innermost first. Ten digits; nine-primaried species may give nine.",
+      "type": "string",
+      "example": "5555432100",
+      "constraints": { "pattern": "^[0-5]{9,10}$" }
+    },
+    {
+      "name": "secondary_moult",
+      "description": "Secondary moult score, one digit (0–5) per feather, outermost first.",
+      "type": "string",
+      "constraints": { "pattern": "^[0-5]+$" }
+    },
+    {
+      "name": "tertial_moult",
+      "description": "Tertial moult score, one digit (0–5) per feather.",
+      "type": "string",
+      "constraints": { "pattern": "^[0-5]+$" }
+    },
+    {
+      "name": "tail_moult",
+      "description": "Tail moult score, one digit (0–5) per feather, or `9` for moulting without a score.",
+      "type": "string",
+      "constraints": { "pattern": "^([0-5]+|9)$" }
+    },
+    {
+      "name": "body_moult",
+      "description": "Body moult as written by the scheme (e.g. RSEA three digits for head, body and wing coverts).",
+      "type": "string",
+      "constraints": { "pattern": "^[0-9]+$" }
+    },
+    {
+      "name": "catching_method",
+      "description": "Catching method, when different from the session's. `not_caught` for resightings and most recoveries.",
+      "type": "string",
+      "example": "mist_net",
+      "vocabulary": "catching_method",
+      "dwc": "samplingProtocol",
+      "constraints": {
+        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "not_caught", "unknown"]
+      },
+      "categories": [
+        { "value": "mist_net", "label": "mist net" },
+        { "value": "trap", "label": "trap" },
+        { "value": "clap_net", "label": "clap net" },
+        { "value": "cannon_net", "label": "cannon or rocket net" },
+        { "value": "hand", "label": "by hand" },
+        { "value": "nest", "label": "on the nest" },
+        { "value": "dazzling", "label": "dazzling" },
+        { "value": "round_up", "label": "round-up" },
+        { "value": "snare", "label": "snare" },
+        { "value": "other", "label": "other" },
+        { "value": "not_caught", "label": "not caught" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "net_id",
+      "description": "Net (or trap) in which the bird was caught: a `net_id` of `nets` when that table is present, otherwise the net as written on the sheet.",
+      "type": "string",
+      "example": "L17:N04",
+      "links_to": {
+        "resource": "nets",
+        "field": "net_id"
+      }
+    },
+    {
+      "name": "marks",
+      "description": "Marks other than the metal ring present on the bird after the encounter. Several values separated by commas.",
+      "type": "string",
+      "example": "colour_ring",
+      "vocabulary": "marks",
+      "multiple": true,
+      "constraints": {
+        "pattern": "^(colour_ring|flag|wing_tag|nasal_saddle|collar|dye|radio|gps|geolocator|pit_tag|other)(,(colour_ring|flag|wing_tag|nasal_saddle|collar|dye|radio|gps|geolocator|pit_tag|other))*$"
+      }
+    },
+    {
+      "name": "colour_marks",
+      "description": "Colour-mark combination as written by the ringer.",
+      "type": "string",
+      "example": "R/W#-"
+    },
+    {
+      "name": "tag_id",
+      "description": "Identifier of a tracking device fitted or recovered, to link to a GeoLocator DP or Movebank deployment.",
+      "type": "string",
+      "dwc": "ResourceRelationship"
+    },
+    {
+      "name": "recorded_by",
+      "description": "Ringer who handled the bird: a `ringer_id` of `ringers` when that table is present, otherwise a code, permit number or ORCID. Personal names belong in `ringers`, and only with consent.",
+      "type": "string",
+      "example": "R01",
+      "dwc": "recordedBy",
+      "links_to": {
+        "resource": "ringers",
+        "field": "ringer_id"
+      }
+    },
+    {
+      "name": "code_system",
+      "description": "Code system of the `verbatim_*` columns.",
+      "type": "string",
+      "example": "rsea_2016",
+      "vocabulary": "code_system",
+      "constraints": { "enum": ["rsea_2016", "safring_2001", "euring_2020", "bbl", "maps", "abbbs", "nz_falcon"] },
+      "categories": [
+        { "value": "rsea_2016", "label": "RSEA e-schedule (2016)" },
+        { "value": "safring_2001", "label": "SAFRING manual (2001)" },
+        { "value": "euring_2020", "label": "EURING 2020" },
+        { "value": "bbl", "label": "North American BBL" },
+        { "value": "maps", "label": "MAPS" },
+        { "value": "abbbs", "label": "ABBBS" },
+        { "value": "nz_falcon", "label": "New Zealand FALCON" }
+      ]
+    },
+    {
+      "name": "verbatim_encounter",
+      "description": "Encounter (capture type, circumstances) code as in the source.",
+      "type": "string",
+      "example": "1"
+    },
+    {
+      "name": "verbatim_age",
+      "description": "Age code as in the source.",
+      "type": "string",
+      "example": "4",
+      "dwc": "verbatimLifeStage"
+    },
+    {
+      "name": "verbatim_sex",
+      "description": "Sex code as in the source.",
+      "type": "string",
+      "example": "2"
+    },
+    {
+      "name": "verbatim_condition",
+      "description": "Condition or status code as in the source.",
+      "type": "string",
+      "example": "0"
+    },
+    {
+      "name": "verbatim_marks",
+      "description": "Marks code as in the source.",
+      "type": "string",
+      "example": "0"
+    },
+    {
+      "name": "capture_remarks",
+      "description": "Comments on the encounter.",
+      "type": "string",
+      "dwc": "occurrenceRemarks"
+    }
+  ],
+  "missingValues": [""],
+  "primaryKey": ["capture_id"],
+  "foreignKeys": [
+    {
+      "fields": ["session_id"],
+      "reference": {
+        "resource": "sessions",
+        "fields": ["session_id"]
+      }
+    },
+    {
+      "fields": ["site_id"],
+      "reference": {
+        "resource": "sites",
+        "fields": ["site_id"]
+      }
+    },
+    {
+      "fields": ["avibase_id"],
+      "reference": {
+        "resource": "taxa",
+        "fields": ["avibase_id"]
+      }
+    }
+  ],
+  "fieldsMatch": "partial"
+}

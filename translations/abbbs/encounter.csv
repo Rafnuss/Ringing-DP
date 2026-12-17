@@ -1,0 +1,6 @@
+code,encounter_type,ring_action,vitality,match,note
+,marking,added,alive,exact,"Blank Retrap field: banding record."
+R,recapture,present,alive,exact,"Retrap of the bander's own band."
+S,recapture,present,alive,exact,"Same-day retrap; flag it if needed."
+C,recapture,present,alive,close,"Control: another bander's band. Could also be a resighting."
+D,recovery,present,dead,exact,

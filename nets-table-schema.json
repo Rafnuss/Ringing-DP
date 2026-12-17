@@ -1,0 +1,101 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "missingValues": [""],
+  "fieldsMatch": "partial",
+  "name": "nets",
+  "title": "Nets",
+  "description": "Optional table with the fixed net positions of a site: one row per net position. A net moved to a new position gets a new `net_id`, so a row never changes. Session effort stays in `sessions` (`net_count`, `net_length`); this table only describes the nets.",
+  "primaryKey": ["net_id"],
+  "foreignKeys": [
+    {
+      "fields": ["site_id"],
+      "reference": {
+        "resource": "sites",
+        "fields": ["site_id"]
+      }
+    }
+  ],
+  "fields": [
+    {
+      "name": "net_id",
+      "description": "Unique identifier of the net position, referenced by `captures.net_id`. Unique in the dataset, not only within the site, e.g. the site and the net code joined by a colon.",
+      "type": "string",
+      "example": "L17:N04",
+      "constraints": { "required": true, "unique": true }
+    },
+    {
+      "name": "site_id",
+      "description": "Site of the net; links to `sites`.",
+      "type": "string",
+      "example": "L17",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "net_code",
+      "description": "Net number or name as used on the capture sheets. Codes may repeat between sites or when a net is moved; `net_id` does not.",
+      "type": "string",
+      "example": "N04"
+    },
+    {
+      "name": "start_latitude",
+      "description": "Latitude of the first pole in decimal degrees (WGS 84).",
+      "type": "number",
+      "constraints": { "minimum": -90, "maximum": 90 },
+      "example": -3.3745
+    },
+    {
+      "name": "start_longitude",
+      "description": "Longitude of the first pole in decimal degrees (WGS 84).",
+      "type": "number",
+      "constraints": { "minimum": -180, "maximum": 180 },
+      "example": 39.9912
+    },
+    {
+      "name": "end_latitude",
+      "description": "Latitude of the second pole in decimal degrees (WGS 84).",
+      "type": "number",
+      "constraints": { "minimum": -90, "maximum": 90 },
+      "example": -3.3747
+    },
+    {
+      "name": "end_longitude",
+      "description": "Longitude of the second pole in decimal degrees (WGS 84).",
+      "type": "number",
+      "constraints": { "minimum": -180, "maximum": 180 },
+      "example": 39.9913
+    },
+    {
+      "name": "length",
+      "description": "Length of the net in metres.",
+      "type": "number",
+      "example": 12,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "height",
+      "description": "Height of the net in metres.",
+      "type": "number",
+      "example": 2.5,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "shelves",
+      "description": "Number of shelves (panels).",
+      "type": "integer",
+      "example": 4,
+      "constraints": { "minimum": 1 }
+    },
+    {
+      "name": "mesh_size",
+      "description": "Mesh size in millimetres (stretched mesh, knot to knot across the diagonal).",
+      "type": "number",
+      "example": 16,
+      "constraints": { "minimum": 0 }
+    },
+    {
+      "name": "net_remarks",
+      "description": "Comments on the net or its position.",
+      "type": "string"
+    }
+  ]
+}

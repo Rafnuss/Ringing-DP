@@ -1,0 +1,139 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "name": "sessions",
+  "title": "Sessions",
+  "description": "Table with ringing sessions: one visit of a ringing team to one site, usually one day. Maps to a Darwin Core Event (`eventType` SiteVisit).",
+  "fields": [
+    {
+      "name": "session_id",
+      "description": "Unique identifier of the session. Keep it stable between versions of the dataset.",
+      "type": "string",
+      "example": "S818",
+      "constraints": { "required": true, "unique": true },
+      "dwc": "eventID"
+    },
+    {
+      "name": "site_id",
+      "description": "Site of the session; links to `sites`.",
+      "type": "string",
+      "example": "L28",
+      "dwc": "locationID",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "start_datetime",
+      "description": "When the nets were opened or catching started. ISO 8601: a date (`2019-05-06`), or a date and time with its offset from UTC (`2019-05-06T06:00:00+03:00`). A time without an offset is not allowed.",
+      "type": "string",
+      "example": "2019-05-06T06:00:00+03:00",
+      "constraints": {
+        "required": true,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
+      },
+      "dwc": "eventDate"
+    },
+    {
+      "name": "end_datetime",
+      "description": "When the nets were closed or catching ended; may be on the next day for a night session. ISO 8601: a date (`2019-05-06`), or a date and time with its offset from UTC (`2019-05-06T06:00:00+03:00`). A time without an offset is not allowed.",
+      "type": "string",
+      "example": "2019-05-06T12:15:00+03:00",
+      "constraints": {
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
+      },
+      "dwc": "eventDate"
+    },
+    {
+      "name": "protocol",
+      "description": "Ringing protocol followed.",
+      "type": "string",
+      "example": "standardised",
+      "vocabulary": "protocol",
+      "dwc": "samplingProtocol",
+      "constraints": { "enum": ["constant_effort", "maps", "standardised", "targeted", "nest", "opportunistic"] },
+      "categories": [
+        { "value": "constant_effort", "label": "constant effort" },
+        { "value": "maps", "label": "MAPS" },
+        { "value": "standardised", "label": "standardised" },
+        { "value": "targeted", "label": "targeted" },
+        { "value": "nest", "label": "nest ringing" },
+        { "value": "opportunistic", "label": "opportunistic" }
+      ]
+    },
+    {
+      "name": "catching_method",
+      "description": "Main catching method of the session. Captures may override it.",
+      "type": "string",
+      "example": "mist_net",
+      "vocabulary": "catching_method",
+      "dwc": "samplingProtocol",
+      "constraints": {
+        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "not_caught", "unknown"]
+      },
+      "categories": [
+        { "value": "mist_net", "label": "mist net" },
+        { "value": "trap", "label": "trap" },
+        { "value": "clap_net", "label": "clap net" },
+        { "value": "cannon_net", "label": "cannon or rocket net" },
+        { "value": "hand", "label": "by hand" },
+        { "value": "nest", "label": "on the nest" },
+        { "value": "dazzling", "label": "dazzling" },
+        { "value": "round_up", "label": "round-up" },
+        { "value": "snare", "label": "snare" },
+        { "value": "other", "label": "other" },
+        { "value": "not_caught", "label": "not caught" },
+        { "value": "unknown", "label": "unknown" }
+      ]
+    },
+    {
+      "name": "net_count",
+      "description": "Number of nets used.",
+      "type": "integer",
+      "example": 7,
+      "constraints": { "minimum": 0 },
+      "dwc": "sampleSizeValue"
+    },
+    {
+      "name": "net_length",
+      "description": "Total length of nets in metres.",
+      "type": "number",
+      "example": 72,
+      "constraints": { "minimum": 0 },
+      "dwc": "sampleSizeValue"
+    },
+    {
+      "name": "recorded_by",
+      "description": "Ringer in charge, or the ringing group: a `ringer_id` of `ringers` when that table is present, otherwise a code, permit number or ORCID. Personal names belong in `ringers`, and only with consent.",
+      "type": "string",
+      "example": "R01",
+      "dwc": "recordedBy",
+      "links_to": {
+        "resource": "ringers",
+        "field": "ringer_id"
+      }
+    },
+    {
+      "name": "weather",
+      "description": "Weather during the session, free text.",
+      "type": "string",
+      "example": "sunny, light wind",
+      "dwc": "eco:reportedWeather"
+    },
+    {
+      "name": "session_remarks",
+      "description": "Comments on the session.",
+      "type": "string",
+      "dwc": "eventRemarks"
+    }
+  ],
+  "missingValues": [""],
+  "primaryKey": ["session_id"],
+  "fieldsMatch": "partial",
+  "foreignKeys": [
+    {
+      "fields": ["site_id"],
+      "reference": {
+        "resource": "sites",
+        "fields": ["site_id"]
+      }
+    }
+  ]
+}

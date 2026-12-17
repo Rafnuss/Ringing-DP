@@ -1,0 +1,59 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "name": "taxa",
+  "title": "Taxa",
+  "description": "Table with the taxa in `captures`, keyed by Avibase taxon concept. Its names are copied onto each Darwin Core Occurrence on export.",
+  "fields": [
+    {
+      "name": "avibase_id",
+      "description": "Avibase taxon concept ID (e.g. from the `taxon concept ID` column of the eBird/Clements checklist).",
+      "type": "string",
+      "example": "avibase-0E3C2C61",
+      "constraints": { "required": true, "unique": true, "pattern": "^avibase-[0-9A-F]{8}$" },
+      "dwc": "taxonConceptID"
+    },
+    {
+      "name": "scientific_name",
+      "description": "Scientific name in the checklist given in `checklist`.",
+      "type": "string",
+      "example": "Pycnonotus barbatus",
+      "constraints": { "required": true },
+      "dwc": "scientificName"
+    },
+    {
+      "name": "vernacular_name",
+      "description": "English name.",
+      "type": "string",
+      "example": "Common Bulbul",
+      "dwc": "vernacularName"
+    },
+    {
+      "name": "taxon_rank",
+      "description": "Rank of the taxon.",
+      "type": "string",
+      "example": "species",
+      "vocabulary": "taxon_rank",
+      "dwc": "taxonRank",
+      "constraints": { "enum": ["species", "subspecies", "genus", "family", "hybrid", "spuh"] },
+      "categories": [
+        { "value": "species", "label": "species" },
+        { "value": "subspecies", "label": "subspecies" },
+        { "value": "genus", "label": "genus" },
+        { "value": "family", "label": "family" },
+        { "value": "hybrid", "label": "hybrid" },
+        { "value": "spuh", "label": "unidentified pair or group" }
+      ]
+    },
+    {
+      "name": "checklist",
+      "description": "Checklist and version the name follows.",
+      "type": "string",
+      "example": "eBird/Clements v2025",
+      "constraints": { "required": true },
+      "dwc": "nameAccordingTo"
+    }
+  ],
+  "missingValues": [""],
+  "primaryKey": ["avibase_id"],
+  "fieldsMatch": "partial"
+}

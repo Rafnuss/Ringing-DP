@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ringing Data Package",
+  "description": "Scheme-neutral data exchange format for bird-ringing (banding) data. Values are words from Ringing DP vocabularies; each scheme's own codes can be kept verbatim and are translated with published translation tables (EURING, AFRING/RSEA, SAFRING, North America, ...). Designed to be published to GBIF as Darwin Core.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://datapackage.org/profiles/2.0/datapackage.json"
+    },
+    {
+      "required": ["$schema", "resources"],
+      "properties": {
+        "$schema": {
+          "title": "Profile",
+          "description": "URL of the Ringing DP profile providing the version information. Use a short Git ref in the URL path (a version tag such as `v0.1`, or `dev`). URLs using `refs/tags` are also accepted. See [Data Package specification](https://datapackage.org/standard/data-package/#dollar-schema).",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Rafnuss/Ringing-DP/(?:(?:v\\d+\\.\\d+(?:\\.\\d+)?)|dev|main|(?:refs/tags/(?:v\\d+\\.\\d+(?:\\.\\d+)?|dev)))/ringing-dp-profile\\.json$",
+          "examples": [
+            "{\n  \"$schema\": \"https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/ringing-dp-profile.json\"\n}\n"
+          ]
+        },
+        "resources": {
+          "title": "Data Resources",
+          "description": "Ringing DP has four required tabular resources with a fixed table schema, `sites`, `sessions`, `captures` and `taxa` (`sessions` may be empty, e.g. for a dataset of recoveries), and two optional ones, `nets` and `ringers`. Additional custom resources with other names are allowed (e.g. a project's own ring-stock or resighting table). See [Data Package specification](https://datapackage.org/standard/data-resource/).",
+          "type": "array",
+          "minItems": 4,
+          "allOf": [
+            {
+              "contains": {
+                "properties": { "name": { "const": "sites" } },
+                "required": ["name"]
+              }
+            },
+            {
+              "contains": {
+                "properties": { "name": { "const": "sessions" } },
+                "required": ["name"]
+              }
+            },
+            {
+              "contains": {
+                "properties": { "name": { "const": "captures" } },
+                "required": ["name"]
+              }
+            },
+            {
+              "contains": {
+                "properties": { "name": { "const": "taxa" } },
+                "required": ["name"]
+              }
+            }
+          ],
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "allOf": [
+              {
+                "if": {
+                  "required": ["name"],
+                  "properties": {
+                    "name": { "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"] }
+                  }
+                },
+                "then": {
+                  "required": ["$schema", "name", "path", "type", "schema"],
+                  "properties": {
+                    "name": {
+                      "description": "Identifier of the resource. See [Data Package specification](https://datapackage.org/standard/data-resource/#name).",
+                      "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"]
+                    },
+                    "type": {
+                      "description": "Type of the resource. Only `table` is allowed. See [Data Package specification](https://datapackage.org/standard/data-resource/#type).",
+                      "enum": ["table"]
+                    },
+                    "path": {
+                      "description": "Path or URL to a CSV resource file (`.csv`) or a zipped CSV file (`.csv.gz`, `.csv.zip`, `.zip`). See [Data Package specification](https://datapackage.org/standard/data-resource/#path).",
+                      "type": "string",
+                      "pattern": "^.+\\.(csv|csv\\.gz|csv\\.zip|zip)(\\?.*)?(#.*)?$"
+                    },
+                    "$schema": {
+                      "description": "Profile of the resource descriptor, which must be the Data Package v2 data resource profile. See [Data Package specification](https://datapackage.org/standard/data-resource/#dollar-schema).",
+                      "const": "https://datapackage.org/profiles/2.0/dataresource.json"
+                    },
+                    "schema": {
+                      "description": "Table Schema of the resource, either the URL of the used Ringing DP Table Schema version or an inline Table Schema descriptor. See [Data Package specification](https://datapackage.org/standard/data-resource/#schema).",
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https://raw\\.githubusercontent\\.com/Rafnuss/Ringing-DP/(?:(?:v\\d+\\.\\d+(?:\\.\\d+)?)|dev|main|(?:refs/tags/(?:v\\d+\\.\\d+(?:\\.\\d+)?|dev)))/.*-table-schema\\.json$"
+                        },
+                        {
+                          "type": "object",
+                          "required": ["fields"]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": ["name"],
+                  "properties": {
+                    "name": { "not": { "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"] } }
+                  }
+                },
+                "then": {
+                  "required": ["name", "path"],
+                  "properties": {
+                    "name": {
+                      "description": "Identifier of a custom resource. Must not reuse a reserved Ringing DP resource name.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path or URL to the custom resource file."
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

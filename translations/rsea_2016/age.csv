@@ -1,0 +1,16 @@
+code,life_stage,calendar_year,calendar_year_exact,match,note
+0,unknown,,,exact,
+1,pullus,1,true,exact,
+2,juvenile,,,exact,"Juvenile plumage; the calendar year is not implied in the tropics."
+3,immature,,,exact,
+4,adult,,,exact,
+10,subadult,,,exact,"Also used for a known second-year Palaearctic migrant."
+11,immature,,,close,"Distinct immature plumage, 1st; the plumage number stays in verbatim_age."
+12,immature,,,close,"Distinct immature plumage, 2nd."
+13,immature,,,close,"Distinct immature plumage, 3rd."
+14,immature,,,close,"Distinct immature plumage, 4th."
+15,immature,,,close,"Distinct immature plumage, 5th."
+16,immature,,,close,"Distinct immature plumage, 6th."
+17,immature,,,close,"Distinct immature plumage, 7th."
+18,immature,,,close,"Distinct immature plumage, 8th."
+19,immature,,,close,"Distinct immature plumage, 9th."

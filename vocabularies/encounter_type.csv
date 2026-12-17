@@ -1,0 +1,5 @@
+value,label,definition
+marking,first marking,The bird is ringed (or marked) for the first time.
+recapture,recapture,A marked bird caught and handled by a ringer.
+resighting,resighting,A marked bird identified alive without being caught (e.g. colour rings read in the field).
+recovery,recovery,"A marked bird found or reported by someone else, alive or dead."

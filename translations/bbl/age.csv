@@ -1,0 +1,10 @@
+code,life_stage,calendar_year,calendar_year_exact,match,note
+0,unknown,,,exact,"U: unknown."
+4,pullus,1,true,close,"L (local): unable to fly freely."
+2,full_grown,1,true,exact,"HY: hatching year."
+1,full_grown,2,false,exact,"AHY: after hatching year."
+5,full_grown,2,true,exact,"SY: second year."
+6,full_grown,3,false,exact,"ASY: after second year."
+7,full_grown,3,true,exact,"TY: third year."
+8,full_grown,4,false,exact,"ATY: after third year."
+3,juvenile,1,true,close,"J (obsolete): juvenile."

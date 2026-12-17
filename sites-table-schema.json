@@ -1,0 +1,85 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "name": "sites",
+  "title": "Sites",
+  "description": "Table with the places where birds were ringed or encountered: one row per site, referenced by sessions and by encounters outside a session. Maps to a Darwin Core Location (in DwC-DP, a parent `event`).",
+  "missingValues": [""],
+  "primaryKey": ["site_id"],
+  "fieldsMatch": "partial",
+  "fields": [
+    {
+      "name": "site_id",
+      "description": "Unique identifier of the site: a netting site, station or registered scheme site, or the place of a single encounter outside a session (e.g. a recovery).",
+      "type": "string",
+      "example": "L28",
+      "constraints": { "required": true, "unique": true },
+      "dwc": "locationID"
+    },
+    {
+      "name": "locality",
+      "description": "Name of the place, as precise as is safe to publish.",
+      "type": "string",
+      "example": "Mwamba, Watamu",
+      "dwc": "locality",
+      "constraints": { "required": true }
+    },
+    {
+      "name": "country_code",
+      "description": "ISO 3166-1 alpha-2 country code.",
+      "type": "string",
+      "example": "KE",
+      "constraints": { "required": true, "pattern": "^[A-Z]{2}$" },
+      "dwc": "countryCode"
+    },
+    {
+      "name": "latitude",
+      "description": "Latitude in decimal degrees (WGS 84).",
+      "type": "number",
+      "example": -3.37,
+      "constraints": { "minimum": -90, "maximum": 90 },
+      "dwc": "decimalLatitude"
+    },
+    {
+      "name": "longitude",
+      "description": "Longitude in decimal degrees (WGS 84).",
+      "type": "number",
+      "example": 39.99,
+      "constraints": { "minimum": -180, "maximum": 180 },
+      "dwc": "decimalLongitude"
+    },
+    {
+      "name": "coordinate_uncertainty",
+      "description": "Radius in metres of the circle within which the point lies. For a scheme grid (e.g. a 1-minute square) use the half-diagonal of the cell (about 1,300 m at the equator).",
+      "type": "number",
+      "example": 1300,
+      "constraints": { "minimum": 1 },
+      "dwc": "coordinateUncertaintyInMeters"
+    },
+    {
+      "name": "verbatim_coordinates",
+      "description": "Coordinates as written in the source, e.g. a minute square (`0322S 3959E`) or a EURING DMS string. A grid square is named by its north-west corner (north edge, west edge); its centre goes in `latitude`/`longitude` and the half-diagonal in `coordinate_uncertainty`.",
+      "type": "string",
+      "example": "0322S 3959E",
+      "dwc": "verbatimCoordinates"
+    },
+    {
+      "name": "elevation",
+      "description": "Elevation in metres above sea level.",
+      "type": "number",
+      "example": 15,
+      "dwc": "minimumElevationInMeters"
+    },
+    {
+      "name": "habitat",
+      "description": "Habitat at the site, free text.",
+      "type": "string",
+      "example": "coastal scrub",
+      "dwc": "habitat"
+    },
+    {
+      "name": "site_remarks",
+      "description": "Comments on the site.",
+      "type": "string"
+    }
+  ]
+}

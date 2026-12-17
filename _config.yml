@@ -1,0 +1,33 @@
+# SITE SETTINGS
+title: Ringing DP
+author: Ringing DP Development Team
+url: https://rafnuss.github.io
+baseurl: /Ringing-DP
+
+# THEME SETTINGS
+theme: minima
+remote_theme: tdwg/petridish
+logo: /assets/logo.svg
+colors:
+  links: "#0b6e8a"
+  banner: "#5b4a2f"
+  footer: "#5b4a2f"
+font_serif: true
+rounded_corners: true
+
+# BUILD SETTINGS
+# The repository contains symlinks (_data/*.json) and therefore requires GitHub Actions to build the website
+repository: Rafnuss/Ringing-DP
+markdown: kramdown
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
+  - tests/*
+  - scripts/*
+  - "*.json"
+  - vendor

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "missingValues": [""],
+  "fieldsMatch": "partial",
+  "name": "ringers",
+  "title": "Ringers",
+  "description": "Optional table with the people (or groups) named in `recorded_by`: one row per ringer. It is the only place for personal names, so a public version can leave names out here without touching the other tables. Dataset credit stays in the package `contributors`.",
+  "primaryKey": ["ringer_id"],
+  "fields": [
+    {
+      "name": "ringer_id",
+      "description": "Code used in `sessions.recorded_by` and `captures.recorded_by`.",
+      "type": "string",
+      "example": "R01",
+      "constraints": { "required": true, "unique": true }
+    },
+    {
+      "name": "name",
+      "description": "Name of the ringer or group. Only with the person's consent.",
+      "type": "string",
+      "example": "Watamu ringing group",
+      "dwc": "recordedBy"
+    },
+    {
+      "name": "orcid",
+      "description": "ORCID of the ringer, as a URL.",
+      "type": "string",
+      "example": "https://orcid.org/0000-0002-1825-0097",
+      "constraints": { "pattern": "^https://orcid\\.org/\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$" },
+      "dwc": "recordedByID"
+    },
+    {
+      "name": "ringer_remarks",
+      "description": "Comments on the ringer.",
+      "type": "string"
+    }
+  ]
+}

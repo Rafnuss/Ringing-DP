@@ -1,0 +1,6 @@
+code,sex,sex_method,match,note
+0,unknown,,exact,"U."
+4,male,,exact,"M."
+5,female,,exact,"F."
+6,male,known_sex,close,"Male, sexed at a later recapture."
+7,female,known_sex,close,"Female, sexed at a later recapture."

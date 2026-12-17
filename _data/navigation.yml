@@ -1,0 +1,48 @@
+# Links listed below are included in the navbar
+
+- text: Home
+  href: /
+- text: Tables
+  menu:
+    - text: Sites
+      href: /tables/sites/
+    - text: Sessions
+      href: /tables/sessions/
+    - text: Captures
+      href: /tables/captures/
+    - text: Taxa
+      href: /tables/taxa/
+    - text: Nets (optional)
+      href: /tables/nets/
+    - text: Ringers (optional)
+      href: /tables/ringers/
+    - text: Vocabularies
+      href: /vocabularies/
+    - text: Data package
+      href: /datapackage/
+- text: Schemes
+  menu:
+    - text: Comparison
+      href: /schemes/
+    - text: EURING
+      href: /schemes/euring/
+    - text: AFRING (SAFRING, RSEA)
+      href: /schemes/afring/
+    - text: North America
+      href: /schemes/north-america/
+    - text: Australia (ABBBS)
+      href: /schemes/abbbs/
+    - text: Other schemes
+      href: /schemes/other/
+    - text: GBIF and Darwin Core
+      href: /schemes/gbif/
+- text: Design
+  href: /design/
+- text: Crosswalk
+  href: /crosswalk/
+- text: Issues
+  href: /issues/
+- text: Extensions
+  href: /extensions/
+- text: Changelog
+  href: /changelog/

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: If you use Ringing DP, please cite it.
+type: software
+license: MIT
+title: Ringing Data Package (Ringing DP)
+version: "0.2"
+authors:
+  - family-names: Nussbaumer
+    given-names: Raphaël
+    affiliation: Swiss Ornithological Institute
+    orcid: https://orcid.org/0000-0002-8185-1020
+  - name: Ringing DP Development Team
+repository-code: https://github.com/Rafnuss/Ringing-DP
+url: https://rafnuss.github.io/Ringing-DP/
