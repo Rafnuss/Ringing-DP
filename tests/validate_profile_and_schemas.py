@@ -23,6 +23,8 @@ TABLE_SCHEMA_PATHS = [
 ]
 VOCABULARIES_PATH = REPOSITORY_ROOT_PATH / "vocabularies"
 TRANSLATIONS_PATH = REPOSITORY_ROOT_PATH / "translations"
+CODE_SOURCES_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_sources.json"
+CODE_LISTS_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_lists"
 MATCH_VALUES = {"exact", "close", "broad", "related", "none"}
 
 EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "taxa", "nets", "ringers"}
@@ -390,6 +392,44 @@ def check_translations(schema_descriptors: Dict[Path, dict]) -> bool:
     return not encountered_errors
 
 
+def check_translations_against_code_lists() -> bool:
+    """Check the translation tables against the schemes' own code lists.
+
+    `_data/code_sources.json` names, for a code system, the repository that
+    defines its codes and the documents whose codes it covers. For every
+    translation table of that code system, the codes must be exactly the codes
+    of those documents (accepted or deprecated) in the matching list: a code
+    added or retired there must be translated or removed here.
+    Run scripts/fetch_code_lists.py first.
+    """
+    sources = load_json(CODE_SOURCES_PATH)
+    encountered_errors = False
+    for system, source in sources["code_systems"].items():
+        folder = CODE_LISTS_PATH / source["repository"] / "codes"
+        if not folder.is_dir():
+            print(f"✕ {folder.relative_to(REPOSITORY_ROOT_PATH)} is missing: run python scripts/fetch_code_lists.py")
+            return False
+        for path in sorted((TRANSLATIONS_PATH / system).glob("*.csv")):
+            where = f"translations/{system}/{path.name}"
+            code_list = folder / path.name
+            if not code_list.exists():
+                print(f"✕ {where}: no list `{path.stem}` in {source['repository']}-codes")
+                encountered_errors = True
+                continue
+            with open(code_list, newline="") as fh:
+                defined = {r["notation"] for r in csv.DictReader(fh)
+                           if r["status"] != "proposed" and any(r[d] for d in source["documents"])}
+            with open(path, newline="") as fh:
+                translated = {r["code"] for r in csv.DictReader(fh)}
+            for code in sorted(defined - translated):
+                print(f"✕ {where}: code `{code}` of {', '.join(source['documents'])} has no translation")
+                encountered_errors = True
+            for code in sorted(translated - defined):
+                print(f"✕ {where}: code `{code}` is not in {', '.join(source['documents'])} ({source['repository']}-codes)")
+                encountered_errors = True
+    return not encountered_errors
+
+
 def check_links_to(schema_descriptors: Dict[Path, dict]) -> bool:
     """`links_to` (a link into an optional table, which Frictionless cannot declare
     as a foreign key) must name an optional resource and one of its fields."""
@@ -578,6 +618,10 @@ if __name__ == "__main__":
     print("\nTranslations")
     if check_translations(schema_descriptors):
         print("✔︎ translation tables give valid Ringing DP values")
+    else:
+        encountered_errors = True
+    if check_translations_against_code_lists():
+        print("✔︎ translation tables cover exactly the codes of the scheme code lists")
     else:
         encountered_errors = True
 

@@ -3,7 +3,7 @@ title: AFRING (SAFRING and RSEA)
 permalink: /schemes/afring/
 ---
 
-Reference notes on how ringing data are recorded and exchanged in sub-Saharan Africa. The code values below are copied from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17). Anything not confirmed in a document is marked *unverified*.
+Reference notes on how ringing data are recorded and exchanged in sub-Saharan Africa. The notes below come from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17); the code lists themselves are in [AFRING codes](https://github.com/Rafnuss/afring-codes). Anything not confirmed in a document is marked *unverified*.
 
 ## RSEA in Ringing DP {#scheme-rsea}
 
@@ -34,7 +34,7 @@ There is no published exchange format. Ringers fill in an Excel template and upl
 |---|---|---|
 | SAFRING electronic schedule, manual §9.3 (2001) | [Ringing manual ch. 9](https://www.ringing.africa/resources/manuals/ring-manual-09.pdf) | Ring, Code, Date, Species, Ringer, Age, Sex, Marking, Condition, Coords, Locality, Province, YrR, Mass, Wing, Moult, Colour rings, Sent |
 | SAFRING "Excel Rings program", Version 1, 21 June 2002, as distributed in 2022 | [Safring-form-for-data-upload.xls](https://birds4africa.org/wp-content/uploads/2022/11/Safring-form-for-data-upload.xls) (sheets Introduction, Methods, Species, Lookups, Rings) | Ring, Code, Date, Species, Name, Ringer, Age, Sex, Mark, Cond, Coords, Locality, Prov, Country, Mass, Wing, Head, Culmen, Tail, Tarsus, Moult, Brood, Colour rings, Sent, Notes, Ring_time, Trainee |
-| RSEA Electronic Ring Schedule, March 2016 (current file name `Ring eSchedule template RSEA_Ver_23.01.xls`) | column lists of template versions are not published (see [issues]({{ '/issues/#rsea-e-schedule' | relative_url }})) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
+| RSEA Electronic Ring Schedule, March 2016 (current file name `Ring eSchedule template RSEA_Ver_23.01.xls`) | column lists of template versions are not published (see [issues]({{ '/issues/#afring' | relative_url }})) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
 
 The 2002 SAFRING workbook's Introduction still describes `YrR` and a Colour column, but its Rings sheet has `Country`, `Ring_time` and `Trainee` instead of `YrR`. The portal "How to" page asks for a trainee's name in a "secondary ringer" column. So the live upload sheet is probably newer than any of these. *Unverified*: the column list of the current portal upload sheet, which needs a login.
 
@@ -81,59 +81,9 @@ SAFRING 2002 workbook (Rings sheet), with the RSEA equivalent. "Req." follows th
 
 ## Code tables
 
-### Encounter (`Code`)
+The SAFRING and RSEA code lists (encounter `Code`, age, sex, condition, marks, brood patch, tarsus and bill methods, moult scores, country) are kept side by side, with the wording of each scheme document, proposed codes and the open questions, in the [AFRING codes](https://github.com/Rafnuss/afring-codes) repository. The open questions are also listed on the [issues]({{ '/issues/#afring' | relative_url }}) page. The Ringing DP value of each code is in the translation tables (`translations/rsea_2016`, `translations/safring_2001`) and on the [crosswalk]({{ '/crosswalk/' | relative_url }}).
 
-| Code | SAFRING 2001 manual | SAFRING 2002 workbook | RSEA 2016 |
-|---|---|---|---|
-| `0` | – | ring issued | ring issued |
-| `1` | newly ringed bird | ring on bird / release | new ring on bird / release |
-| `2` | recapture / control / resighting | retrap, resighting | retrap, resighting |
-| `4` | resighting record | – | – |
-| `L` | lost ring | lost ring | lost or destroyed ring |
-| `S` | – | sick | sick |
-| `X` | ring recovery | recovery | recovery (> 2 km or dead) |
-
-The manual's `4` (resighting) is missing from the 2002 workbook, which has `0` and `S` instead. *Unverified*: which list the portal validates against today. RSEA's distance rule for `X` (more than 2 km from the ringing site, or dead) is not in the SAFRING documents.
-
-### Age
-
-| Code | SAFRING (manual / workbook) | RSEA |
-|---|---|---|
-| 0 | unknown | unknown / unageable |
-| 1 | pullus / nestling | pullus |
-| 2 | juvenile (free-flying, under parental care) | juvenile (> 90 % juvenile plumage) |
-| 3 | immature | immature (> 10 % adult plumage) |
-| 4 | adult | full adult |
-| 5 | 0–½ year (workbook: 0–6 months) | – |
-| 6 | ½–1 year (7–12 months) | – |
-| 7 | 1–2 years | – |
-| 8 | 2–3 years | – |
-| 9 | older (3+ years) | – |
-| 10–19 | – | sub-adult; distinct immature plumages 1–9 |
-
-Two scales share one column in SAFRING: 0–4 are plumage classes, 5–9 are age in years. See the [crosswalk]({{ '/crosswalk/#ages-why-there-is-no-translation-table' | relative_url }}) for EURING.
-
-### Sex
-
-`0` unknown, `1` male, `2` female, `3` male? (probable), `4` female? (probable). The same in SAFRING and RSEA.
-
-### Condition (`Cond`)
-
-| Code | SAFRING manual 2001 | SAFRING workbook 2002 | RSEA |
-|---|---|---|---|
-| 0 | no other code required | good | good |
-| 5 | – | kept for experiment before release | kept for experiment before release |
-| 6 | rehabilitated | rehabilitated | rehabilitated |
-| 7 | artificially reared | artificially reared | captive-bred |
-| 8 | released away from place of capture | released away from capture place | released away from capture place |
-| 9 | oiled and cleaned | oiled and cleaned | oiled and cleaned |
-| 10 | – | – | blood sample taken |
-
-No code says whether the bird was alive or dead, or how a recovered bird died. Those go in Notes.
-
-### Marks (`Mark`)
-
-`0` metal only, `1` colour rings, `2` wing tag, `3` nasal saddle, `4` collar, `5` harness, `6` dyes, `7` dyes and colour rings, `8` radio / transponder, `9` satellite. SAFRING only: `10` "Canadian" (colour ring with inscription). There are no codes for geolocators or GPS loggers, nor for whether a mark was added, present or removed.
+### Marks and colour rings
 
 Colour-ring notation:
 
@@ -148,19 +98,15 @@ Colour-ring notation:
 |---|---|---|
 | Wing | flattened maximum chord, mm | same |
 | Mass | g, 0.2 g (< 50 g), 0.5 g (< 100 g), 1 g above | g |
-| Tarsus | ESF method (foot bent 90°) recommended; no method column | `TM` 1–4 (1 = folded knee to folded foot, standard in East Africa) |
-| Bill | "Culmen", no method column | `BM` 1–5 (tip to feathering / skull / nostril distal / nostril proximal / gape) |
-| Fat | Kaiser 0–8 described in manual, no column | no column |
+| Tarsus | ESF method (foot bent 90°) recommended; no method column | `TM` 1–4 (list `tarsus_method`; 1 is the standard in East Africa) |
+| Bill | "Culmen", no method column | `BM` 1–5 (list `bill_method`) |
+| Fat | Kaiser 0–8 described in manual, no column | no column (proposed: list `fat`) |
 
 ### Moult
 
-- Primaries: one digit per feather, P1 (innermost) → P10, each `0` old, `1` missing or in pin, `2`–`4` growing (thirds), `5` new. Nine digits when P10 is reduced or absent (SAFRING example `555554310`). The SAFRING manual also uses `8` (full-grown, age uncertain) and `X` (absent P10) (*unverified* in the 2002 workbook).
-- RSEA adds secondaries, tertials, tail (or `9` = moulting, not scored) and body moult (three digits 0–3 for head, upperparts, underparts).
+- Primaries: one digit per feather, P1 (innermost) → P10; nine digits when P10 is reduced or absent (SAFRING example `555554310`).
+- RSEA adds secondaries, tertials, tail (or `9` = moulting, not scored) and body moult (three digits for head, upperparts, underparts).
 - Store as text: Excel drops leading zeros (`'0000000000`).
-
-### Brood patch
-
-SAFRING: a `Brood` column with no code list in the workbook (*unverified*). RSEA: `0` none, `1` possible, `2` definite.
 
 ### Coordinates and precision
 

@@ -38,6 +38,8 @@ jobs:
         with:
           ruby-version: "3.3" # Not needed with a .ruby-version file
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
+      - name: Fetch the scheme code lists
+        run: python3 scripts/fetch_code_lists.py
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5

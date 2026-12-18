@@ -146,3 +146,6 @@ Gemfile.lock
 # Ruby
 vendor/
 .bundle/
+
+# Scheme code lists, copied by scripts/fetch_code_lists.py
+_data/code_lists/
