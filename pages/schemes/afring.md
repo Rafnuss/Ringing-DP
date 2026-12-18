@@ -5,6 +5,15 @@ permalink: /schemes/afring/
 
 Reference notes on how ringing data are recorded and exchanged in sub-Saharan Africa. The code values below are copied from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17). Anything not confirmed in a document is marked *unverified*.
 
+## RSEA in Ringing DP {#scheme-rsea}
+
+<div class="scheme-overview" data-scheme="rsea"><p class="small text-muted">This overview needs JavaScript.</p></div>
+
+## SAFRING in Ringing DP {#scheme-safring}
+
+<div class="scheme-overview" data-scheme="safring"><p class="small text-muted">This overview needs JavaScript.</p></div>
+
+
 ## Overview and governance
 
 | | |
@@ -25,7 +34,7 @@ There is no published exchange format. Ringers fill in an Excel template and upl
 |---|---|---|
 | SAFRING electronic schedule, manual §9.3 (2001) | [Ringing manual ch. 9](https://www.ringing.africa/resources/manuals/ring-manual-09.pdf) | Ring, Code, Date, Species, Ringer, Age, Sex, Marking, Condition, Coords, Locality, Province, YrR, Mass, Wing, Moult, Colour rings, Sent |
 | SAFRING "Excel Rings program", Version 1, 21 June 2002, as distributed in 2022 | [Safring-form-for-data-upload.xls](https://birds4africa.org/wp-content/uploads/2022/11/Safring-form-for-data-upload.xls) (sheets Introduction, Methods, Species, Lookups, Rings) | Ring, Code, Date, Species, Name, Ringer, Age, Sex, Mark, Cond, Coords, Locality, Prov, Country, Mass, Wing, Head, Culmen, Tail, Tarsus, Moult, Brood, Colour rings, Sent, Notes, Ring_time, Trainee |
-| RSEA Electronic Ring Schedule, March 2016 (current file name `Ring eSchedule template RSEA_Ver_23.01.xls`) | Ngulia workbooks; see [Issues]({{ '/issues/#template-versions' | relative_url }}) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
+| RSEA Electronic Ring Schedule, March 2016 (current file name `Ring eSchedule template RSEA_Ver_23.01.xls`) | column lists of template versions are not published (see [issues]({{ '/issues/#rsea-e-schedule' | relative_url }})) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
 
 The 2002 SAFRING workbook's Introduction still describes `YrR` and a Colour column, but its Rings sheet has `Country`, `Ring_time` and `Trainee` instead of `YrR`. The portal "How to" page asks for a trainee's name in a "secondary ringer" column. So the live upload sheet is probably newer than any of these. *Unverified*: the column list of the current portal upload sheet, which needs a login.
 
@@ -36,7 +45,7 @@ No mobile data-entry app was found. *BirdRing* (App Store) is a colour-ring read
 - **One flat row per encounter of a ring.** There is no session or effort table. Date, place and ringer are repeated on every row. Net hours or effort are not collected.
 - **Ring stock is part of the data.** Ringers type in all ring numbers when the rings arrive (code `0` in RSEA and later SAFRING), and lost rings get code `L`. Ring series can then be checked for completeness.
 - **The `Code` column gives the kind of encounter** (table below). SAFRING 2001 accepts all recaptures; until then only recaptures after more than one year were sent (Schedule 2/3 forms). Recoveries go in the same sheet as recaptures, with details (state of the bird, cause of death) in Notes or in a separate report.
-- **Foreign rings** are looked up on the portal (`ring_info.php?ring=…&project=FOREIGN`). The RSEA `Scheme` column has values such as `FOREIGN_SVS` (see [Issues]({{ '/issues/#template-versions' | relative_url }})).
+- **Foreign rings** are looked up on the portal (`ring_info.php?ring=…&project=FOREIGN`). The RSEA `Scheme` column has values such as `FOREIGN_SVS`.
 - **Identity of a bird** = ring number (prefix + number, no spaces, hyphens or dots). There is no separate bird identifier.
 
 ## Fields
@@ -141,7 +150,7 @@ Colour-ring notation:
 | Mass | g, 0.2 g (< 50 g), 0.5 g (< 100 g), 1 g above | g |
 | Tarsus | ESF method (foot bent 90°) recommended; no method column | `TM` 1–4 (1 = folded knee to folded foot, standard in East Africa) |
 | Bill | "Culmen", no method column | `BM` 1–5 (tip to feathering / skull / nostril distal / nostril proximal / gape) |
-| Fat | Kaiser 0–8 described in manual, no column | no column (Ngulia sheets add `Fat`) |
+| Fat | Kaiser 0–8 described in manual, no column | no column |
 
 ### Moult
 
@@ -173,7 +182,7 @@ Single day only. There is no date-precision code and no time zone. SAFRING `Ring
 - **SAFRING numbers** started as the "old Roberts" numbers (*Roberts Birds of Southern Africa*, before the 1985 renumbering). Species outside southern Africa got new numbers from SAFRING. The 2002 workbook lists 2,676 rows, numbers 0–99999, with English, Latin and Afrikaans names, and says "DO NOT use the new Roberts numbers".
 - **AFRING numbers** extend the same list to all of Africa. The RSEA template's Species sheet has 2,639 rows.
 - **Portal list** ([ringing.africa/species](https://www.ringing.africa/species)): columns Ref, Common name, Taxonomic name, Ring size, Ringed, Retrapped, Recovered. Split taxa get new numbers (e.g. Woolly-necked Stork `77` retired → `14836` African, `14837` Asian; Intermediate Egret → `14788`, `14798`, `14799`). The old number is kept and marked `[x]` ("species that have been split"). Some rows are labelled "(pre-split)". There is no version number, no date and no download.
-- The same number can name different taxa in different lists. `3036` is *Pycnonotus barbatus* (Common Bulbul) in the RSEA 2016 template, but "Dark-capped (Black-eyed) Bulbul, *Pycnonotus [barbatus] tricolor*" in the 2002 SAFRING workbook and "Dark-capped Bulbul [x], *P. tricolor*" on the portal. So RSEA and SAFRING had already reused the number differently before the portal split it. See [Issues]({{ '/issues/#species-numbers' | relative_url }}).
+- The same number can name different taxa in different lists. `3036` is *Pycnonotus barbatus* (Common Bulbul) in the RSEA 2016 template, but "Dark-capped (Black-eyed) Bulbul, *Pycnonotus [barbatus] tricolor*" in the 2002 SAFRING workbook and "Dark-capped Bulbul [x], *P. tricolor*" on the portal. So RSEA and SAFRING had already reused the number differently before the portal split it. Ringing DP therefore keeps taxa, not scheme numbers (see the [design]({{ '/design/' | relative_url }})).
 
 ## SAFRING data on GBIF
 

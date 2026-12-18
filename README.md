@@ -2,7 +2,7 @@
 
 Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datapackage.org/) extension for bird-ringing data. It is scheme-neutral: values are words from shared vocabularies, and each ringing scheme's codes (EURING, AFRING/SAFRING/RSEA, North American BBL, ABBBS, ...) are kept verbatim and translated with published translation tables. It is designed to be published to GBIF as Darwin Core.
 
-**Status: draft v0.2, not released.**
+**Status: draft proposal, for discussion with ringing schemes. There is no released version.**
 
 ## Documentation
 

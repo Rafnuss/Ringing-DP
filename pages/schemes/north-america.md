@@ -5,6 +5,11 @@ permalink: /schemes/north-america/
 
 Reference notes on the **North American Bird Banding Program** (NABBP), run by the USGS Bird Banding Laboratory (BBL) and the Canadian Bird Banding Office (BBO), and on the **MAPS** protocol of The Institute for Bird Populations (IBP), the main constant-effort mist-netting standard in North America. This page lists facts (fields, formats, codes) and the design points that matter for a scheme-neutral Ringing DP. It does not replace the manuals: for definitions and coding rules, see the [sources](#sources).
 
+## North America (BBL) in Ringing DP {#scheme-bbl}
+
+<div class="scheme-overview" data-scheme="bbl"><p class="small text-muted">This overview needs JavaScript.</p></div>
+
+
 {:.alert .alert-info}
 Checked 17 December 2026. Most `usgs.gov` pages and the ScienceBase / `data.usgs.gov` catalogue refused automated access, but the BBL code pages on `pwrc.usgs.gov`, the FGDC metadata of the 2025 data release and the USGS PDFs on the USGS file server could be read. The column list of the current **Bander Portal upload template** (an Excel file behind the Bander Portal login) could not be read; the field table below is built from the Bandit documentation, the MAPS export format that feeds the template, and the public data release. Anything that could not be checked against a BBL, BBO or IBP document is marked **unverified**.
 

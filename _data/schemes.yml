@@ -1,0 +1,415 @@
+# Ringing schemes shown in the scheme view of the website.
+#
+# Each entry describes one scheme's own record format and an illustrative record
+# (not a real bird). The scheme view (assets/js/scheme-view.js) reads this file
+# and the translation tables in translations/<code_system>/:
+#
+#   fields:        the scheme's fields, in its own order
+#     name:        field name as the scheme writes it
+#     example:     value in the illustrative record
+#     table:       translation table (translations/<code_system>/<table>.csv) that
+#                  turns the code into Ringing DP values; the record translator
+#                  looks the example value up in it
+#     to:          Ringing DP fields filled, as table.field, when there is no table
+#     value:       Ringing DP value(s) for the example, when there is no table
+#     how:         short explanation of the conversion
+#     match:       exact | close | broad | none (default: exact; ignored with `table`)
+#
+# Concepts (for the coverage strip) are derived from the Ringing DP fields reached.
+
+- id: euring
+  name: EURING
+  title: EURING Exchange Code 2020
+  region: Europe, North Africa and the Middle East
+  members: About 40 national schemes exchange data in this format, for example the BTO (Britain and Ireland, GBT), Vogelwarte Sempach (Switzerland, SWS), Helgoland and Radolfzell (Germany, DEH and DER) and Aranzadi (Spain, ESS).
+  code_system: euring_2020
+  page: /schemes/euring/
+  record: One line per encounter, 64 fields separated by `|`. Fields 1–33 are always coded; biometrics follow.
+  example_title: A first-year male Blackcap ringed in a mist net
+  fields:
+    - name: Ringing Scheme
+      example: GBT
+      to: [captures.ring_scheme]
+      value: [GBT]
+      how: EURING scheme codes are used for every scheme in Ringing DP.
+    - name: Primary Identification Method
+      example: A0
+      to: [captures.bird_id]
+      value: ["GBT:Y12345"]
+      how: A0 is a metal ring; the bird is identified by scheme and ring number.
+    - name: Identification Number
+      example: "....Y12345"
+      to: [captures.ring_number]
+      value: [Y12345]
+      how: Dots that pad the number to 10 characters are removed.
+    - name: Metal Ring Information
+      example: "2"
+      table: metal_ring_information
+    - name: Other Marks Information
+      example: ZZ
+      to: [captures.marks]
+      value: [""]
+      how: ZZ means no other marks.
+    - name: Species Concluded
+      example: "12770"
+      to: [captures.avibase_id]
+      value: [avibase-61F9065B]
+      how: The EURING species number is matched once to a taxon concept in taxa.csv (Sylvia atricapilla).
+      match: close
+    - name: Manipulated
+      example: "N"
+      table: manipulated
+    - name: Catching Method
+      example: M
+      table: catching_method
+    - name: Sex Concluded
+      example: M
+      table: sex
+    - name: Age Concluded
+      example: "3"
+      table: age
+    - name: Date
+      example: "14092024"
+      to: [captures.datetime]
+      value: ["2024-09-14T07:30+01:00"]
+      how: Date and Time become one ISO 8601 value; the UTC offset is added, since EURING time has none.
+      match: close
+    - name: Time
+      example: "0730"
+      to: [captures.datetime]
+      value: ["(with Date)"]
+      how: Local time; see Date.
+      match: close
+    - name: Latitude, Longitude
+      example: "52.2500 | -0.5000"
+      to: [sites.latitude, sites.longitude]
+      value: ["52.25", "-0.5"]
+      how: Decimal degrees go to the site of the encounter.
+    - name: Condition
+      example: "8"
+      table: condition
+    - name: Wing Length
+      example: "77.5"
+      to: [captures.wing, captures.wing_method]
+      value: ["77.5", maximum_chord]
+      how: EURING defines wing length as the maximum chord, so the method is explicit.
+    - name: Mass
+      example: "18.6"
+      to: [captures.mass]
+      value: ["18.6"]
+    - name: Bill Length, Bill Method
+      example: "12.1 | S"
+      table: bill_method
+      code: S
+      extra_to: [captures.bill]
+      extra_value: ["12.1"]
+    - name: Tarsus, Tarsus Method
+      example: "21.3 | M"
+      table: tarsus_method
+      code: M
+      extra_to: [captures.tarsus]
+      extra_value: ["21.3"]
+    - name: Fat Score, Fat Score Method
+      example: "2 | E"
+      table: fat_score_method
+      code: E
+      extra_to: [captures.fat_score]
+      extra_value: ["2"]
+    - name: Primary Moult
+      example: "0000000000"
+      to: [captures.primary_moult]
+      value: ["0000000000"]
+      how: One score per primary, innermost first, as in every scheme (0 = old feather).
+    - name: Sexing Method
+      example: P
+      table: sexing_method
+
+- id: rsea
+  name: RSEA
+  title: Ringing Scheme of Eastern Africa e-schedule (2016)
+  region: Kenya, Tanzania, Uganda and neighbouring countries (AFRING)
+  members: The RSEA is run from the National Museums of Kenya and submits to AFRING (ringing.africa), like SAFRING in southern Africa.
+  code_system: rsea_2016
+  page: /schemes/afring/
+  record: One spreadsheet row per encounter of a ring (34 columns). Date, place and ringer are repeated on every row.
+  example_title: An adult Common Bulbul ringed at Watamu, Kenya
+  fields:
+    - name: Ring
+      example: H0331
+      to: [captures.ring_number, captures.bird_id]
+      value: [H0331, "GPN:H0331"]
+      how: The bird is identified by scheme and ring number.
+    - name: Scheme
+      example: RSEA
+      to: [captures.ring_scheme]
+      value: [GPN]
+      how: The EURING scheme code of the RSEA (Kenya).
+    - name: Code
+      example: "1"
+      table: encounter
+    - name: Date
+      example: "2002-08-27"
+      to: [sessions.start_datetime]
+      value: ["2002-08-27T06:15+03:00"]
+      how: The date and the nets-open time of the sheet make one ISO 8601 value with the Kenyan UTC offset.
+      match: close
+    - name: SpeciesNo, Name
+      example: "Common Bulbul"
+      to: [captures.avibase_id]
+      value: [avibase-6ABDB635]
+      how: The AFRING species is matched once to a taxon concept in taxa.csv; species numbers are not kept.
+      match: close
+    - name: Age
+      example: "4"
+      table: age
+    - name: Sex
+      example: "3"
+      table: sex
+    - name: Mark
+      example: "0"
+      table: marks
+    - name: Cond
+      example: "0"
+      table: condition
+    - name: Coords
+      example: "0322S 3959E"
+      to: [sites.verbatim_coordinates, sites.latitude, sites.longitude, sites.coordinate_uncertainty]
+      value: ["0322S 3959E", "-3.375", "39.99167", "1310"]
+      how: The minute square is kept as written; its centre and half-diagonal give the point and its uncertainty.
+    - name: Locality
+      example: "Mwamba Plot 28, Watamu"
+      to: [sites.locality]
+      value: ["Mwamba Plot 28, Watamu"]
+    - name: Wing
+      example: "92"
+      to: [captures.wing, captures.wing_method]
+      value: ["92", maximum_chord]
+      how: The method is not on the sheet; RSEA practice is the maximum chord.
+      match: close
+    - name: Tarsus, TM
+      example: "21.4 | 1"
+      table: tarsus_method
+      code: "1"
+      extra_to: [captures.tarsus]
+      extra_value: ["21.4"]
+    - name: Bill, BM
+      example: "12.0 | 2"
+      table: bill_method
+      code: "2"
+      extra_to: [captures.bill]
+      extra_value: ["12.0"]
+    - name: Mass
+      example: "31.8"
+      to: [captures.mass]
+      value: ["31.8"]
+    - name: Primary Moult
+      example: "5554300000"
+      to: [captures.primary_moult]
+      value: ["5554300000"]
+      how: Scores per primary, innermost first, as in every scheme.
+    - name: Brood
+      example: "0"
+      table: brood_patch
+    - name: RingedBy
+      example: R03
+      to: [captures.recorded_by]
+      value: [R03]
+      how: Initials become a code of ringers.csv, where names are kept only with consent.
+
+- id: safring
+  name: SAFRING
+  title: SAFRING Bird Ringing Manual (2001) and data template (2002)
+  region: Southern Africa (AFRING)
+  members: SAFRING, at the University of Cape Town, runs ringing in South Africa and its neighbours and submits to AFRING (ringing.africa), like the RSEA in eastern Africa.
+  code_system: safring_2001
+  page: /schemes/afring/
+  record: One spreadsheet row per encounter of a ring (Rings sheet). Ring number to province are compulsory; mass, wing and moult are encouraged.
+  example_title: A Cape Sparrow retrapped two years after ringing, with a colour ring
+  fields:
+    - name: Ring
+      example: BC23001
+      to: [captures.ring_number, captures.bird_id]
+      value: [BC23001, "FPP:BC23001"]
+      how: The bird is identified by scheme and ring number (FPP is SAFRING's EURING scheme code).
+    - name: Code
+      example: "2"
+      table: encounter
+    - name: Date, Ring_time
+      example: "12/03/2023 | 6.15"
+      to: [captures.datetime]
+      value: ["2023-03-12T06:15+02:00"]
+      how: The date and decimal time become one ISO 8601 value with the South African UTC offset.
+      match: close
+    - name: Species, Name
+      example: "Cape Sparrow"
+      to: [captures.avibase_id]
+      value: [avibase-DEE88DF6]
+      how: The species is matched once to a taxon concept in taxa.csv; species numbers are not kept.
+      match: close
+    - name: Ringer
+      example: "1234"
+      to: [captures.recorded_by]
+      value: ["1234"]
+      how: The ringer number becomes a code of ringers.csv.
+    - name: Age
+      example: "4"
+      table: age
+    - name: Sex
+      example: "2"
+      table: sex
+    - name: Mark
+      example: "1"
+      table: marks
+    - name: Colour rings
+      example: "LG/M"
+      to: [captures.colour_marks]
+      value: ["LG/M"]
+    - name: Cond
+      example: "0"
+      table: condition
+    - name: Coords, Locality, Prov
+      example: "3355S 1828E | Rondebosch | WC"
+      to: [sites.verbatim_coordinates, sites.latitude, sites.longitude, sites.coordinate_uncertainty, sites.locality, sites.country_code]
+      value: ["3355S 1828E", "-33.925", "18.475", "1310", Rondebosch, ZA]
+      how: The minute square is named by its north-west corner; its centre and half-diagonal give the point and its uncertainty. The province goes to the site name or remarks.
+      match: close
+    - name: Mass
+      example: "28.4"
+      to: [captures.mass]
+      value: ["28.4"]
+    - name: Wing
+      example: "78"
+      to: [captures.wing, captures.wing_method]
+      value: ["78", maximum_chord]
+      how: The manual's method is the flattened maximum chord.
+    - name: Moult
+      example: "5555543100"
+      to: [captures.primary_moult]
+      value: ["5555543100"]
+      how: Scores per primary, innermost first.
+
+- id: bbl
+  name: North America
+  title: USGS Bird Banding Laboratory and Canadian Bird Banding Office
+  region: United States and Canada
+  members: One joint North American Bird Banding Program. Constant-effort stations (MAPS, by The Institute for Bird Populations) collect more detail with the same band numbers.
+  code_system: bbl
+  page: /schemes/north-america/
+  record: One banding record per bird, and one encounter record per later report. The 3-digit bird status packs the bird's state and extra information.
+  example_title: An adult male Song Sparrow banded at a constant-effort station
+  fields:
+    - name: Band Number
+      example: "2591-12345"
+      to: [captures.ring_number, captures.bird_id, captures.ring_scheme]
+      value: ["259112345", "NAW:259112345", NAW]
+      how: The hyphen between prefix and number is removed; NAW is the EURING code of the North American program.
+    - name: Species (alpha code)
+      example: SOSP
+      to: [captures.avibase_id]
+      value: [avibase-A5F09E05]
+      how: The 4-letter code is matched once to a taxon concept in taxa.csv (Melospiza melodia).
+      match: close
+    - name: Age
+      example: "1"
+      table: age
+    - name: How Aged
+      example: SK
+      table: how_aged
+    - name: Sex
+      example: "4"
+      table: sex
+    - name: How Sexed
+      example: CL
+      table: how_sexed
+    - name: Bird Status (first digit)
+      example: "3"
+      table: bird_status
+    - name: Bird Status (extra info)
+      example: "00"
+      table: bird_status_extra_info
+    - name: Banding Date
+      example: "06/15/2024"
+      to: [captures.datetime]
+      value: ["2024-06-15"]
+      how: A date without a time stays a date; inexact-date codes become ISO 8601 intervals.
+    - name: Latitude, Longitude
+      example: "42.47 | -76.45"
+      to: [sites.latitude, sites.longitude]
+      value: ["42.47", "-76.45"]
+      how: The coordinate precision category becomes coordinate_uncertainty in metres.
+      match: close
+    - name: Wing Chord
+      example: "63"
+      to: [captures.wing, captures.wing_method]
+      value: ["63", natural_chord]
+      how: MAPS measures the unflattened wing chord.
+      match: close
+    - name: Mass
+      example: "21.3"
+      to: [captures.mass]
+      value: ["21.3"]
+    - name: Fat
+      example: "2"
+      to: [captures.fat_score, captures.fat_scale]
+      value: ["2", maps]
+      how: The score keeps its scale, so MAPS 0–7 and Kaiser 0–8 are never mixed.
+
+- id: abbbs
+  name: ABBBS
+  title: Australian Bird and Bat Banding Scheme (CODD 1.8)
+  region: Australia
+  members: Run by the federal Department of Climate Change, Energy, the Environment and Water; banders submit through ABBBS software (CODD, now ABBBS DB).
+  code_system: abbbs
+  page: /schemes/abbbs/
+  record: One row per banding or retrap, with short letter codes for age, sex and how they were determined, numeric method and status codes, and extra columns for colour bands and flags. The full code lists are in the printed banders manual; the tables here are partial.
+  example_title: An adult Superb Fairywren retrapped in a mist net, carrying colour bands
+  fields:
+    - name: Band number
+      example: "040-12345"
+      to: [captures.ring_number, captures.bird_id]
+      value: ["04012345", "AAC:04012345"]
+      how: The hyphen is removed; the bird is identified by scheme and band number.
+    - name: Retrap
+      example: R
+      table: encounter
+    - name: Place, Latitude, Longitude
+      example: "Lake Burley Griffin | 35-18S | 149-07E"
+      to: [sites.locality, sites.latitude, sites.longitude, sites.country_code]
+      value: [Lake Burley Griffin, "-35.3", "149.117", AU]
+      how: Degrees and minutes become decimal degrees; the banding place becomes a row of sites.
+      match: close
+    - name: Species
+      example: "529 Superb Fairy-wren"
+      to: [captures.avibase_id]
+      value: [avibase-DAC72D07]
+      how: The species is matched once to a taxon concept in taxa.csv; the scheme number is not kept.
+      match: close
+    - name: Date
+      example: "21/09/2025"
+      to: [captures.datetime]
+      value: ["2025-09-21"]
+    - name: Age
+      example: "2+"
+      table: age
+    - name: How aged
+      example: P
+      table: age_method
+    - name: Sex
+      example: M
+      table: sex
+    - name: How sexed
+      example: P
+      table: sex_method
+    - name: Method
+      example: "03"
+      table: method
+    - name: Status
+      example: "13"
+      table: status
+    - name: Colour bands (CB)
+      example: CB
+      table: additional_information
+    - name: Wing, Weight
+      example: "50 | 9.8"
+      to: [captures.wing, captures.mass]
+      value: ["50", "9.8"]

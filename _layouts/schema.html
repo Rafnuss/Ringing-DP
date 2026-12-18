@@ -28,7 +28,7 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
   </thead>
   <tbody>
     {% for field in table_schema.fields %}
-    <tr class="text-break">
+    <tr class="text-break" data-table="{{ table_schema.name }}" data-field="{{ field.name }}">
       <td id="{{ field.name }}">
         <a href="#{{ field.name }}"><code>{{ field.name }}</code></a
         >{% if field.constraints.required %}*{% endif %}
@@ -54,14 +54,14 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
         <strong>Values</strong> <span class="small">(one or more, separated by commas; vocabulary <a href="{{ '/vocabularies/#' | append: field.vocabulary | relative_url }}"><code>{{ field.vocabulary }}</code></a>)</span>
         <ul>
           {% for term in site.data.vocabularies[field.vocabulary] %}
-          <li><code>{{ term.value }}</code> — {{ term.label }}<br /><span class="small text-muted">{{ term.definition }}</span></li>
+          <li data-value="{{ term.value }}"><code>{{ term.value }}</code> — {{ term.label }}<br /><span class="small text-muted">{{ term.definition }}</span></li>
           {% endfor %}
         </ul>
         {% endif %} {% if field.categories %}
         <strong>Values</strong> <span class="small">(vocabulary <a href="{{ '/vocabularies/#' | append: field.vocabulary | relative_url }}"><code>{{ field.vocabulary }}</code></a>; translations from scheme codes on the <a href="{{ '/crosswalk/' | relative_url }}">crosswalk</a>)</span>
         <ul>
           {% assign vocabulary = site.data.vocabularies[field.vocabulary] %}{% for category in field.categories %}{% assign term = vocabulary | where: "value", category.value | first %}
-          <li>
+          <li data-value="{{ category.value | default: category }}">
             <code>{{ category.value | default: category }}</code>{% if category.label and category.label != category.value %} — {{ category.label }}{% endif %}{% if term.definition %}<br /><span class="small text-muted">{{ term.definition }}</span>{% endif %}
           </li>
           {% endfor %}

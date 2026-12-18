@@ -3,7 +3,7 @@ title: Extensions
 permalink: /extensions/
 ---
 
-Ringing DP v0.2 is deliberately small: four required tables (and two optional ones, `nets` and `ringers`) that hold what all ringing schemes record. This page lists what can be added now as extra columns, and what could become a table in a later version if datasets need it.
+Ringing DP is deliberately small: four required tables (and two optional ones, `nets` and `ringers`) that hold what all ringing schemes record. This page lists what can be added now as extra columns, and what could become a table later if datasets need it.
 
 ## Extra columns in `captures.csv`
 

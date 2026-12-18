@@ -2,7 +2,21 @@
 
 - text: Home
   href: /
-- text: Tables
+- text: Your scheme
+  menu:
+    - text: EURING
+      href: /schemes/euring/?scheme=euring#scheme-euring
+    - text: SAFRING
+      href: /schemes/afring/?scheme=safring#scheme-safring
+    - text: RSEA
+      href: /schemes/afring/?scheme=rsea#scheme-rsea
+    - text: North America (BBL, BBO)
+      href: /schemes/north-america/?scheme=bbl#scheme-bbl
+    - text: Australia (ABBBS)
+      href: /schemes/abbbs/?scheme=abbbs#scheme-abbbs
+    - text: Other schemes
+      href: /schemes/other/
+- text: Standard
   menu:
     - text: Sites
       href: /tables/sites/
@@ -18,31 +32,21 @@
       href: /tables/ringers/
     - text: Vocabularies
       href: /vocabularies/
+    - text: Translation tables
+      href: /crosswalk/
     - text: Data package
       href: /datapackage/
-- text: Schemes
+    - text: Extensions
+      href: /extensions/
+- text: Background
   menu:
-    - text: Comparison
+    - text: Schemes compared
       href: /schemes/
-    - text: EURING
-      href: /schemes/euring/
-    - text: AFRING (SAFRING, RSEA)
-      href: /schemes/afring/
-    - text: North America
-      href: /schemes/north-america/
-    - text: Australia (ABBBS)
-      href: /schemes/abbbs/
-    - text: Other schemes
-      href: /schemes/other/
+    - text: Design rationale
+      href: /design/
     - text: GBIF and Darwin Core
       href: /schemes/gbif/
-- text: Design
-  href: /design/
-- text: Crosswalk
-  href: /crosswalk/
-- text: Issues
-  href: /issues/
-- text: Extensions
-  href: /extensions/
-- text: Changelog
+    - text: Issues in scheme formats
+      href: /issues/
+- text: Changes
   href: /changelog/

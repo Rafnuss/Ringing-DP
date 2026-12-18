@@ -1,9 +1,9 @@
 ---
-title: Design proposal (v0.2)
+title: Design rationale
 permalink: /design/
 ---
 
-**Status: draft v0.2, December 2026, for discussion.** Version 0.1 of Ringing DP stored RSEA codes; version 0.2 implements the scheme-neutral design below in the [table schemas]({{ '/tables/captures/' | relative_url }}), [vocabularies]({{ '/vocabularies/' | relative_url }}) and [translation tables]({{ '/crosswalk/' | relative_url }}). It builds on the [comparison of ringing schemes]({{ '/schemes/' | relative_url }}) and on the [GBIF and Darwin Core]({{ '/schemes/gbif/' | relative_url }}) review.
+**Status: draft, for discussion.** A first draft of Ringing DP stored RSEA codes; the current draft implements the scheme-neutral design below in the [table schemas]({{ '/tables/captures/' | relative_url }}), [vocabularies]({{ '/vocabularies/' | relative_url }}) and [translation tables]({{ '/crosswalk/' | relative_url }}). It builds on the [comparison of ringing schemes]({{ '/schemes/' | relative_url }}) and on the [GBIF and Darwin Core]({{ '/schemes/gbif/' | relative_url }}) review.
 
 ## Goals
 
@@ -68,85 +68,12 @@ Net count, net length, open and close times are numbers and times, so net-metre-
 
 ## Tables
 
-### `sites` (Darwin Core Location)
+Four required tables, `sites`, `sessions`, `captures` and `taxa`, and two optional ones, `nets` and `ringers`. Their fields, types and Darwin Core terms are on the table pages ([sites]({{ '/tables/sites/' | relative_url }}), [sessions]({{ '/tables/sessions/' | relative_url }}), [captures]({{ '/tables/captures/' | relative_url }}), [taxa]({{ '/tables/taxa/' | relative_url }}), [nets]({{ '/tables/nets/' | relative_url }}), [ringers]({{ '/tables/ringers/' | relative_url }})); this page explains the choices behind them.
 
-One place where birds are ringed or encountered: a netting site, a station, a registered scheme site, or the place of a single recovery.
-
-| Field | Type | Required | Darwin Core |
-|---|---|---|---|
-| `site_id` | string, unique | yes | `locationID` |
-| `locality` | string | yes | `locality` |
-| `country_code` | ISO 3166-1 alpha-2 | yes | `countryCode` |
-| `latitude`, `longitude` | number (WGS 84) | | `decimalLatitude`, `decimalLongitude` |
-| `coordinate_uncertainty` | number (m) | | `coordinateUncertaintyInMeters` |
-| `verbatim_coordinates` | string (e.g. `0313S 4005E`) | | `verbatimCoordinates` |
-| `elevation` | number (m) | | `minimumElevationInMeters` |
-| `habitat`, `site_remarks` | string | | `habitat`, `locationRemarks` |
-
-### `sessions` (Darwin Core Event, `eventType = SiteVisit`)
-
-One visit of a ringing team to one site, usually one day.
-
-| Field | Type | Required | Darwin Core |
-|---|---|---|---|
-| `session_id` | string, unique | yes | `eventID` |
-| `site_id` | → `sites` | yes | `locationID` |
-| `start_datetime`, `end_datetime` | ISO 8601 with offset | start | `eventDate` interval |
-| `protocol` | word: `constant_effort`, `maps`, `targeted`, `opportunistic`, … | | `samplingProtocol` |
-| `catching_method` | word: `mist_net`, `trap`, `nest`, `hand`, … | | `samplingProtocol` |
-| `net_count`, `net_length` | integer, number (m) | | `sampleSizeValue` |
-| `recorded_by` | ringer in charge or group (→ `ringers` when present) | | `recordedBy` |
-| `weather`, `session_remarks` | string | | `eco:reportedWeather`, `eventRemarks` |
-
-### `captures` (Darwin Core Occurrence)
-
-One encounter of one bird: first ringing, recapture, resighting or recovery.
-
-| Field | Type | Required | Darwin Core |
-|---|---|---|---|
-| `capture_id` | string, unique | yes | `occurrenceID` |
-| `session_id` | → `sessions` | if caught by the team | `eventID` |
-| `bird_id` | string | yes | `organismID` |
-| `ring_scheme`, `ring_number` | EURING scheme code, string | yes | eMoF `ring number` |
-| `ring_action` | `added`, `present`, `replaced`, `removed` | yes | eMoF |
-| `previous_ring_number` | string | if replaced | eMoF |
-| `encounter_type` | `marking`, `recapture`, `resighting`, `recovery` | yes | eMoF, `occurrenceRemarks` |
-| `datetime` | ISO 8601 with offset; month or interval allowed | if no session | `eventDate` |
-| `site_id` | → `sites` | if no session, or away from the session site | `locationID` + location terms |
-| `avibase_id` | → `taxa` | yes | `taxonConceptID` (+ names from `taxa`) |
-| `vitality` | `alive`, `dead`, `unknown` | | `vitality` |
-| `released` | boolean | | eMoF |
-| `life_stage` | see above | | `lifeStage` |
-| `calendar_year`, `calendar_year_exact` | integer, boolean | | eMoF |
-| `age_years_min`, `age_years_max` | number | | eMoF |
-| `molt_cycle` | WRP text | | eMoF |
-| `age_method` | `plumage`, `skull`, `known_age`, `other` | | eMoF method |
-| `sex`, `sex_certainty`, `sex_method` | `male`/`female`/`unknown`; `certain`/`probable`; `plumage`, `brood_patch`, `cloacal_protuberance`, `measurements`, `molecular`, … | | `sex` + eMoF |
-| `wing`, `wing_method` | mm; `maximum_chord`, `natural_chord`, `flattened` | | eMoF + `measurementMethod` |
-| `tarsus`, `tarsus_method` | mm; `maximum`, `minimum`, `with_toe`, … | | eMoF |
-| `bill`, `bill_method` | mm; `to_skull`, `to_feathers`, `to_nostril`, … | | eMoF |
-| `head`, `tail`, `p8`, `mass` | mm, g | | eMoF |
-| `fat_score`, `fat_scale` | number; `kaiser_1993`, `maps`, `euring`, `safring`, … | | eMoF |
-| `muscle_score`, `muscle_scale` | number; scale | | eMoF |
-| `brood_patch`, `brood_patch_scale` | integer + scale | | eMoF, `reproductiveCondition` |
-| `primary_moult`, `secondary_moult`, `tertial_moult`, `tail_moult`, `body_moult` | strings | | eMoF |
-| `manipulation`, `marks` | one or more words, comma-separated | | eMoF |
-| `catching_method` | as in `sessions` | | `samplingProtocol` |
-| `circumstances` | `ringer_capture`, `field_reading`, `found_dead`, `shot`, `predator`, `collision`, … | recoveries | `causeOfDeath`, `occurrenceRemarks` |
-| `net_id` (→ `nets` when present), `colour_marks`, `tag_id` | string | | eMoF, ResourceRelationship |
-| `recorded_by` | string (code or ORCID; names only with consent) | | `recordedBy`, `recordedByID` |
-| `code_system`, `verbatim_encounter`, `verbatim_age`, `verbatim_sex`, `verbatim_condition`, `verbatim_marks` | string | | `verbatimLifeStage`, eMoF |
-| `capture_remarks` | string | | `occurrenceRemarks` |
-
-### `taxa`
-
-| Field | Type | Required | Darwin Core |
-|---|---|---|---|
-| `avibase_id` | `avibase-XXXXXXXX` | yes, unique | `taxonConceptID` |
-| `scientific_name` | string | yes | `scientificName` |
-| `vernacular_name` | string | | `vernacularName` |
-| `taxon_rank` | `species`, `subspecies`, `genus`, … | | `taxonRank` |
-| `checklist` | e.g. `eBird/Clements v2025`, `AviList v2025` | yes | `nameAccordingTo` |
+- **Places** are rows of `sites`, referenced by sessions and by encounters outside a session, so a session holds only `site_id`.
+- **Sessions** carry the time window (`start_datetime`, `end_datetime`) and the effort; a ringer-free dataset of recoveries may leave the table empty.
+- **Captures** hold one encounter of one bird, with words from the vocabularies, the scheme's original codes in `verbatim_*` columns, and the method or scale next to each measurement and score.
+- **Taxa** are Avibase taxon concepts with a scientific name in a stated checklist.
 
 ### Optional tables: `nets` and `ringers`
 
@@ -163,7 +90,7 @@ GBIF matches taxa by name and ignores Avibase IDs, so `scientific_name` is alway
 
 ## Translation tables
 
-Each scheme gets one folder of CSV files (`translations/<code_system>/`), one per concept, read both ways by converters and used to build the [crosswalk]({{ '/crosswalk/' | relative_url }}). Version 0.2 has tables for RSEA 2016, SAFRING 2001, EURING 2020, BBL (age, sex) and ABBBS (encounter):
+Each scheme gets one folder of CSV files (`translations/<code_system>/`), one per concept, read both ways by converters and used to build the [crosswalk]({{ '/crosswalk/' | relative_url }}). The draft has tables for RSEA 2016, SAFRING 2001, EURING 2020, BBL (age, sex) and ABBBS (encounter):
 
 ```
 translations/euring_2020/age.csv
@@ -200,14 +127,7 @@ The `match` column (`exact`, `close`, `broad`, `none`) marks where a translation
 
 ## Optional extensions
 
-Added only when a dataset needs them, as separate tables:
-
-| Extension | For | DwC-DP equivalent |
-|---|---|---|
-| `session_nets` | effort per net and net run (MAPS, CES) | `survey` |
-| `marks` | one row per mark per capture: type, colour, code, leg, position, action | `organism-identifier` |
-| `measurements` | any other measurement, long format | `occurrence-assertion` |
-| `ring_stock` | rings issued, lost, destroyed | – |
+Tables that could be added when a dataset needs them (`session_nets`, `marks`, `measurements`, `resightings`, `ring_stock`) are on the [extensions]({{ '/extensions/' | relative_url }}) page.
 
 ## Publishing to GBIF
 
@@ -216,7 +136,7 @@ Added only when a dataset needs them, as separate tables:
 
 See [GBIF and Darwin Core]({{ '/schemes/gbif/' | relative_url }}) for the field-level mapping.
 
-## Decisions taken in v0.2, and still open
+## Decisions taken so far, and still open
 
 1. **Names.** Taken: snake_case Darwin Core names where the meaning is identical (`life_stage`, `vitality`, `sex`, `country_code`), shorter names elsewhere (`latitude`, as in Camtrap DP); each field states its Darwin Core term in `dwc`.
 2. **Wide or long biometrics.** Taken: common measurements as columns, anything else as extra columns now and in a `measurements` extension later.

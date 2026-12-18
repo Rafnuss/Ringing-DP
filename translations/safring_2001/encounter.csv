@@ -1,8 +1,8 @@
 code,encounter_type,ring_action,vitality,match,note
-1,marking,added,alive,exact,
-2,recapture,present,alive,exact,
-4,resighting,present,alive,exact,"Only in the 2001 manual; dropped from the 2002 template."
-X,recovery,present,unknown,close,
-L,,,,none,"Lost ring: ring-stock record."
-0,,,,none,"Ring issued (2002 template): ring-stock record."
-S,recapture,present,alive,broad,"Sick (2002 template)."
+1,marking,added,alive,exact,Newly ringed bird (manual); ring on bird / release (2002 workbook).
+2,recapture,present,alive,close,"Recapture, control or resighting in one code: set encounter_type = resighting when the bird was not caught (the 2002 workbook asks for this in Notes)."
+4,resighting,present,alive,exact,"Resighting record. Only in the 2001 manual; not in the 2002 workbook Lookups, which use 2 for resightings."
+X,recovery,present,unknown,close,Ring recovery. Alive or dead and the cause of death are free text (Notes or a separate report): set vitality and circumstances from them.
+S,recapture,present,alive,broad,"Sick (2002 workbook only). Describes the bird, not the encounter; could equally be a recovery of a bird found sick (circumstances = sick_or_injured). Meaning unverified; keep the code verbatim."
+L,,,,none,"Lost ring: a ring-stock record, not an encounter of a bird."
+0,,,,none,"Ring issued (2002 workbook): a ring-stock record, not an encounter of a bird."

@@ -4,14 +4,25 @@ permalink: /
 description: Data exchange format for bird-ringing data
 ---
 
-**Ringing Data Package** (Ringing DP) is a data exchange format for bird-ringing (banding) data. It is a [Frictionless Data Package](https://datapackage.org/) extension, like [Camtrap DP](https://camtrap-dp.tdwg.org/) for camera traps and [GeoLocator DP](https://geopressure.org/GeoLocator-DP/) for geolocators.
+Every ringing scheme records the same birds, rings and measurements, but in its own codes. The same digit means different things from one scheme to the next, so data cannot be combined or published together without careful, case-by-case conversion.
 
-Ringing DP is **scheme-neutral**: data from EURING, AFRING (SAFRING, RSEA), the North American Bird Banding Program, ABBBS and other schemes fit in the same tables. Values are readable words (`male`, `recapture`, `maximum_chord`) instead of scheme codes; each scheme's codes are kept verbatim next to them and translated with published [translation tables]({{ '/crosswalk/' | relative_url }}). It is designed to be published to **GBIF** as Darwin Core and follows the structure of the [Darwin Core Data Package](https://dwc.tdwg.org/dp/).
+**Ringing Data Package** (Ringing DP) proposes one shared format. Values are readable words (`juvenile`, `recapture`, `maximum_chord`) instead of codes, each scheme's own codes are kept next to them, and published translation tables convert in both directions, so **no scheme loses information**. It is a [Frictionless Data Package](https://datapackage.org/) extension, like [Camtrap DP](https://camtrap-dp.tdwg.org/) and [GeoLocator DP](https://geopressure.org/GeoLocator-DP/), and publishes to **GBIF** as Darwin Core.
 
-{:.alert .alert-warning}
-**Draft (v0.2, unreleased).** The [design]({{ '/design/' | relative_url }}) is a proposal for discussion with ringing schemes. The [comparison of schemes]({{ '/schemes/' | relative_url }}) explains the choices, and the [issues page]({{ '/issues/' | relative_url }}) lists inconsistencies found in the schemes' own formats.
+## The problem: same digit, different meanings
 
-## Data Package structure
+The same age code, as defined by four ringing schemes, and the Ringing DP values it becomes:
+
+<div class="age-figure" data-codes="1,2,3,4" data-systems="rsea_2016,euring_2020,bbl,abbbs"><p class="small text-muted">This figure needs JavaScript.</p></div>
+
+Ringing DP keeps the three age systems apart (plumage stage, calendar year, age in years), so none of them is guessed from another.
+
+## Your scheme in Ringing DP
+
+Choose a scheme in the bar at the top of the page, or click it on the map: the whole site then shows that scheme's own fields and codes next to the Ringing DP ones, and its page walks through one of its records, field by field.
+
+<div class="scheme-map-wrap">{% include scheme-map.svg %}</div>
+
+## The tables
 
 | File | One row is | Darwin Core | |
 |---|---|---|---|
@@ -23,20 +34,7 @@ Ringing DP is **scheme-neutral**: data from EURING, AFRING (SAFRING, RSEA), the 
 | [`ringers.csv`]({{ '/tables/ringers/' | relative_url }}) | one ringer or group named in `recorded_by`: name (with consent), ORCID | `recordedBy`, `recordedByID` | optional |
 | [`datapackage.json`]({{ '/datapackage/' | relative_url }}) | the manifest: resources, version, metadata | EML | required |
 
-```
-sites ──< sessions ──< captures >── taxa
- site_id     session_id       capture_id                 avibase_id
- locality    site_id → sites  session_id → sessions      scientific_name
- country     start_datetime   site_id → sites (if away)  vernacular_name
- latitude    end_datetime     datetime (if no session)   checklist
- longitude   net effort       bird_id, ring_scheme,
- uncertainty                  ring_number, ring_action
-                              encounter_type, vitality
-                              avibase_id → taxa
-                              life_stage, calendar_year, age_years_min/max
-                              sex, biometrics + method, scores + scale
-                              code_system, verbatim_* codes
-```
+<div class="schema-diagram-wrap">{% include schema-diagram.svg %}</div>
 
 ## Principles
 

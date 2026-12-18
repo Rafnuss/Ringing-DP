@@ -5,6 +5,11 @@ permalink: /schemes/euring/
 
 Reference notes on the **EURING Exchange Code 2020**, the format European ringing schemes use to exchange encounter records and to submit them to the EURING Data Bank. This page lists facts (fields, lengths, codes) and the design points that matter for a scheme-neutral Ringing DP. It does not replace the manual: for definitions and coding rules, see the [sources](#sources).
 
+## EURING in Ringing DP {#scheme-euring}
+
+<div class="scheme-overview" data-scheme="euring"><p class="small text-muted">This overview needs JavaScript.</p></div>
+
+
 {:.alert .alert-info}
 The official site [euring.org](https://euring.org) was down for server maintenance when this page was written (17 December 2026), so the 2020 manual could not be read directly. Field order, lengths and code lists come from the code tables in the [`euring` Python package](https://github.com/observation/euring) (version 26.4), which follows *EURING Exchange Code 2020 v202 (13 Nov 2024)*. Field definitions and rules come from the *EURING Exchange Code 2000+* manual (v116.1, 28 Nov 2016). 2020 builds on 2000+, and EURING states that 2000+ records stay valid under 2020. Anything that could not be checked against a EURING document is marked **unverified**.
 
@@ -447,7 +452,7 @@ Defining these as controlled vocabularies, with EURING codes as one of their not
   - leading spaces in codes;
   - dates written `DD/MM/YY`;
   - age letters given only as "et seq.".
-- **Species numbers** follow a 1977 Holarctic sequence. When taxonomy changes, the meaning of a code changes or the code is annotated, but no taxon concept or version is attached to the number. The same problem as AFRING numbers (see [issues]({{ '/issues/#species-numbers' | relative_url }})).
+- **Species numbers** follow a 1977 Holarctic sequence. When taxonomy changes, the meaning of a code changes or the code is annotated, but no taxon concept or version is attached to the number. Ringing DP therefore keeps taxa, not scheme numbers.
 - **Place codes** are not ISO 3166 and depend on a 1999 atlas.
 - **EDB hosting date**: sources give 2005 and 2006.
 - **Availability.** euring.org (manual, code tables, EDB holdings) was offline on 17 Dec 2026. There is no versioned, machine-readable release of the code tables outside the website, such as a DOI or a repository.

@@ -14,7 +14,7 @@ Ringing DP stores categories as short snake_case words, the same for every ringi
 <table class="small">
   <thead><tr><th>Value</th><th>Label</th><th>Definition</th></tr></thead>
   <tbody>
-  {% for term in entry[1] %}<tr><td><code>{{ term.value }}</code></td><td>{{ term.label }}</td><td>{{ term.definition }}</td></tr>
+  {% for term in entry[1] %}<tr data-vocabulary="{{ name }}" data-value="{{ term.value }}"><td><code>{{ term.value }}</code></td><td>{{ term.label }}</td><td>{{ term.definition }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -5,6 +5,11 @@ permalink: /schemes/abbbs/
 
 Reference notes on the Australian Bird and Bat Banding Scheme. Codes are copied from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17). Anything not confirmed in a document is marked *unverified*.
 
+## ABBBS in Ringing DP {#scheme-abbbs}
+
+<div class="scheme-overview" data-scheme="abbbs"><p class="small text-muted">This overview needs JavaScript.</p></div>
+
+
 ## Overview and governance
 
 | | |

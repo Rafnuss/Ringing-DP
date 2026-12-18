@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/ringing-dp-profile.json",
+  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/ringing-dp-profile.json",
   "title": "Ringing Data Package: example of three mist-netting sessions at Mwamba and Gede Ruins, Watamu, Kenya",
   "description": "Excerpt of the A Rocha Kenya ringing database (sessions of 2002-08-27, 2008-07-09 and 2012-04-24), converted from MS Access. Ringers are replaced by codes (R01–R10) and nets are identified by site and net number; net positions and sizes are not in the source.",
   "licenses": [
@@ -18,7 +18,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/sites-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/sites-table-schema.json"
     },
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
@@ -28,7 +28,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/sessions-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/sessions-table-schema.json"
     },
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
@@ -38,7 +38,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/captures-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/captures-table-schema.json"
     },
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
@@ -48,7 +48,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/taxa-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/taxa-table-schema.json"
     },
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
@@ -58,7 +58,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/nets-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/nets-table-schema.json"
     },
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
@@ -68,7 +68,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/ringers-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/ringers-table-schema.json"
     }
   ]
 }

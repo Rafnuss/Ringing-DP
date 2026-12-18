@@ -1,19 +1,19 @@
 ---
-title: Changelog
+title: Changes
 permalink: /changelog/
 ---
 
-Ringing DP is versioned with Git tags. A data package declares the version it
-follows through the package-level
-[`$schema`](https://datapackage.org/standard/data-package/#dollar-schema):
+Ringing DP is a draft and has no released version. A data package points to the current draft through the package-level [`$schema`](https://datapackage.org/standard/data-package/#dollar-schema):
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.2/ringing-dp-profile.json"
+  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/ringing-dp-profile.json"
 }
 ```
 
-## Unreleased (v0.2)
+Versions will be tagged only if ringing schemes take up the format.
+
+## Current draft
 
 Scheme-neutral redesign, based on a review of EURING, AFRING (SAFRING, RSEA), North America (BBL, MAPS), ABBBS, New Zealand and GBIF practice.
 
@@ -26,8 +26,9 @@ Scheme-neutral redesign, based on a review of EURING, AFRING (SAFRING, RSEA), No
 - `sessions`: `start_datetime` and `end_datetime` (ISO 8601 with UTC offset) replace date, start and end time; `protocol`, `recorded_by`; the ring scheme moves to `captures`.
 - `sites`: `verbatim_coordinates` replaces `rsea_coords`; grid cells are named by their north-west corner.
 - Each field gives its Darwin Core term (`dwc`).
+- Website: a scheme selector shows each scheme's own fields and codes next to Ringing DP; each scheme page opens with its coverage and one record translated field by field; home page with the age figure, a scheme map and a table diagram (`scripts/build_figures.py`). Translation tables for SAFRING, North America (BBL) and ABBBS completed as far as public sources allow.
 
-## v0.1 (not released)
+## First draft (RSEA codes)
 
 First draft.
 

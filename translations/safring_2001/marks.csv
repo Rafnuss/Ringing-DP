@@ -1,0 +1,12 @@
+code,marks,match,note
+0,,exact,Metal ring only.
+1,colour_ring,close,Colour rings; give the combination in colour_marks. Leg flags are not separated: use flag when colour_marks says so.
+2,wing_tag,exact,
+3,nasal_saddle,exact,
+4,collar,exact,
+5,other,broad,"Harness: the device carried (radio, GPS, geolocator) is not coded; take it from remarks."
+6,dye,exact,Colour dyes.
+7,"dye,colour_ring",exact,Dyes and colour ring.
+8,radio,close,Radio or transponder: use pit_tag instead when a transponder (PIT tag) is meant.
+9,gps,exact,Satellite transmitter.
+10,colour_ring,close,Canadian: colour ring with an inscription (engraved code); the inscription goes in colour_marks or tag_id.

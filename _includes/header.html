@@ -1,0 +1,74 @@
+{% comment %}background is defined in head.html{% endcomment %}
+{% if background %}
+  <header class="header bg-image" style="background-image: url('{{ background | relative_url }}')">
+{% else %}
+  <header class="header bg-no-image">
+{% endif %}
+    <div class="container">
+      <div class="row">
+        <div class="col-md-10 col-lg-8 position-relative mx-auto">
+          <h1{% if page.layout == 'home' %} class="home"{% endif %}>{{ page.title }}</h1>
+          
+          <div class="lead">{{ page.description | markdownify }}</div>
+          
+          {% if page.collection == 'posts' %}
+            <p class="meta">
+              <time>{{ page.date | date: '%B %d, %Y' }}</time>
+              {% if page.author or page.authors %}
+                &bull; {{ page.author | join: ', ' }}{{ page.authors | join: ', ' }}
+              {% endif %}
+            </p>
+          {% endif %}
+
+          {% if page.github or page.website %}
+            <p>
+              {% if page.website %}
+                <a class="btn btn-primary" href="{{ page.website }}">Website</a>
+              {% endif %}
+              {% if page.github %}
+                <a class="btn btn-primary" href="{{ page.github }}">GitHub <i class="fab fa-github"></i></a>
+              {% endif %}
+            </p>
+          {% endif %}
+
+          <div class="tags">
+            {% if page.collection == 'posts' and page.tags and site.archive_permalink %}
+              {% for tag in page.tags %}
+              <a class="badge{% if site.rounded_corners != false %} rounded-pill{% endif %}" href="{{ site.archive_permalink | relative_url }}?tag={{ tag | url_encode }}">{{ tag }}</a>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if page.background.img and page.background.by %}
+      <div class="caption d-print-none">
+        {% if page.background.href %}
+          Image by <a href="{{ page.background.href }}">{{ page.background.by }}</a>
+        {% else %}
+          Image by {{ page.background.by }}
+        {% endif %}
+      </div>
+    {% endif %}
+  </header>
+
+{% comment %}
+  Ringing DP: draft banner and scheme view, on every page (overrides the petridish header include).
+  The scheme selector is filled and handled by assets/js/scheme-view.js.
+{% endcomment %}
+<div class="draft-banner d-print-none">
+  <div class="container">
+    <span class="draft-label">Draft proposal</span>
+    <span class="draft-text">A proposal for a shared ringing data format, not endorsed by any ringing scheme.</span>
+    <label class="scheme-picker">
+      <span>Show the site for</span>
+      <select id="scheme-select" aria-label="Show the site for a ringing scheme">
+        <option value="">all schemes</option>
+        {% for s in site.data.schemes %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <a id="scheme-link" class="scheme-link" hidden></a>
+  </div>
+</div>
+<script defer src="{{ '/assets/js/scheme-data.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/scheme-view.js' | relative_url }}"></script>

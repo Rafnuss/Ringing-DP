@@ -1,11 +1,11 @@
 code,life_stage,calendar_year,calendar_year_exact,age_years_min,age_years_max,match,note
 0,unknown,,,,,exact,
-1,pullus,1,true,,,exact,
+1,pullus,1,true,,,exact,Pullus (manual); nestling (2002 workbook).
 2,juvenile,,,,,exact,"Free-flying, under parental care."
 3,immature,,,,,exact,
 4,adult,,,,,exact,
-5,full_grown,,,0,0.5,exact,"Age since hatching (workbook: 0–6 months). The calendar year depends on the date."
-6,full_grown,,,0.5,1,exact,"7–12 months."
-7,full_grown,,,1,2,exact,
-8,full_grown,,,2,3,exact,
-9,full_grown,,,3,,exact,"3 years or older."
+5,full_grown,,,0,0.5,close,"Age since hatching, 0 to ½ year (workbook: 0–6 months). life_stage full_grown is assumed: whether pulli can get code 5 is unverified. The calendar year depends on the date."
+6,full_grown,,,0.5,1,exact,½ to 1 year (workbook: 7–12 months).
+7,full_grown,,,1,2,exact,1 to 2 years.
+8,full_grown,,,2,3,exact,2 to 3 years.
+9,full_grown,,,3,,exact,Older (manual); 3+ years (workbook).
