@@ -6,7 +6,7 @@ Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datap
 
 ## Documentation
 
-- Website: https://rafnuss.github.io/Ringing-DP/ (tables, vocabularies, translation tables, comparison of ringing schemes, GBIF mapping, known issues)
+- Website: https://raphaelnussbaumer.com/Ringing-DP/ (tables, vocabularies, translation tables, comparison of ringing schemes, GBIF mapping, known issues)
 
 ## Repository contents
 
