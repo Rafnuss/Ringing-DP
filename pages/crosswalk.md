@@ -39,7 +39,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 {% assign source = site.data.code_sources.code_systems[system.value] %}{% if source %}{% assign repo = site.data.code_sources.repositories[source.repository] %}Meaning of the codes: [{{ repo.title }}]({{ repo.url }}).{% endif %}
 
-{% for table in tables %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[table[0]] %}{% else %}{% assign code_list = nil %}{% endif %}
+{% for table in tables %}{% assign list_name = table[0] %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[list_name] %}{% else %}{% assign code_list = nil %}{% endif %}
 <h4 id="{{ system.value }}-{{ table[0] }}">{{ table[0] | replace: "_", " " }}</h4>
 <table class="small">
   <thead><tr>{% for cell in table[1][0] %}<th>{% if cell[0] == "code" or cell[0] == "match" or cell[0] == "note" %}{{ cell[0] }}{% else %}<code>{{ cell[0] }}</code>{% endif %}</th>{% if cell[0] == "code" and code_list %}<th>label</th>{% endif %}{% endfor %}</tr></thead>
