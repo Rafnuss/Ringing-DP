@@ -417,7 +417,7 @@ def check_translations_against_code_lists() -> bool:
                 encountered_errors = True
                 continue
             with open(code_list, newline="") as fh:
-                defined = {r["notation"] for r in csv.DictReader(fh)
+                defined = {r["code"] for r in csv.DictReader(fh)
                            if r["status"] != "proposed" and any(r[d] for d in source["documents"])}
             with open(path, newline="") as fh:
                 translated = {r["code"] for r in csv.DictReader(fh)}

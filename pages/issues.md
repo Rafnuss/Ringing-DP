@@ -5,14 +5,14 @@ permalink: /issues/
 
 Inconsistencies and possible errors in the schemes' own formats, found while building the translation tables. Problems in individual datasets are not listed here.
 
-Questions about what a scheme's codes mean are kept with the codes, in the scheme's code-list repository, so that each is answered in one place; the lists below are read from there. Each section then says what Ringing DP does until the question is answered.
+Questions about what a scheme's codes mean are GitHub issues of the scheme's code-list repository, so that each is answered in one place; the lists below are read from there. Each section then says what Ringing DP does until the question is answered.
 
-{% for pair in site.data.code_sources.repositories %}{% assign key = pair[0] %}{% assign repo = pair[1] %}{% assign questions = site.data.code_lists[key].questions | where: "status", "open" %}
+{% for pair in site.data.code_sources.repositories %}{% assign key = pair[0] %}{% assign repo = pair[1] %}{% assign questions = site.data.code_lists[key].questions %}
 ## {{ repo.title }} {#{{ key }}}
 
-From [{{ repo.title }}]({{ repo.url }}) ([all questions]({{ repo.url }}/blob/main/QUESTIONS.md)). {{ questions.size }} open:
+Open questions in [{{ repo.title }}]({{ repo.url }}/issues?q=is%3Aissue+label%3Aquestion), where they are discussed and decided ({{ questions.size }} open when this page was built):
 
-{% for q in questions %}- **{{ q.id }}**{% if q.list != "" %} ({{ q.list | replace: "_", " " }}{% if q.notation != "" %} `{{ q.notation }}`{% endif %}){% endif %}: {{ q.question }}
+{% for q in questions %}- [#{{ q.number }}]({{ q.url }}) {{ q.title }}
 {% endfor %}
 {% if key == "afring" %}What Ringing DP does meanwhile:
 
@@ -33,7 +33,7 @@ From [{{ repo.title }}]({{ repo.url }}) ([all questions]({{ repo.url }}/blob/mai
 
 - **Age codes** use the same digits with different meanings (see the figure on the [home page]({{ '/' | relative_url }})). Ringing DP never translates a code without its `code_system`.
 - **Adult**: RSEA `4` is a certain adult, and a bird that only "looks like" one gets `0`. EURING `4` means "after the first calendar year", which is not the same.
-- **Colour-ring notation**: RSEA and SAFRING write combinations differently (AFRING question above); EURING does not code combinations.
+- **Colour-ring notation**: RSEA and SAFRING write combinations differently and AFRING sets no format ([afring-codes issue 9](https://github.com/Rafnuss/afring-codes/issues/9)); EURING does not code combinations.
 
 ## Other schemes
 

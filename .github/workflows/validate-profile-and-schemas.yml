@@ -20,6 +20,8 @@ jobs:
           python -m pip install -r tests/requirements.txt --upgrade pip
       - name: Fetch the scheme code lists
         run: python scripts/fetch_code_lists.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run validation tests
         run: |
           python tests/validate_profile_and_schemas.py

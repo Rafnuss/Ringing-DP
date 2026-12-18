@@ -2,9 +2,10 @@
 
 The meaning of RSEA, SAFRING and EURING codes is kept in their own repositories
 (see _data/code_sources.json); Ringing DP keeps only the translation tables.
-This script puts a copy of each repository's lists, documents and questions in
-_data/code_lists/<repository>/ for the site and the tests. The copy is not
-committed.
+This script puts a copy of each repository's lists and documents in
+_data/code_lists/<repository>/, and its open questions (GitHub issues labelled
+`question`) in questions.json, for the site and the tests. The copy is not
+committed. Set GITHUB_TOKEN to avoid the GitHub API rate limit.
 
 Source, for each repository:
 - the folder named by the environment variable <NAME>_CODES (e.g. AFRING_CODES), or
@@ -23,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "_data" / "code_lists"
-FILES = ("documents.csv", "lists.csv", "questions.csv")
+FILES = ("documents.csv", "lists.csv")
 
 
 def wanted(relative):
@@ -53,6 +54,24 @@ def from_github(url, ref, out):
                 (out / relative).write_bytes(tar.extractfile(member).read())
 
 
+def open_questions(url):
+    """Open issues labelled `question`, as [{number, title, url, lists}]; [] if GitHub cannot be reached."""
+    owner_repo = url.removeprefix("https://github.com/")
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{owner_repo}/issues?state=open&labels=question&per_page=100",
+        headers={"Accept": "application/vnd.github+json",
+                 **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {})})
+    try:
+        with urllib.request.urlopen(request) as response:
+            issues = json.load(response)
+    except OSError as error:
+        print(f"  could not read the issues of {owner_repo}: {error}")
+        return []
+    return [{"number": i["number"], "title": i["title"], "url": i["html_url"],
+             "lists": [l["name"].removeprefix("list: ") for l in i["labels"] if l["name"].startswith("list: ")]}
+            for i in sorted(issues, key=lambda i: i["number"]) if "pull_request" not in i]
+
+
 def main():
     sources = json.loads((ROOT / "_data" / "code_sources.json").read_text())
     for key, repo in sources["repositories"].items():
@@ -70,7 +89,9 @@ def main():
         n = len(list((out / "codes").glob("*.csv")))
         if not n:
             raise SystemExit(f"{key}: no code lists found in {source}")
-        print(f"{key}: {n} lists from {source}")
+        questions = open_questions(repo["url"])
+        (out / "questions.json").write_text(json.dumps(questions, indent=1) + "\n")
+        print(f"{key}: {n} lists from {source}, {len(questions)} open questions")
 
 
 if __name__ == "__main__":

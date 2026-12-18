@@ -153,7 +153,7 @@ Types:
 | 52 | Primary Score | I ≤2 | – | 2000+ | sum of the 10 primary scores (0–50) |
 | 53 | Primary Moult | AN 10 | – | 2000+ | one character per primary, inner to outer |
 | 54 | Old Greater Coverts | AN 1 | – | 2000+ | number retained after post-juvenile moult; `A` = 10 |
-| 55 | Alula | see [euring-codes question Q01](https://github.com/Rafnuss/euring-codes/blob/main/QUESTIONS.md) | – | 2000+ | old/new state of the alula feathers |
+| 55 | Alula | see [euring-codes issue 1](https://github.com/Rafnuss/euring-codes/issues/1) | – | 2000+ | old/new state of the alula feathers |
 | 56 | Carpal Covert | I 1 | – | 2000+ | `0` old / `1` new |
 | 57 | Sexing Method | A 1 | – | 2000+ | |
 | 58 | Place Name | T | – | 2000+ | free text, widest level first; not stored in the EDB |
@@ -314,7 +314,7 @@ Defining these as controlled vocabularies, with EURING codes as one of their not
 
 ## Problems and inconsistencies
 
-Inconsistencies in the code tables and the manuals (Alula and Old Greater Coverts types, coordinate accuracy `0`, date accuracy `9`, codes added without a changelog, the malformed example record, the downloadable files, species and place codes) are open questions in [euring-codes](https://github.com/Rafnuss/euring-codes) ([QUESTIONS.md](https://github.com/Rafnuss/euring-codes/blob/main/QUESTIONS.md)) and on the [issues]({{ '/issues/#euring' | relative_url }}) page.
+Inconsistencies in the code tables and the manuals (Alula and Old Greater Coverts types, coordinate accuracy `0`, date accuracy `9`, codes added without a changelog, the malformed example record, the downloadable files, species and place codes) are open questions in [euring-codes](https://github.com/Rafnuss/euring-codes) ([issues](https://github.com/Rafnuss/euring-codes/issues?q=is%3Aissue+label%3Aquestion)) and on the [issues]({{ '/issues/#euring' | relative_url }}) page.
 
 Not about codes:
 

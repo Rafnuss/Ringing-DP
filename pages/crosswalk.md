@@ -44,7 +44,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 <table class="small">
   <thead><tr>{% for cell in table[1][0] %}<th>{% if cell[0] == "code" or cell[0] == "match" or cell[0] == "note" %}{{ cell[0] }}{% else %}<code>{{ cell[0] }}</code>{% endif %}</th>{% if cell[0] == "code" and code_list %}<th>label</th>{% endif %}{% endfor %}</tr></thead>
   <tbody>
-  {% for row in table[1] %}<tr>{% for cell in row %}<td>{% if cell[0] == "note" %}{{ cell[1] }}{% elsif cell[1] != "" and cell[1] %}<code>{{ cell[1] }}</code>{% elsif cell[0] == "code" %}<em>blank</em>{% endif %}</td>{% if cell[0] == "code" and code_list %}{% assign concept = code_list | where: "notation", row.code | first %}<td>{{ concept.prefLabel }}</td>{% endif %}{% endfor %}</tr>
+  {% for row in table[1] %}<tr>{% for cell in row %}<td>{% if cell[0] == "note" %}{{ cell[1] }}{% elsif cell[1] != "" and cell[1] %}<code>{{ cell[1] }}</code>{% elsif cell[0] == "code" %}<em>blank</em>{% endif %}</td>{% if cell[0] == "code" and code_list %}{% assign concept = code_list | where: "code", row.code | first %}<td>{{ concept.label }}</td>{% endif %}{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>
