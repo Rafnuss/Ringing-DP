@@ -1,12 +1,27 @@
 {
-  "description": "Where the meaning of each scheme's codes is kept. scripts/fetch_code_lists.py copies these lists into _data/code_lists/ (not committed); the translation tables only map the codes to Ringing DP values. Pin `ref` to a release tag once the repositories publish one.",
+  "description": "Where the meaning of each scheme's codes is kept, and which release Ringing DP relies on. scripts/fetch_code_lists.py copies these lists into _data/code_lists/ (not committed); the translation tables only map the codes to Ringing DP values. To move to a new release, change `ref` and update the translations until the tests pass.",
   "repositories": {
-    "afring": {"title": "AFRING codes", "url": "https://github.com/Rafnuss/afring-codes", "ref": "main", "local": "afring-codes"},
-    "euring": {"title": "EURING codes (unofficial draft)", "url": "https://github.com/Rafnuss/euring-codes", "ref": "main", "local": "euring-codes"}
+    "afring": {
+      "title": "AFRING codes",
+      "url": "https://github.com/Rafnuss/afring-codes",
+      "ref": "2026-12-18"
+    },
+    "euring": {
+      "title": "EURING codes (unofficial draft)",
+      "url": "https://github.com/Rafnuss/euring-codes",
+      "ref": "main"
+    }
   },
   "code_systems": {
-    "rsea_2016": {"repository": "afring", "documents": ["rsea_2016"]},
-    "safring_2001": {"repository": "afring", "documents": ["safring_2001", "safring_2002"]},
-    "euring_2020": {"repository": "euring", "documents": ["euring_2020"]}
+    "afring": {
+      "repository": "afring",
+      "note": "Every accepted or deprecated AFRING code (SAFRING and RSEA)."
+    },
+    "euring_2020": {
+      "repository": "euring",
+      "documents": [
+        "euring_2020"
+      ]
+    }
   }
 }

@@ -1,7 +1,0 @@
-code,encounter_type,ring_action,vitality,match,note
-0,marking,added,alive,close,"""Ring issued"" to a ringer; on a bird it was probably meant as 1."
-1,marking,added,alive,exact,
-2,recapture,present,alive,close,"Also used for resightings: set encounter_type = resighting when the bird was not caught."
-X,recovery,present,unknown,close,"Found more than 2 km from the ringing site, or found dead anywhere: vitality from the condition or remarks."
-S,recapture,present,alive,broad,"""Sick"" describes the bird, not the encounter; keep the code verbatim."
-L,,,,none,"Lost or destroyed ring: a ring-stock record, not an encounter of a bird."

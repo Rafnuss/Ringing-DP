@@ -7,10 +7,9 @@ _data/code_lists/<repository>/, and its open questions (GitHub issues labelled
 `question`) in questions.json, for the site and the tests. The copy is not
 committed. Set GITHUB_TOKEN to avoid the GitHub API rate limit.
 
-Source, for each repository:
-- the folder named by the environment variable <NAME>_CODES (e.g. AFRING_CODES), or
-- a checkout next to this repository (../afring-codes), or
-- the GitHub archive at the pinned `ref`.
+Source, for each repository: the GitHub archive at the pinned `ref` (a release tag,
+or main while a repository has no release), or the folder named by the environment
+variable <NAME>_CODES (e.g. AFRING_CODES=../afring-codes) to try unreleased changes.
 
     python scripts/fetch_code_lists.py
 """
@@ -79,8 +78,8 @@ def main():
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
         folder = os.environ.get(f"{key.upper()}_CODES")
-        folder = Path(folder) if folder else ROOT.parent / repo["local"]
-        if folder.is_dir():
+        if folder:
+            folder = Path(folder)
             from_folder(folder, out)
             source = folder
         else:

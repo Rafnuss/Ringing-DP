@@ -35,7 +35,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 {% assign systems = site.data.vocabularies.code_system %}{% for system in systems %}{% assign tables = site.data.translations[system.value] %}{% if tables %}
 ### {{ system.label }} {#{{ system.value }}}
 
-{{ system.definition }} Scheme page: {% if system.value contains "euring" %}[EURING]({{ '/schemes/euring/' | relative_url }}){% elsif system.value contains "rsea" or system.value contains "safring" %}[AFRING]({{ '/schemes/afring/' | relative_url }}){% elsif system.value == "bbl" or system.value == "maps" %}[North America]({{ '/schemes/north-america/' | relative_url }}){% elsif system.value == "abbbs" %}[ABBBS]({{ '/schemes/abbbs/' | relative_url }}){% else %}[other schemes]({{ '/schemes/other/' | relative_url }}){% endif %}.
+{{ system.definition }} Scheme page: {% if system.value contains "euring" %}[EURING]({{ '/schemes/euring/' | relative_url }}){% elsif system.value == "afring" %}[AFRING]({{ '/schemes/afring/' | relative_url }}){% elsif system.value == "bbl" or system.value == "maps" %}[North America]({{ '/schemes/north-america/' | relative_url }}){% elsif system.value == "abbbs" %}[ABBBS]({{ '/schemes/abbbs/' | relative_url }}){% else %}[other schemes]({{ '/schemes/other/' | relative_url }}){% endif %}.
 
 {% assign source = site.data.code_sources.code_systems[system.value] %}{% if source %}{% assign repo = site.data.code_sources.repositories[source.repository] %}Meaning of the codes: [{{ repo.title }}]({{ repo.url }}).{% endif %}
 

@@ -261,13 +261,13 @@
     const codes = (el.dataset.codes || "").split(",");
     const systems = (el.dataset.systems || "").split(",").filter((cs) => tables(cs).age);
     const head = systems.map((cs) => {
-      const sch = schemes.find((s) => s.code_system === cs);
-      return `<th class="${sch && sch.id === selected ? "selected" : ""}">${esc(systemLabel[cs] || cs)}</th>`;
+      const on = schemes.some((s) => s.code_system === cs && s.id === selected);
+      return `<th class="${on ? "selected" : ""}">${esc(systemLabel[cs] || cs)}</th>`;
     }).join("");
     const body = codes.map((code) => `<tr><th scope="row"><span class="age-code">${esc(code)}</span></th>${systems.map((cs) => {
       const row = lookup(cs, "age", code);
-      const sch = schemes.find((s) => s.code_system === cs);
-      const cls = `${row ? "stage-" + esc(row.life_stage) : "unused"} ${sch && sch.id === selected ? "selected" : ""}`;
+      const on = schemes.some((s) => s.code_system === cs && s.id === selected);
+      const cls = `${row ? "stage-" + esc(row.life_stage) : "unused"} ${on ? "selected" : ""}`;
       return `<td class="${cls}">${row ? esc(ageText(row)) : '<span class="text-muted">not used</span>'}</td>`;
     }).join("")}</tr>`).join("");
     el.innerHTML = `<div class="table-responsive"><table class="table age-table"><thead><tr><th>Age code</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;

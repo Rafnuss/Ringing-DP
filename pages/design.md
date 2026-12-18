@@ -43,11 +43,11 @@ The schemes use three incompatible age systems. Ringing DP gives each its own fi
 | `age_years_min`, `age_years_max` | numbers (max empty when open-ended) | age in years (ABBBS `1+`, NZ, SAFRING 5–9) |
 | `molt_cycle` | WRP code as text, e.g. `FCF`, `DCB` | MAPS |
 
-Examples: EURING `5` → `calendar_year = 2`, exact. EURING `6` → `3`, not exact. BBL `AHY` → `2`, not exact. RSEA `3` → `life_stage = immature`, calendar year empty. No age is guessed across systems.
+Examples: EURING `5` → `calendar_year = 2`, exact. EURING `6` → `3`, not exact. BBL `AHY` → `2`, not exact. AFRING `3` → `life_stage = immature`, calendar year empty. No age is guessed across systems.
 
 ### 4. Always keep the original code
 
-Every coded field can be stored verbatim next to its translation: `verbatim_encounter`, `verbatim_age`, `verbatim_sex`, `verbatim_condition`, `verbatim_marks` plus one `code_system` per record (`euring_2020`, `rsea_2016`, `safring_2001`, `bbl`, `maps_2026`, `abbbs`, `nz_falcon`). This follows Darwin Core's own `verbatim…` pattern. Nothing is lost, an exact export back to the scheme stays possible, and a wrong translation can be fixed by re-running the lookup. A dataset collected directly in Ringing DP leaves the verbatim columns empty.
+Every coded field can be stored verbatim next to its translation: `verbatim_encounter`, `verbatim_age`, `verbatim_sex`, `verbatim_condition`, `verbatim_marks` plus one `code_system` per record (`euring_2020`, `afring`, `bbl`, `maps_2026`, `abbbs`, `nz_falcon`). This follows Darwin Core's own `verbatim…` pattern. Nothing is lost, an exact export back to the scheme stays possible, and a wrong translation can be fixed by re-running the lookup. A dataset collected directly in Ringing DP leaves the verbatim columns empty.
 
 ### 5. Scores keep their scale
 
@@ -103,7 +103,7 @@ code, life_stage, calendar_year, calendar_year_exact, match, note
 ```
 
 ```
-translations/rsea_2016/age.csv
+translations/afring/age.csv
 code, life_stage, calendar_year, calendar_year_exact, match, note
 0,    unknown,    ,              ,                    exact,
 1,    pullus,     1,             true,                exact,

@@ -129,7 +129,7 @@
   title: Ringing Scheme of Eastern Africa e-schedule (2016)
   region: Kenya, Tanzania, Uganda and neighbouring countries (AFRING)
   members: The RSEA is run from the National Museums of Kenya and submits to AFRING (ringing.africa), like SAFRING in southern Africa.
-  code_system: rsea_2016
+  code_system: afring
   page: /schemes/afring/
   record: One spreadsheet row per encounter of a ring (34 columns). Date, place and ringer are repeated on every row.
   example_title: An adult Common Bulbul ringed at Watamu, Kenya
@@ -221,7 +221,7 @@
   title: SAFRING Bird Ringing Manual (2001) and data template (2002)
   region: Southern Africa (AFRING)
   members: SAFRING, at the University of Cape Town, runs ringing in South Africa and its neighbours and submits to AFRING (ringing.africa), like the RSEA in eastern Africa.
-  code_system: safring_2001
+  code_system: afring
   page: /schemes/afring/
   record: One spreadsheet row per encounter of a ring (Rings sheet). Ring number to province are compulsory; mass, wing and moult are encouraged.
   example_title: A Cape Sparrow retrapped two years after ringing, with a colour ring

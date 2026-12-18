@@ -81,7 +81,7 @@ SAFRING 2002 workbook (Rings sheet), with the RSEA equivalent. "Req." follows th
 
 ## Code tables
 
-The SAFRING and RSEA code lists (encounter `Code`, age, sex, condition, marks, brood patch, tarsus and bill methods, moult scores, country) are kept side by side, with the wording of each scheme document, proposed codes and the open questions, in the [AFRING codes](https://github.com/Rafnuss/afring-codes) repository. The open questions are also listed on the [issues]({{ '/issues/#afring' | relative_url }}) page. The Ringing DP value of each code is in the translation tables (`translations/rsea_2016`, `translations/safring_2001`) and on the [crosswalk]({{ '/crosswalk/' | relative_url }}).
+SAFRING and RSEA share one set of codes, the [AFRING codes](https://github.com/Rafnuss/afring-codes) (encounter `Code`, age, sex, condition, marks, brood patch, tarsus and bill methods, moult scores, country): one meaning per code, with the wording of each scheme document beside it. Ringing DP relies on a pinned release of that repository (`_data/code_sources.json`) and uses one code system, `afring`, for both schemes. The open questions are its issues, also listed on the [issues]({{ '/issues/#afring' | relative_url }}) page. The Ringing DP value of each code is in `translations/afring` and on the [crosswalk]({{ '/crosswalk/' | relative_url }}).
 
 ### Marks and colour rings
 

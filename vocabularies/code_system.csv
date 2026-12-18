@@ -1,6 +1,5 @@
 value,label,definition
-rsea_2016,RSEA e-schedule (2016),"Ringing Scheme of Eastern Africa electronic ring schedule, Lookups sheet of March 2016."
-safring_2001,SAFRING manual (2001),SAFRING Bird Ringing Manual 2001.
+afring,AFRING codes,"Codes of the African ringing schemes (SAFRING and RSEA), one meaning per code, as defined in afring-codes (github.com/Rafnuss/afring-codes)."
 euring_2020,EURING 2020,EURING Exchange Code 2020.
 bbl,North American BBL,USGS Bird Banding Laboratory / Canadian Bird Banding Office codes.
 maps,MAPS,IBP MAPS manual codes.

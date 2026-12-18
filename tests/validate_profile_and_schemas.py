@@ -392,13 +392,17 @@ def check_translations(schema_descriptors: Dict[Path, dict]) -> bool:
     return not encountered_errors
 
 
+CODE_LIST_COLUMNS = {"code", "label", "definition", "note", "status", "proposed_by"}
+
+
 def check_translations_against_code_lists() -> bool:
     """Check the translation tables against the schemes' own code lists.
 
     `_data/code_sources.json` names, for a code system, the repository that
-    defines its codes and the documents whose codes it covers. For every
-    translation table of that code system, the codes must be exactly the codes
-    of those documents (accepted or deprecated) in the matching list: a code
+    defines its codes and, optionally, the documents whose codes it covers (all
+    documents when none are named). For every translation table of that code
+    system, the codes must be exactly the codes of those documents (accepted or
+    deprecated) in the matching list: a code
     added or retired there must be translated or removed here.
     Run scripts/fetch_code_lists.py first.
     """
@@ -417,15 +421,16 @@ def check_translations_against_code_lists() -> bool:
                 encountered_errors = True
                 continue
             with open(code_list, newline="") as fh:
-                defined = {r["code"] for r in csv.DictReader(fh)
-                           if r["status"] != "proposed" and any(r[d] for d in source["documents"])}
+                rows = list(csv.DictReader(fh))
+            documents = source.get("documents") or [c for c in rows[0] if c not in CODE_LIST_COLUMNS]
+            defined = {r["code"] for r in rows if r["status"] != "proposed" and any(r[d] for d in documents)}
             with open(path, newline="") as fh:
                 translated = {r["code"] for r in csv.DictReader(fh)}
             for code in sorted(defined - translated):
-                print(f"✕ {where}: code `{code}` of {', '.join(source['documents'])} has no translation")
+                print(f"✕ {where}: code `{code}` of {system} has no translation")
                 encountered_errors = True
             for code in sorted(translated - defined):
-                print(f"✕ {where}: code `{code}` is not in {', '.join(source['documents'])} ({source['repository']}-codes)")
+                print(f"✕ {where}: code `{code}` is not in {system} ({source['repository']}-codes)")
                 encountered_errors = True
     return not encountered_errors
 

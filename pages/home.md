@@ -12,7 +12,7 @@ Every ringing scheme records the same birds, rings and measurements, but in its 
 
 The same age code, as defined by four ringing schemes, and the Ringing DP values it becomes:
 
-<div class="age-figure" data-codes="1,2,3,4" data-systems="rsea_2016,euring_2020,bbl,abbbs"><p class="small text-muted">This figure needs JavaScript.</p></div>
+<div class="age-figure" data-codes="1,2,3,4" data-systems="afring,euring_2020,bbl,abbbs"><p class="small text-muted">This figure needs JavaScript.</p></div>
 
 Ringing DP keeps the three age systems apart (plumage stage, calendar year, age in years), so none of them is guessed from another.
 
