@@ -1,0 +1,26 @@
+{% comment %}
+  Darwin Core mapping of one table, drawn from its table schema: `dwc` (the term, or
+  `eMoF: <measurementType>`) and `dwc_rule` (how the value is written) of each field.
+  The schemas are the only source; edit them, not this table.
+
+    {% include dwc-mapping.html table="sessions" %}
+{% endcomment %}
+{% assign schema_name = include.table | append: "-table-schema" %}
+{% assign table_schema = site.data[schema_name] %}
+{% assign table_page = "/tables/" | append: include.table | append: "/" | relative_url %}
+<table class="table table-sm">
+  <thead>
+    <tr><th>Ringing DP</th><th>Darwin Core</th><th>Rule</th></tr>
+  </thead>
+  <tbody>
+    {% for field in table_schema.fields %}{% if field.dwc %}
+    <tr>
+      <td><a href="{{ table_page }}#{{ field.name }}"><code>{{ include.table }}.{{ field.name }}</code></a></td>
+      <td><code>{{ field.dwc }}</code></td>
+      <td>{% if field.dwc_rule %}{{ field.dwc_rule | markdownify | remove: "<p>" | remove: "</p>" }}{% endif %}</td>
+    </tr>
+    {% endif %}{% endfor %}
+  </tbody>
+</table>
+{% assign unmapped = "" | split: "" %}{% for field in table_schema.fields %}{% unless field.dwc %}{% assign unmapped = unmapped | push: field.name %}{% endunless %}{% endfor %}
+{% if unmapped.size > 0 %}<p class="small">Not exported: {% for name in unmapped %}<code>{{ name }}</code>{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>{% endif %}

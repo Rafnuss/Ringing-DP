@@ -35,7 +35,7 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
       </td>
       <td>
         {{ field.description | markdownify }}
-        {% if field.dwc %}<p class="small mb-2"><strong>Darwin Core</strong>: <code>{{ field.dwc }}</code></p>{% endif %}
+        {% if field.dwc %}<p class="small mb-2"><strong>Darwin Core</strong>: <code>{{ field.dwc }}</code>{% if field.dwc_rule %} — {{ field.dwc_rule | markdownify | remove: "<p>" | remove: "</p>" }}{% endif %}</p>{% endif %}
         {% if field.links_to %}{% assign link_page = '/tables/' | append: field.links_to.resource | append: '/' %}<p class="small mb-2"><strong>Links to</strong>: <a href="{{ link_page | relative_url }}#{{ field.links_to.field }}"><code>{{ field.links_to.resource }}.{{ field.links_to.field }}</code></a> when that optional table is present</p>{% endif %}
         {% comment %}
           `required` is already shown by the `*` next to the field name, and `enum` repeats the

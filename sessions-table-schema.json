@@ -10,7 +10,8 @@
       "type": "string",
       "example": "S818",
       "constraints": { "required": true, "unique": true },
-      "dwc": "eventID"
+      "dwc": "eventID",
+      "dwc_rule": "prefixed with a dataset namespace so it is globally unique, e.g. `ark:session:818`"
     },
     {
       "name": "site_id",
@@ -18,6 +19,7 @@
       "type": "string",
       "example": "L28",
       "dwc": "locationID",
+      "dwc_rule": "optionally also `parentEventID` = a site- or project-level event",
       "constraints": { "required": true }
     },
     {
@@ -29,7 +31,8 @@
         "required": true,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
       },
-      "dwc": "eventDate"
+      "dwc": "eventDate",
+      "dwc_rule": "ISO 8601 interval `start/end`, e.g. `2019-05-06T06:00+03:00/2019-05-06T12:15+03:00`; the start alone when there is no end"
     },
     {
       "name": "end_datetime",
@@ -39,7 +42,8 @@
       "constraints": {
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
       },
-      "dwc": "eventDate"
+      "dwc": "eventDate",
+      "dwc_rule": "see `start_datetime`"
     },
     {
       "name": "protocol",
@@ -48,6 +52,7 @@
       "example": "standardised",
       "vocabulary": "protocol",
       "dwc": "samplingProtocol",
+      "dwc_rule": "labels of `protocol`, `visit_period`, `catching_method` and `sound_lure` joined, e.g. \"constant effort, visit 4; mist net; sound lure: Acrocephalus scirpaceus\"",
       "constraints": { "enum": ["constant_effort", "maps", "standardised", "targeted", "nest", "opportunistic"] },
       "categories": [
         { "value": "constant_effort", "label": "constant effort" },
@@ -59,12 +64,22 @@
       ]
     },
     {
+      "name": "visit_period",
+      "description": "Number of the standard visit period of the programme that the session belongs to, for `protocol` `constant_effort` or `maps`: the CES visit (EuroCES 1–13, BTO 1–12) or the MAPS period (1–12), as defined by the national programme. Empty for other protocols and for additional visits outside the standard periods.",
+      "type": "integer",
+      "example": 4,
+      "constraints": { "minimum": 1 },
+      "dwc": "samplingProtocol",
+      "dwc_rule": "see `protocol`"
+    },
+    {
       "name": "catching_method",
       "description": "Main catching method of the session. Captures may override it.",
       "type": "string",
       "example": "mist_net",
       "vocabulary": "catching_method",
       "dwc": "samplingProtocol",
+      "dwc_rule": "see `protocol`",
       "constraints": {
         "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "unknown"]
       },
@@ -91,7 +106,9 @@
       "links_to": {
         "resource": "nets",
         "field": "net_id"
-      }
+      },
+      "dwc": "sampleSizeValue",
+      "dwc_rule": "total length of the listed nets, computed from `nets`"
     },
     {
       "name": "net_count",
@@ -99,7 +116,8 @@
       "type": "integer",
       "example": 7,
       "constraints": { "minimum": 0 },
-      "dwc": "sampleSizeValue"
+      "dwc": "sampleSizeValue",
+      "dwc_rule": "only when no length is known, with `sampleSizeUnit` = `mist nets`"
     },
     {
       "name": "net_length",
@@ -107,14 +125,16 @@
       "type": "number",
       "example": 72,
       "constraints": { "minimum": 0 },
-      "dwc": "sampleSizeValue"
+      "dwc": "sampleSizeValue",
+      "dwc_rule": "with `sampleSizeUnit` = `metres of mist net`"
     },
     {
       "name": "sound_lure",
       "description": "Sound lure (playback) used to attract birds during the session: the species or recordings played, free text, e.g. `Acrocephalus scirpaceus, Locustella luscinioides`. `none` when no lure was used; empty when not recorded. Catch rates of sessions with and without a lure, or with different lures, are not comparable.",
       "type": "string",
       "example": "none",
-      "dwc": "samplingProtocol"
+      "dwc": "samplingProtocol",
+      "dwc_rule": "see `protocol`"
     },
     {
       "name": "recorded_by",
@@ -122,6 +142,7 @@
       "type": "string",
       "example": "R01",
       "dwc": "recordedBy",
+      "dwc_rule": "`recordedByID` = ORCID from `ringers`; personal names only with the ringers' consent, otherwise the code or group",
       "links_to": {
         "resource": "ringers",
         "field": "ringer_id"

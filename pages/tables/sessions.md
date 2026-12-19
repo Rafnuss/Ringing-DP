@@ -27,3 +27,12 @@ Rules:
 7. **Other methods.** `net_count` and `net_length` are for mist nets. For a trap, a clap net or other devices, list them as rows of `nets` and in `net_ids` if their number matters (`captures.net_id` already names a trap); otherwise leave all three fields empty. Effort of these methods (trap-hours, number of rounds) is not described yet.
 
 A data user can check that the `net_id` values of a session belong to the session's site, and that `net_count` and `net_length` are empty when `net_ids` is given.
+
+## Constant-effort and MAPS sessions
+
+CES and MAPS analyses use only the standard visits and the standard nets, so a dataset must let the exporter keep them apart:
+
+1. **A standard visit** has `protocol` `constant_effort` (or `maps`) and its `visit_period` number from the national programme.
+2. **An additional visit** at the same site (outside the standard periods, or a second visit in one period) gets another `protocol` (`standardised` or `opportunistic`) and no `visit_period`.
+3. **Extra nets** opened during a standard visit are a separate session at the same site and time, with its own `net_ids` and another `protocol`. Birds caught in them belong to that session, so the standard session keeps only its own nets and catch.
+4. **Nets closed early** (wind, sun) split the session as in rule 1 above. A MAPS export adds up the net-hours of the pieces.

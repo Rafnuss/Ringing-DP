@@ -10,7 +10,8 @@
       "type": "string",
       "example": "E2051",
       "constraints": { "required": true, "unique": true },
-      "dwc": "occurrenceID"
+      "dwc": "occurrenceID",
+      "dwc_rule": "stable and globally unique, e.g. `ark:report:2051`"
     },
     {
       "name": "bird_id",
@@ -18,21 +19,26 @@
       "type": "string",
       "example": "GPN:K58415",
       "constraints": { "required": true, "pattern": "^\\S+$" },
-      "dwc": "organismID"
+      "dwc": "organismID",
+      "dwc_rule": "`<EURING scheme code>:<first ring number>`, e.g. `GPN:K58415`; the same on every encounter of the bird, in `captures` and `reports`"
     },
     {
       "name": "ring_scheme",
       "description": "EURING code of the scheme that issued the ring (e.g. `GPN` Kenya, `FPP` South Africa, `NAW` USA and Canada, `AAC` Australia).",
       "type": "string",
       "example": "GPN",
-      "constraints": { "required": true, "pattern": "^[A-Z]{3}$" }
+      "constraints": { "required": true, "pattern": "^[A-Z]{3}$" },
+      "dwc": "eMoF: ring number (MVB000022)",
+      "dwc_rule": "scheme and number in one value, e.g. `GPN K58415`, when they differ from `organismID`"
     },
     {
       "name": "ring_number",
       "description": "Ring number as engraved, without spaces, dots or dashes.",
       "type": "string",
       "example": "K58415",
-      "constraints": { "required": true, "pattern": "^[A-Z0-9]+$" }
+      "constraints": { "required": true, "pattern": "^[A-Z0-9]+$" },
+      "dwc": "eMoF: ring number (MVB000022)",
+      "dwc_rule": "see `ring_scheme`"
     },
     {
       "name": "ring_action",
@@ -47,13 +53,15 @@
         { "value": "replaced", "label": "ring replaced" },
         { "value": "removed", "label": "ring removed" },
         { "value": "unknown", "label": "unknown" }
-      ]
+      ],
+      "dwc": "eMoF: ring action"
     },
     {
       "name": "previous_ring_number",
       "description": "Number of the ring that was replaced or removed.",
       "type": "string",
-      "constraints": { "pattern": "^[A-Z0-9]+$" }
+      "constraints": { "pattern": "^[A-Z0-9]+$" },
+      "dwc": "eMoF: previous ring number"
     },
     {
       "name": "encounter_type",
@@ -67,7 +75,9 @@
         { "value": "recapture", "label": "recapture" },
         { "value": "resighting", "label": "resighting" },
         { "value": "found", "label": "found" }
-      ]
+      ],
+      "dwc": "eMoF: encounter type",
+      "dwc_rule": "label also in `occurrenceRemarks`"
     },
     {
       "name": "datetime",
@@ -78,14 +88,16 @@
         "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?(/\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?)?$",
         "required": true
       },
-      "dwc": "eventDate"
+      "dwc": "eventDate",
+      "dwc_rule": "a month, year or interval stays as it is (ISO 8601)"
     },
     {
       "name": "site_id",
       "description": "Site of the encounter, when it is a site of the dataset (e.g. a colour ring read at the ringing station); links to `sites`. Otherwise leave it empty and give `latitude` and `longitude`.",
       "type": "string",
       "example": "L17",
-      "dwc": "locationID"
+      "dwc": "locationID",
+      "dwc_rule": "when the report is at a site; its coordinates then come from `sites`"
     },
     {
       "name": "locality",
@@ -136,7 +148,8 @@
         "resource": "taxa",
         "field": "avibase_id"
       },
-      "dwc": "taxonConceptID"
+      "dwc": "taxonConceptID",
+      "dwc_rule": "`avibase-XXXXXXXX`; `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class` and `family` are always exported too, from `taxa` or looked up in the checklist"
     },
     {
       "name": "vitality",
@@ -156,7 +169,8 @@
       "name": "released",
       "description": "Whether the bird was released alive after the encounter (by the finder, a rehabilitation centre or a ringer). Empty for a resighting.",
       "type": "boolean",
-      "example": true
+      "example": true,
+      "dwc": "eMoF: released"
     },
     {
       "name": "circumstances",
@@ -165,6 +179,7 @@
       "example": "ringer_capture",
       "vocabulary": "circumstances",
       "dwc": "causeOfDeath",
+      "dwc_rule": "for a dead bird; otherwise eMoF `circumstances`",
       "constraints": {
         "enum": ["ringer_capture", "field_reading", "found_dead", "shot", "predator", "collision", "trapped", "sick_or_injured", "other", "unknown"]
       },
@@ -185,7 +200,8 @@
       "name": "circumstances_presumed",
       "description": "`true` when `circumstances` was presumed by the scheme rather than stated by the finder (EURING *Circumstances presumed*).",
       "type": "boolean",
-      "example": false
+      "example": false,
+      "dwc": "eMoF: circumstances presumed"
     },
     {
       "name": "catching_method",
@@ -194,6 +210,7 @@
       "example": "mist_net",
       "vocabulary": "catching_method",
       "dwc": "samplingProtocol",
+      "dwc_rule": "only when it differs from the session's",
       "constraints": {
         "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "not_caught", "unknown"]
       },
@@ -221,7 +238,8 @@
       "multiple": true,
       "constraints": {
         "pattern": "^(hand_reared|captive_bred|rehabilitated|held_captive|translocated|sampled|cleaned|experiment|ringing_accident|euthanised)(,(hand_reared|captive_bred|rehabilitated|held_captive|translocated|sampled|cleaned|experiment|ringing_accident|euthanised))*$"
-      }
+      },
+      "dwc": "eMoF: manipulation"
     },
     {
       "name": "life_stage",
@@ -230,6 +248,7 @@
       "example": "adult",
       "vocabulary": "life_stage",
       "dwc": "lifeStage",
+      "dwc_rule": "never derived from a calendar year",
       "constraints": { "enum": ["pullus", "juvenile", "immature", "subadult", "adult", "full_grown", "unknown"] },
       "categories": [
         { "value": "pullus", "label": "pullus" },
@@ -246,27 +265,35 @@
       "description": "Calendar year of life: 1 = hatched this calendar year, 2 = hatched last calendar year, … Filled from calendar-year systems (EURING, North America).",
       "type": "integer",
       "example": 2,
-      "constraints": { "minimum": 1 }
+      "constraints": { "minimum": 1 },
+      "dwc": "eMoF: age",
+      "dwc_rule": "method from `age_method`"
     },
     {
       "name": "calendar_year_exact",
       "description": "`true` if the bird is in exactly `calendar_year`; `false` if it is in that year or older (e.g. EURING 4, BBL AHY).",
       "type": "boolean",
-      "example": false
+      "example": false,
+      "dwc": "eMoF: age",
+      "dwc_rule": "with `calendar_year`"
     },
     {
       "name": "age_years_min",
       "description": "Minimum age in years since hatching, when the scheme records age in years (ABBBS, New Zealand, SAFRING 5–9).",
       "type": "number",
       "example": 1,
-      "constraints": { "minimum": 0 }
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: age",
+      "dwc_rule": "method from `age_method`"
     },
     {
       "name": "age_years_max",
       "description": "Maximum age in years since hatching; empty when open-ended (e.g. ABBBS `2+`).",
       "type": "number",
       "example": 2,
-      "constraints": { "minimum": 0 }
+      "constraints": { "minimum": 0 },
+      "dwc": "eMoF: age",
+      "dwc_rule": "method from `age_method`"
     },
     {
       "name": "sex",
@@ -275,6 +302,7 @@
       "example": "female",
       "vocabulary": "sex",
       "dwc": "sex",
+      "dwc_rule": "`Male`, `Female`; `Indeterminate` when examined and not determined; empty when not recorded",
       "constraints": { "enum": ["male", "female", "unknown"] },
       "categories": [
         { "value": "male", "label": "male" },
@@ -291,19 +319,22 @@
       "multiple": true,
       "constraints": {
         "pattern": "^(colour_ring|flag|wing_tag|nasal_saddle|collar|dye|radio|gps|geolocator|pit_tag|other)(,(colour_ring|flag|wing_tag|nasal_saddle|collar|dye|radio|gps|geolocator|pit_tag|other))*$"
-      }
+      },
+      "dwc": "eMoF: marks"
     },
     {
       "name": "colour_marks",
       "description": "Colour-mark combination as read or reported.",
       "type": "string",
-      "example": "R/W#-"
+      "example": "R/W#-",
+      "dwc": "eMoF: colour-mark combination (MVB000341)"
     },
     {
       "name": "tag_id",
       "description": "Identifier of a tracking device read or retrieved, to link to a GeoLocator DP or Movebank deployment.",
       "type": "string",
-      "dwc": "ResourceRelationship"
+      "dwc": "ResourceRelationship",
+      "dwc_rule": "to the tag deployment in Movebank or GeoLocator DP (`relationshipOfResource` `tagged with` or `tag retrieved`)"
     },
     {
       "name": "recorded_by",
@@ -311,6 +342,7 @@
       "type": "string",
       "example": "R01",
       "dwc": "recordedBy",
+      "dwc_rule": "`recordedByID` = ORCID from `ringers`; personal names only with the ringers' consent, otherwise the code or group",
       "links_to": {
         "resource": "ringers",
         "field": "ringer_id"
@@ -330,38 +362,48 @@
         { "value": "maps", "label": "MAPS" },
         { "value": "abbbs", "label": "ABBBS" },
         { "value": "nz_falcon", "label": "New Zealand FALCON" }
-      ]
+      ],
+      "dwc": "eMoF: measurementMethod of the verbatim codes"
     },
     {
       "name": "verbatim_encounter",
       "description": "Encounter code (e.g. EURING *Circumstances*, BBL *How obtained*, AFRING *Code*) as in the source.",
       "type": "string",
-      "example": "1"
+      "example": "1",
+      "dwc": "eMoF: encounter type",
+      "dwc_rule": "verbatim code; method = `code_system`"
     },
     {
       "name": "verbatim_age",
       "description": "Age code as in the source.",
       "type": "string",
       "example": "4",
-      "dwc": "verbatimLifeStage"
+      "dwc": "eMoF: age",
+      "dwc_rule": "verbatim code; method = `code_system`"
     },
     {
       "name": "verbatim_sex",
       "description": "Sex code as in the source.",
       "type": "string",
-      "example": "2"
+      "example": "2",
+      "dwc": "eMoF: sex",
+      "dwc_rule": "verbatim code; method = `code_system`"
     },
     {
       "name": "verbatim_condition",
       "description": "Condition or status code as in the source.",
       "type": "string",
-      "example": "0"
+      "example": "0",
+      "dwc": "eMoF: condition",
+      "dwc_rule": "verbatim code; method = `code_system`"
     },
     {
       "name": "verbatim_marks",
       "description": "Marks code as in the source.",
       "type": "string",
-      "example": "0"
+      "example": "0",
+      "dwc": "eMoF: marks",
+      "dwc_rule": "verbatim code; method = `code_system`"
     },
     {
       "name": "report_remarks",

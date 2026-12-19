@@ -28,7 +28,7 @@ Describe any other column in the package metadata (`description` of the resource
 
 ## Extra columns in `sessions.csv`
 
-`weather` is free text. A station that records the weather in a fixed form (CES protocols, the [Trektellen]({{ '/schemes/trektellen/' | relative_url }}) count header) can add these columns, with values at the start of the session or as stated in the metadata. Keep `weather` for a short summary.
+`weather` is free text. A station that records the weather in a fixed form (CES protocols, the [Trektellen]({{ '/schemes/exports/' | relative_url }}#trektellen) count header) can add these columns, with values at the start of the session or as stated in the metadata. Keep `weather` for a short summary.
 
 | Column | Content |
 |---|---|
