@@ -9,6 +9,7 @@ window.RINGING_DP = {
   translations: {{ site.data.translations | jsonify }},
   codeSystems: {{ site.data.vocabularies.code_system | jsonify }},
   captureFields: {{ site.data["captures-table-schema"].fields | map: "name" | jsonify }},
-  vocabularyOf: { {% for f in site.data["captures-table-schema"].fields %}{% if f.vocabulary %}{{ f.name | jsonify }}: {{ f.vocabulary | jsonify }},{% endif %}{% endfor %} },
+  reportFields: {{ site.data["reports-table-schema"].fields | map: "name" | jsonify }},
+  vocabularyOf: { {% for f in site.data["reports-table-schema"].fields %}{% if f.vocabulary %}{{ f.name | jsonify }}: {{ f.vocabulary | jsonify }},{% endif %}{% endfor %}{% for f in site.data["captures-table-schema"].fields %}{% if f.vocabulary %}{{ f.name | jsonify }}: {{ f.vocabulary | jsonify }},{% endif %}{% endfor %} },
   labels: { {% for v in site.data.vocabularies %}{{ v[0] | jsonify }}: { {% for t in v[1] %}{{ t.value | jsonify }}: {{ t.label | jsonify }},{% endfor %} },{% endfor %} }
 };

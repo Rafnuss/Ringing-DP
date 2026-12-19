@@ -17,6 +17,7 @@ TABLE_SCHEMA_PATHS = [
     REPOSITORY_ROOT_PATH / "sites-table-schema.json",
     REPOSITORY_ROOT_PATH / "sessions-table-schema.json",
     REPOSITORY_ROOT_PATH / "captures-table-schema.json",
+    REPOSITORY_ROOT_PATH / "reports-table-schema.json",
     REPOSITORY_ROOT_PATH / "taxa-table-schema.json",
     REPOSITORY_ROOT_PATH / "nets-table-schema.json",
     REPOSITORY_ROOT_PATH / "ringers-table-schema.json",
@@ -27,8 +28,8 @@ CODE_SOURCES_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_sources.json"
 CODE_LISTS_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_lists"
 MATCH_VALUES = {"exact", "close", "broad", "related", "none"}
 
-EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "taxa", "nets", "ringers"}
-OPTIONAL_RESOURCES = {"nets", "ringers"}
+EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"}
+OPTIONAL_RESOURCES = {"reports", "taxa", "nets", "ringers"}
 
 def load_json(filepath: Path) -> Optional[dict]:
     with open(filepath) as file:
@@ -306,6 +307,13 @@ def check_vocabularies(schema_descriptors: Dict[Path, dict]) -> bool:
             if not (VOCABULARIES_PATH / f"{name}.csv").exists():
                 print(f"✕ {schema_path.name}: `{field['name']}` names missing vocabulary `{name}`")
                 encountered_errors = True
+                continue
+            with open(VOCABULARIES_PATH / f"{name}.csv", newline="") as fh:
+                known = {r["value"] for r in csv.DictReader(fh)}
+            unknown = sorted(set(field.get("vocabulary_subset", [])) - known)
+            if unknown:
+                print(f"✕ {schema_path.name}: `{field['name']}` has `vocabulary_subset` values not in `{name}`: {unknown}")
+                encountered_errors = True
         if encountered_errors:
             continue
         if synced(json.loads(json.dumps(descriptor))) != descriptor:
@@ -332,14 +340,17 @@ def check_translations(schema_descriptors: Dict[Path, dict]) -> bool:
     """Check every translation table against the schemas.
 
     `translations/<code_system>/<concept>.csv` has the columns `code`, one or
-    more Ringing DP field names, `match` and `note`. Each value must be valid
+    more Ringing DP field names (of `captures` or `reports`), `match` and `note`. Each value must be valid
     for its field: in the vocabulary, or matching the field's type and
     constraints.
     """
+    # A translated value goes to `captures` or to `reports`; both share their
+    # coded fields, and `reports` allows every value of a vocabulary.
     fields = {}
-    for descriptor in schema_descriptors.values():
-        if descriptor.get("name") == "captures":
-            fields = {f["name"]: f for f in descriptor["fields"]}
+    for table in ("captures", "reports"):
+        for descriptor in schema_descriptors.values():
+            if descriptor.get("name") == table:
+                fields.update({f["name"]: f for f in descriptor["fields"]})
     with open(VOCABULARIES_PATH / "code_system.csv", newline="") as fh:
         code_systems = {r["value"] for r in csv.DictReader(fh)}
 
@@ -365,7 +376,7 @@ def check_translations(schema_descriptors: Dict[Path, dict]) -> bool:
             for column in columns[1:-2]:
                 field = fields.get(column)
                 if field is None:
-                    print(f"✕ {where}: `{column}` is not a captures field")
+                    print(f"✕ {where}: `{column}` is not a field of captures or reports")
                     encountered_errors = True
                     continue
                 for row in rows:
@@ -454,12 +465,15 @@ def check_links_to(schema_descriptors: Dict[Path, dict]) -> bool:
 
 def check_links(package_dir: Path, descriptor: dict) -> List[str]:
     """Values of `links_to` fields must exist in the linked table, when that table is present.
-    Multiple values are not allowed in a linked field."""
+    A linked field may hold several values separated by commas (`sessions.net_ids`)."""
     by_name = {r["name"]: r for r in descriptor["resources"]}
 
     def read_column(resource, column):
         with open(package_dir / resource["path"], newline="") as fh:
             return [row.get(column, "") for row in csv.DictReader(fh)]
+
+    def values(resource, column):
+        return [v.strip() for cell in read_column(resource, column) for v in cell.split(",") if v.strip()]
 
     errors = []
     for resource in descriptor["resources"]:
@@ -471,7 +485,7 @@ def check_links(package_dir: Path, descriptor: dict) -> List[str]:
             if not link or link["resource"] not in by_name:
                 continue
             known = set(read_column(by_name[link["resource"]], link["field"]))
-            missing = sorted({v for v in read_column(resource, field["name"]) if v and v not in known})
+            missing = sorted({v for v in values(resource, field["name"]) if v not in known})
             if missing:
                 errors.append(
                     f"{resource['name']}.{field['name']}: {len(missing)} value(s) not in "

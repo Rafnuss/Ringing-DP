@@ -2,7 +2,7 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "taxa",
   "title": "Taxa",
-  "description": "Table with the taxa in `captures`, keyed by Avibase taxon concept. Its names are copied onto each Darwin Core Occurrence on export.",
+  "description": "Optional table for a dataset's own names or codes for taxa in `captures`, keyed by Avibase taxon concept. Scientific names, English names and ranks follow from `captures.avibase_id` and a checklist, so list a taxon here only to keep a name or code of the dataset's own; where given, the names are copied onto each Darwin Core Occurrence on export.",
   "fields": [
     {
       "name": "avibase_id",
@@ -14,15 +14,20 @@
     },
     {
       "name": "scientific_name",
-      "description": "Scientific name in the checklist given in `checklist`.",
+      "description": "Scientific name in the checklist given in `checklist`. Leave empty to use the name of the Avibase concept.",
       "type": "string",
       "example": "Pycnonotus barbatus",
-      "constraints": { "required": true },
       "dwc": "scientificName"
     },
     {
+      "name": "taxon_code",
+      "description": "The dataset's own code for the taxon (a local or project species code).",
+      "type": "string",
+      "example": "BULB1"
+    },
+    {
       "name": "vernacular_name",
-      "description": "English name.",
+      "description": "Name in the dataset's own wording; the English name of the concept if empty.",
       "type": "string",
       "example": "Common Bulbul",
       "dwc": "vernacularName"
@@ -46,10 +51,9 @@
     },
     {
       "name": "checklist",
-      "description": "Checklist and version the name follows.",
+      "description": "Checklist and version `scientific_name` follows.",
       "type": "string",
       "example": "eBird/Clements v2025",
-      "constraints": { "required": true },
       "dwc": "nameAccordingTo"
     }
   ],

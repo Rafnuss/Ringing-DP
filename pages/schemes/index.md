@@ -22,14 +22,14 @@ All schemes have a EURING scheme code, so `ring_scheme` can use EURING codes wor
 |---|---|---|---|---|---|
 | **One record is** | one encounter (ringing or later) | one encounter | BBL: one banding or encounter; MAPS: one capture | one banding or encounter | one band event |
 | **Sessions and effort** | none | none (RSEA: per-sheet header) | BBL none; MAPS station, nets, net-hours per net run | registered site, project | none |
-| **Encounter type** | implied (ring added, *Circumstances*) | `Code`: 1 new, 2 retrap, L lost, X destroyed, 4 resighting (SAFRING 2001 only), 0 issued, S sick | BBL banding vs encounter; MAPS N, R, U, C, A, L, D | `Retrap`: R own retrap, S same day, C control, D dead | event type field |
+| **Encounter type** | implied (ring added, *Circumstances*) | `Code`: 1 new, 2 retrap, 3 found by the public, X recovery, 4 resighting (SAFRING 2001 only), 0 issued, D destroyed, L lost, S sick | BBL banding vs encounter; MAPS N, R, U, C, A, L, D | `Retrap`: R own retrap, S same day, C control, D dead | event type field |
 | **Alive / dead** | inside *Condition* | inside `Code`/`Cond` | inside *present condition* (bird × band) | inside `Status` (bird × band action) | separate status field |
 | **Age** | calendar-year classes (`1` pullus … `3` 1st year, `4` after 1st year, `5` 2nd year …) | plumage classes (RSEA 0–4, 10–19; SAFRING 1–4) and age in years (SAFRING 5–9) | calendar-year (L, HY, AHY, SY, ASY, TY, ATY) + MAPS WRP molt cycle | age in years with `+` bounds (`P`, `1`, `1+`, `2`, `2+` …) | `P`, `J`, `A`, `U` and years with `+`/`-` |
 | **Age basis** | – | – | how-aged codes | how-aged codes | – |
 | **Sex** | M, F, U + mentioned/concluded; sexing method | 0–4 incl. probable male/female | M, F, U (+ codes 6/7 for later sexing) + how-sexed | M, F, U + how-sexed | incl. probable |
 | **Rings and marks** | metal ring info (action + position); one other-mark code | `Mark` 0–9(10), one integer; colour rings as text | band + auxiliary markers with type, colour, leg, position, before/after | free-text extra columns | marks before and after the event |
 | **Treatment, origin** | *Manipulated* (one code from a list) | `Cond` (mixed) | 3-digit bird status (mixed) | `Status` | condition |
-| **Circumstances of recovery** | *Circumstances* 2 digits + presumed | `Cond` partly | how obtained, who reported | method of encounter | circumstances |
+| **Circumstances of a finding** | *Circumstances* 2 digits + presumed | `Cond` partly | how obtained, who reported | method of encounter | circumstances |
 | **Date precision** | accuracy class 0–9 | none | codes inside day/month (41, 83 …) | precision code | T/D/M/Y/U |
 | **Time** | local, no zone | decimal hours, no zone | optional | with time-zone code | yes |
 | **Coordinates** | DMS or decimal + accuracy class | minute square (rounding differs SAFRING vs RSEA) | decimal + precision category (1′, 10′, 1°, county …) | registered site (Locode) | decimal or NZTM + accuracy class |

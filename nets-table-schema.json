@@ -4,7 +4,7 @@
   "fieldsMatch": "partial",
   "name": "nets",
   "title": "Nets",
-  "description": "Optional table with the fixed net positions of a site: one row per net position. A net moved to a new position gets a new `net_id`, so a row never changes. Session effort stays in `sessions` (`net_count`, `net_length`); this table only describes the nets.",
+  "description": "Optional table with the fixed net positions of a site: one row per net position. A net moved to a new position gets a new `net_id`, so a row never changes. Session effort stays in `sessions` (`net_ids`, `net_count`, `net_length`); this table only describes the nets. A net is a line, located by its two poles (`start_*`, `end_*`) or, when less is known, by one point or by its site alone. Fill in what you have, in this order: (1) both poles known: give both pairs of coordinates and leave `length` empty, since the length is the distance between the poles; (2) one point known (a GPS position taken at the net, or at one pole): give it as `start_latitude`/`start_longitude`, leave the `end_*` fields empty and give `length`; never copy the start into the end, as two identical points mean a net of length zero; say in `net_remarks` where the point is (pole, centre of the net); (3) no coordinates: give `length` if known; the net is then placed by its `site_id` only. Latitude and longitude of a pole always come as a pair. If a row has both poles and a `length` that disagree, the poles are used.",
   "primaryKey": ["net_id"],
   "foreignKeys": [
     {
@@ -38,35 +38,35 @@
     },
     {
       "name": "start_latitude",
-      "description": "Latitude of the first pole in decimal degrees (WGS 84).",
+      "description": "Latitude in decimal degrees (WGS 84) of the first pole, or of the only known point of the net (see the table description). Give it together with `start_longitude`.",
       "type": "number",
       "constraints": { "minimum": -90, "maximum": 90 },
       "example": -3.3745
     },
     {
       "name": "start_longitude",
-      "description": "Longitude of the first pole in decimal degrees (WGS 84).",
+      "description": "Longitude in decimal degrees (WGS 84) of the first pole, or of the only known point of the net. Give it together with `start_latitude`.",
       "type": "number",
       "constraints": { "minimum": -180, "maximum": 180 },
       "example": 39.9912
     },
     {
       "name": "end_latitude",
-      "description": "Latitude of the second pole in decimal degrees (WGS 84).",
+      "description": "Latitude in decimal degrees (WGS 84) of the second pole. Leave empty when only one point of the net is known; do not repeat the start. Give it together with `end_longitude`.",
       "type": "number",
       "constraints": { "minimum": -90, "maximum": 90 },
       "example": -3.3747
     },
     {
       "name": "end_longitude",
-      "description": "Longitude of the second pole in decimal degrees (WGS 84).",
+      "description": "Longitude in decimal degrees (WGS 84) of the second pole. Leave empty when only one point of the net is known. Give it together with `end_latitude`.",
       "type": "number",
       "constraints": { "minimum": -180, "maximum": 180 },
       "example": 39.9913
     },
     {
       "name": "length",
-      "description": "Length of the net in metres.",
+      "description": "Length of the net in metres. Leave empty when both poles are given, as it is then the distance between them; give it when no or only one pole is known.",
       "type": "number",
       "example": 12,
       "constraints": { "minimum": 0 }
@@ -94,7 +94,7 @@
     },
     {
       "name": "net_remarks",
-      "description": "Comments on the net or its position.",
+      "description": "Comments on the net or its position, e.g. what the single point of a net refers to (pole or centre), or how the coordinates were taken.",
       "type": "string"
     }
   ]
