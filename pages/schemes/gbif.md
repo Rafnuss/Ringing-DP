@@ -219,7 +219,7 @@ The mapping assumes the four-table design: `sites` (one place), `sessions` (one 
 | `country_code` | `countryCode` | ISO 3166-1 alpha-2 | |
 | `latitude`, `longitude` | `decimalLatitude`, `decimalLongitude`, `geodeticDatum` = `EPSG:4326` | | |
 | `coordinate_uncertainty` | `coordinateUncertaintyInMeters` | | |
-| `verbatim_coordinates` (via `sites`) | `verbatimCoordinates`, `verbatimCoordinateSystem` | | |
+| `geometry` (via `sites`) | `footprintWKT` (convert from GeoJSON) | | |
 | `elevation` | `minimumElevationInMeters` = `maximumElevationInMeters` | | |
 | `habitat` | `habitat` | scheme code → label | |
 | `catching_method` | `samplingProtocol` | label, e.g. "mist netting" | `survey.samplingProtocol` / `protocol` |

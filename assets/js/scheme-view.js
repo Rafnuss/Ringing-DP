@@ -23,7 +23,7 @@
     ["Treatment", ["manipulation"]],
     ["Species", ["avibase_id"]],
     ["Date and time", ["datetime", "start_datetime", "end_datetime"]],
-    ["Place", ["latitude", "longitude", "coordinate_uncertainty", "verbatim_coordinates", "locality", "country_code", "site_id"]],
+    ["Place", ["latitude", "longitude", "coordinate_uncertainty", "geometry", "locality", "country_code", "site_id"]],
     ["Age", ["life_stage", "calendar_year", "calendar_year_exact", "age_years_min", "age_years_max", "molt_cycle", "age_method"]],
     ["Sex", ["sex", "sex_certainty", "sex_method"]],
     ["Measurements", ["wing", "wing_method", "tarsus", "tarsus_method", "bill", "bill_method", "head", "tail", "mass", "p8"]],

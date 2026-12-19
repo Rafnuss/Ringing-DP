@@ -60,7 +60,7 @@ Scores without a common meaning are stored as numbers with the name of their sca
 ### 7. Precision is explicit
 
 - Dates and times are one ISO 8601 value, as in Darwin Core `eventDate`: a date (`2019-05-06`), or a date and time with its UTC offset (`2019-05-06T06:00:00+03:00`). A time without an offset is refused, so there is never a doubt about the time zone, and a session over midnight simply ends on the next day. A recovery may give a month (`2019-05`) or an interval (`2019-05-01/2019-05-10`), which replaces the schemes' date-accuracy codes.
-- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. Minute squares, 10-minute blocks and accuracy classes are kept in `verbatim_coordinates` and converted to the centre of the cell, with its half-diagonal as uncertainty. A grid cell is named by its north-west corner (north edge, west edge), the convention of the African Bird Atlas pentads.
+- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. A place that is an area (a minute square, a 10-minute block, a reserve, a coarsened private place) is given as an optional GeoJSON `geometry`; `latitude`/`longitude` are then its centre and `coordinate_uncertainty` stays empty. The scheme's own square label is not kept: it can be recomputed from the geometry. A grid cell is named by its north-west corner (north edge, west edge), the convention of the African Bird Atlas pentads.
 
 ### 8. Effort is numeric
 

@@ -173,7 +173,7 @@
       table: condition
     - name: Coords
       example: "0322S 3959E"
-      to: [sites.verbatim_coordinates, sites.latitude, sites.longitude, sites.coordinate_uncertainty]
+      to: [sites.geometry, sites.latitude, sites.longitude, sites.coordinate_uncertainty]
       value: ["0322S 3959E", "-3.375", "39.99167", "1310"]
       how: The minute square is kept as written; its centre and half-diagonal give the point and its uncertainty.
     - name: Locality
@@ -269,7 +269,7 @@
       table: condition
     - name: Coords, Locality, Prov
       example: "3355S 1828E | Rondebosch | WC"
-      to: [sites.verbatim_coordinates, sites.latitude, sites.longitude, sites.coordinate_uncertainty, sites.locality, sites.country_code]
+      to: [sites.geometry, sites.latitude, sites.longitude, sites.coordinate_uncertainty, sites.locality, sites.country_code]
       value: ["3355S 1828E", "-33.925", "18.475", "1310", Rondebosch, ZA]
       how: The minute square is named by its north-west corner; its centre and half-diagonal give the point and its uncertainty. The province goes to the site name or remarks.
       match: close

@@ -24,7 +24,7 @@ Scheme-neutral redesign, based on a review of EURING, AFRING (SAFRING, RSEA), No
 - New required table `sites`: name, country, coordinates, uncertainty, verbatim coordinates, elevation and habitat move out of `sessions`, which keeps only `site_id`.
 - `captures`: new `bird_id` (Darwin Core `organismID`), `ring_action`, `previous_ring_number`, `encounter_type`, `vitality`, `released`, `circumstances`, `manipulation`, `marks`; age split into `life_stage`, `calendar_year` (+ `calendar_year_exact`), `age_years_min`/`age_years_max` and `molt_cycle`; `sex_certainty` and `sex_method`; a method or scale next to each measurement and score; `datetime` and `site_id` for encounters outside a session.
 - `sessions`: `start_datetime` and `end_datetime` (ISO 8601 with UTC offset) replace date, start and end time; `protocol`, `recorded_by`; the ring scheme moves to `captures`.
-- `sites`: `verbatim_coordinates` replaces `rsea_coords`; grid cells are named by their north-west corner.
+- `sites`: optional GeoJSON `geometry` (polygon) replaces `verbatim_coordinates`; a grid cell or coarsened place is a polygon, with `latitude`/`longitude` as its centre and no `coordinate_uncertainty`.
 - Each field gives its Darwin Core term (`dwc`).
 - Website: a scheme selector shows each scheme's own fields and codes next to Ringing DP; each scheme page opens with its coverage and one record translated field by field; home page with the age figure, a scheme map and a table diagram (`scripts/build_figures.py`). Translation tables for SAFRING, North America (BBL) and ABBBS completed as far as public sources allow.
 
