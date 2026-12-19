@@ -16,7 +16,7 @@ Open questions in [{{ repo.title }}]({{ repo.url }}/issues?q=is%3Aissue+label%3A
 {% endfor %}
 {% if key == "afring" %}What Ringing DP does meanwhile:
 
-- **Encounter `2`** is translated as `recapture`; use `resighting` when the bird was not caught. `0` (ring issued) and `L` (lost ring) are not encounters (`match` = `none`); rings belong in a ring-stock table (see [extensions]({{ '/extensions/' | relative_url }})).
+- **Encounter `2`** is translated as `recapture`; when the bird was not caught it is a `resighting`, in `reports`. `3` and `X` are birds `found`, in `reports`. `0` (ring issued), `D` (destroyed ring) and `L` (lost ring) are not encounters (`match` = `none`); rings belong in a ring-stock table (see [extensions]({{ '/extensions/' | relative_url }})).
 - **Condition (`Cond`)** is translated to `manipulation` and `released`, like EURING *Manipulated*, not to EURING *Condition*.
 - **Marks** has a value per device type and `tag_id`, so a geolocator is not reduced to a harness.
 - **Primary moult** accepts 9 or 10 digits.
@@ -24,8 +24,8 @@ Open questions in [{{ repo.title }}]({{ repo.url }}/issues?q=is%3Aissue+label%3A
 - **Fat** keeps the scale in `fat_scale`.
 {% elsif key == "euring" %}What Ringing DP does meanwhile:
 
-- **Species** are kept as taxa, not as scheme numbers.
-- **Place codes** are not used: sites have an ISO 3166-1 `country_code`.
+- **Species** are kept as Avibase taxon concepts, not as scheme numbers.
+- **Place codes** are not used: sites have an optional ISO 3166-1 `country_code`, which can also be computed from the coordinates.
 - Unofficial: no EURING decision exists for these questions yet.
 {% endif %}{% endfor %}
 

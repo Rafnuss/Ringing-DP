@@ -2,7 +2,7 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "sessions",
   "title": "Sessions",
-  "description": "Table with ringing sessions: one visit of a ringing team to one site, usually one day. Maps to a Darwin Core Event (`eventType` SiteVisit).",
+  "description": "Table with ringing sessions: one period of catching by a ringer or ringing team at one site with a constant set of nets or traps, usually one morning or night. A session carries the time window and the effort; a day on which nets were moved or added is several sessions. Maps to a Darwin Core Event (`eventType` SiteVisit).",
   "fields": [
     {
       "name": "session_id",
@@ -43,7 +43,7 @@
     },
     {
       "name": "protocol",
-      "description": "Ringing protocol followed.",
+      "description": "Ringing protocol followed (`opportunistic` when none).",
       "type": "string",
       "example": "standardised",
       "vocabulary": "protocol",
@@ -66,7 +66,7 @@
       "vocabulary": "catching_method",
       "dwc": "samplingProtocol",
       "constraints": {
-        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "not_caught", "unknown"]
+        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "unknown"]
       },
       "categories": [
         { "value": "mist_net", "label": "mist net" },
@@ -79,13 +79,23 @@
         { "value": "round_up", "label": "round-up" },
         { "value": "snare", "label": "snare" },
         { "value": "other", "label": "other" },
-        { "value": "not_caught", "label": "not caught" },
         { "value": "unknown", "label": "unknown" }
-      ]
+      ],
+      "vocabulary_subset": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "unknown"]
+    },
+    {
+      "name": "net_ids",
+      "description": "The nets used in the session, as `net_id` values of `nets` separated by commas. All listed nets are taken as open from `start_datetime` to `end_datetime`; if nets were opened or closed at other times, make another session. The most precise way to record effort: `net_count` and `net_length` can then be computed and are left empty. Needs the `nets` table.",
+      "type": "string",
+      "example": "L17:1,L17:3,L17:4",
+      "links_to": {
+        "resource": "nets",
+        "field": "net_id"
+      }
     },
     {
       "name": "net_count",
-      "description": "Number of nets used.",
+      "description": "Number of mist nets open during the session, when `net_ids` is not given. Empty when not recorded, `0` when no net was used.",
       "type": "integer",
       "example": 7,
       "constraints": { "minimum": 0 },
@@ -93,11 +103,18 @@
     },
     {
       "name": "net_length",
-      "description": "Total length of nets in metres.",
+      "description": "Total length in metres of the mist nets open during the session (ten 12 m nets: 120), when `net_ids` is not given or the listed nets have no length. Empty when not recorded; give it independently of `net_count`. Together with the session duration it gives net-metre-hours.",
       "type": "number",
       "example": 72,
       "constraints": { "minimum": 0 },
       "dwc": "sampleSizeValue"
+    },
+    {
+      "name": "sound_lure",
+      "description": "Sound lure (playback) used to attract birds during the session: the species or recordings played, free text, e.g. `Acrocephalus scirpaceus, Locustella luscinioides`. `none` when no lure was used; empty when not recorded. Catch rates of sessions with and without a lure, or with different lures, are not comparable.",
+      "type": "string",
+      "example": "none",
+      "dwc": "samplingProtocol"
     },
     {
       "name": "recorded_by",

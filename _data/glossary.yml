@@ -1,0 +1,420 @@
+# Glossary of Ringing DP.
+#
+# One entry per term. Ringing DP uses the word in `term` with the meaning in
+# `definition`, in its schemas, vocabularies and pages. `use` is `used` for a
+# word Ringing DP uses, or `avoid` for a word it only explains because the
+# schemes give it different meanings; `see` then names the word to use instead. `schemes` gives the word or code each scheme uses for the same idea, as
+# documented on the scheme pages; `dwc` the Darwin Core term or class.
+#
+# Rendered on pages/glossary.md. Keep entries short; details belong on the
+# table, vocabulary and scheme pages.
+
+- section: Encounters
+  intro: >-
+    Every record of a ringed bird is an encounter. Ringing DP puts it in one of two
+    tables, depending on whether it happened during a recorded ringing effort of the
+    dataset (a session) or not.
+  terms:
+    - term: encounter
+      use: used
+      definition: >-
+        Any occasion on which a ringed bird is recorded: its marking, a recapture, a
+        resighting or a finding. One row of `captures` or of `reports`.
+      ringing_dp: "`captures`, `reports`, `encounter_type`"
+      schemes:
+        EURING: encounter (one record, including the ringing)
+        AFRING: encounter (one row of the Rings sheet)
+        North America: "encounter excludes the banding: any report after it"
+        ABBBS: encounter (one row, including the banding)
+      dwc: Occurrence
+      note: >-
+        Used as in capture-mark-recapture "encounter histories", which include the first
+        capture. The BBL's narrower meaning (everything after banding) is not used.
+    - term: capture
+      use: used
+      definition: >-
+        A bird caught and handled during a session of the dataset, whether it is ringed
+        then (`marking`) or already has a ring (`recapture`). One row of `captures`.
+      ringing_dp: "`captures`, `capture_id`"
+      schemes:
+        MAPS: capture (every bird caught, new or recapture)
+      dwc: Occurrence of the session's Event
+      note: >-
+        A bird that was not caught (a resighting), or that was caught outside the
+        dataset's sessions, is not a capture: it is a report.
+    - term: report
+      use: used
+      definition: >-
+        An encounter outside the sessions of the dataset: a resighting, a bird found,
+        or a capture or ringing by someone else that reached the dataset through a
+        scheme. One row of `reports`, with its own date and place, and no effort.
+      ringing_dp: "`reports`, `report_id`"
+      schemes:
+        EURING: recovery (as exchanged between schemes)
+        North America: encounter report
+        ABBBS: recovery
+      dwc: Occurrence (no sampling effort)
+    - term: marking
+      use: used
+      definition: >-
+        The first time a bird is ringed (or otherwise individually marked). Re-ringing
+        a bird that already had a ring is a recapture with `ring_action = replaced`.
+      ringing_dp: "`encounter_type = marking`"
+      schemes:
+        EURING: ringing (Circumstances 20 with a new ring)
+        AFRING: new (Code 1)
+        North America: banding; MAPS N (new)
+        ABBBS: banding (blank Retrap field)
+    - term: recapture
+      use: used
+      definition: >-
+        A ringed bird caught and handled again by a ringer, whoever ringed it. In
+        `captures` when it happened in a session of the dataset, in `reports` when it
+        happened elsewhere and was reported.
+      ringing_dp: "`encounter_type = recapture`"
+      schemes:
+        EURING: retrap or control (Circumstances 20)
+        AFRING: retrap (Code 2)
+        North America: recapture (how obtained 66); MAPS R
+        ABBBS: retrap (R, S) or control (C)
+      note: >-
+        Whether the ring is the dataset's own (a retrap) or someone else's (a control)
+        follows from `ring_scheme` and the ringing record, so it is not a separate value.
+    - term: resighting
+      use: used
+      definition: >-
+        A ringed bird identified alive from its marks without being caught: colour rings,
+        flags or the ring number read in the field or on a photograph. Always a report,
+        also when the observer is a ringer at the station.
+      ringing_dp: "`encounter_type = resighting`"
+      schemes:
+        EURING: Circumstances 28 (field reading)
+        AFRING: Code 4 (SAFRING); Code 2 with a note (RSEA)
+        North America: how obtained 29 and 52
+        ABBBS: control (C) in part
+      dwc: Occurrence, `basisOfRecord` HumanObservation
+    - term: found
+      use: used
+      definition: >-
+        A ringed bird found, picked up, caught or killed by someone who was not ringing
+        it: dead, sick, injured, shot, trapped, drowned or taken by a predator. Always a
+        report. The cause goes in `circumstances`.
+      ringing_dp: "`encounter_type = found`"
+      schemes:
+        EURING: recovery (dead or alive, not by a ringer)
+        AFRING: recovery (Codes 3 and X)
+        North America: encounter (most how obtained codes)
+        ABBBS: recovery (D)
+      note: >-
+        Called a recovery by most schemes; Ringing DP avoids that word (see recovery).
+    - term: recovery
+      use: avoid
+      see: found
+      definition: >-
+        Not used by Ringing DP, because the schemes disagree: EURING calls every
+        encounter after the ringing a recovery (including retraps); ABBBS a dead bird;
+        AFRING a bird found dead, reported by the public or found more than 2 km from the
+        ringing site; Japan a bird encountered 5 km or more away. Use `found` for a bird
+        found by the public, `resighting` or `recapture` for the others.
+      schemes:
+        EURING: any encounter after the ringing
+        AFRING: Code 3 and X
+        North America: an encounter (older usage)
+        ABBBS: D (dead)
+    - term: control
+      use: avoid
+      see: recapture
+      definition: >-
+        Not used by Ringing DP. In ABBBS and older SAFRING usage, a bird caught by a
+        ringer carrying someone else's ring; in BBL codes the same word means a
+        reward-band study design and pest control operations. Such a bird is a
+        `recapture`.
+    - term: retrap
+      use: avoid
+      see: recapture
+      definition: >-
+        Not used by Ringing DP: the ringer's own ring only in ABBBS, any ring in AFRING.
+        Both are a `recapture`.
+    - term: repeat, return
+      use: avoid
+      see: recapture
+      definition: >-
+        Recaptures classed by the time since the last capture (e.g. MAPS, Japan: a
+        repeat within the season, a return in a later one). Not stored: they follow from
+        the dates of the encounters of a bird.
+
+- section: Effort and places
+  terms:
+    - term: session
+      use: used
+      definition: >-
+        A period of catching by one ringer or ringing team at one site with a constant
+        set of nets or traps, usually one morning or night. It carries the time window
+        and the effort. A day with nets moved or added is several sessions.
+      ringing_dp: "`sessions`"
+      schemes:
+        MAPS: a station's day of operation, split into net runs
+      dwc: Event (`eventType` SiteVisit)
+    - term: effort
+      use: used
+      definition: >-
+        How much catching was done in a session: the nets used (`net_ids`), their number
+        and total length, and the duration. Net-metre-hours are computed from it.
+        Reports never carry effort.
+      ringing_dp: "`net_ids`, `net_count`, `net_length`, `start_datetime`, `end_datetime`"
+      dwc: Humboldt `samplingEffortValue`, `sampleSizeValue`
+    - term: protocol
+      use: used
+      definition: >-
+        The rules a session follows (constant effort, MAPS, targeted, nest ringing,
+        opportunistic). An opportunistic session still has a site, a time window and
+        possibly effort.
+      ringing_dp: "`sessions.protocol`"
+      dwc: "`samplingProtocol`"
+    - term: catching method
+      use: used
+      definition: >-
+        How the bird was caught (mist net, trap, by hand...). Set for the session and,
+        when different, for a capture.
+      ringing_dp: "`catching_method`"
+      schemes:
+        EURING: Catching Method
+        ABBBS: method of encounter
+    - term: site
+      use: used
+      definition: >-
+        A place where the dataset catches birds (a ringing station, plot or registered
+        site), given as a point, an area or both. Sessions and nets belong to a site.
+        A report gives its own place and needs no site.
+      ringing_dp: "`sites`, `site_id`"
+      schemes:
+        EURING: Place Code + coordinates
+        MAPS: station (a location is a group of stations)
+        ABBBS: Locode (registered site)
+      dwc: Location
+    - term: net
+      use: used
+      definition: >-
+        One fixed position of a mist net or trap at a site. A moved net is a new net.
+      ringing_dp: "`nets`, `net_id`"
+      schemes:
+        MAPS: net site
+    - term: net round
+      use: used
+      definition: >-
+        One check of all the nets of a session, when caught birds are taken out. The
+        time of a capture may be the time of its net round.
+      ringing_dp: "`captures.datetime`"
+    - term: net run
+      use: used
+      definition: >-
+        MAPS: the period during which one net was open. Needed only when nets of a
+        session were opened or closed at different times (the planned `session_nets`
+        extension).
+    - term: event
+      use: avoid
+      see: session
+      definition: >-
+        Used in Ringing DP only for the Darwin Core Event, which is a session. An
+        encounter is not called an event.
+
+- section: Birds, rings and marks
+  terms:
+    - term: bird
+      use: used
+      definition: >-
+        One individual, followed across all its encounters and ring changes by
+        `bird_id`, which is the same in `captures` and `reports`.
+      ringing_dp: "`bird_id`"
+      dwc: "`organismID`, DwC-DP organism"
+    - term: ring
+      use: used
+      definition: >-
+        The numbered metal ring issued by a ringing scheme. Ringing DP uses ring,
+        ringing and ringer throughout; in North America and Australia these are band,
+        banding and bander.
+      ringing_dp: "`ring_number`, `ring_action`, `previous_ring_number`"
+      schemes:
+        North America: band
+        ABBBS: band
+    - term: ringing scheme
+      use: used
+      definition: >-
+        The organisation that issues rings and keeps the records for a country or region
+        (e.g. the BTO, SAFRING, the BBL). Identified by its three-letter EURING scheme
+        code.
+      ringing_dp: "`ring_scheme` (the scheme that issued the ring)"
+      schemes:
+        North America: banding office
+    - term: scheme code
+      use: used
+      definition: >-
+        The three-letter EURING code of a ringing scheme (`GPN` Kenya, `FPP` South
+        Africa). Not to be confused with a scheme's codes for age, sex and so on, which
+        belong to a code system.
+      ringing_dp: "`ring_scheme`, first part of `bird_id`"
+    - term: code system
+      use: used
+      definition: >-
+        A set of code lists with a version, as used to write a record (EURING 2020,
+        AFRING, BBL...). One code system can be used by several schemes (AFRING by
+        SAFRING and the RSEA).
+      ringing_dp: "`code_system`, `verbatim_*`, `translations/<code_system>/`"
+    - term: mark
+      use: used
+      definition: >-
+        Anything other than the metal ring that identifies the bird or is attached to it:
+        colour rings, flags, neck collars, tags, tracking devices.
+      ringing_dp: "`marks`, `colour_marks`"
+      schemes:
+        North America: auxiliary marker
+    - term: tracking device
+      use: used
+      definition: >-
+        A geolocator, GPS or other logger fitted to the bird, linked by `tag_id` to its
+        deployment. Taking it off is a retrieval, not a recovery.
+      ringing_dp: "`tag_id`"
+    - term: ring action
+      use: used
+      definition: >-
+        What happened to the ring at an encounter: added, already present, replaced,
+        removed.
+      ringing_dp: "`ring_action`"
+      schemes:
+        EURING: Metal Ring Information
+        ABBBS: Status (in part)
+
+- section: People
+  terms:
+    - term: ringer
+      use: used
+      definition: >-
+        A person licensed to ring birds, or a ringing group. Named only in the optional
+        `ringers` table, with consent.
+      ringing_dp: "`recorded_by`, `ringers`"
+      schemes:
+        North America: bander
+        ABBBS: bander
+      dwc: "`recordedBy`"
+    - term: reporter
+      use: used
+      definition: >-
+        The person who resighted, found or reported a bird in a report: a ringer or a
+        member of the public (finder, observer). Given as a code; names of the public
+        are not published.
+      ringing_dp: "`reports.recorded_by`"
+      schemes:
+        EURING: finder (in Remarks)
+        North America: finder, who reported
+      dwc: "`recordedBy`"
+
+- section: State of the bird
+  terms:
+    - term: vitality
+      use: used
+      definition: Whether the bird was alive or dead when encountered.
+      ringing_dp: "`vitality`"
+      schemes:
+        EURING: Condition
+        North America: present condition
+        ABBBS: Status
+      dwc: "`vitality`"
+    - term: circumstances
+      use: used
+      definition: >-
+        How a reported bird came to be encountered: the cause of death or finding, or
+        how its marks were read.
+      ringing_dp: "`reports.circumstances`"
+      schemes:
+        EURING: Circumstances
+        North America: how obtained
+        ABBBS: method of encounter
+      dwc: "`causeOfDeath` (for a dead bird)"
+    - term: manipulation
+      use: used
+      definition: >-
+        What was done to the bird beyond ringing and measuring, or its origin
+        (rehabilitated, hand-reared, sampled, translocated...).
+      ringing_dp: "`manipulation`"
+      schemes:
+        EURING: Manipulated
+        AFRING: Cond
+    - term: condition
+      use: avoid
+      see: vitality
+      definition: >-
+        Not used for a Ringing DP field: EURING Condition is alive or dead and released,
+        AFRING Cond is a treatment (`manipulation`), BBL present condition combines bird
+        and band. The scheme's code is kept in `verbatim_condition`.
+    - term: status
+      use: avoid
+      see: vitality
+      definition: >-
+        Not used for a Ringing DP field: EURING Status is breeding or behaviour, ABBBS
+        Status is bird and band fate, BBL bird status mixes condition, origin and
+        markers. The scheme's code is kept in `verbatim_condition`.
+
+- section: Age
+  terms:
+    - term: life stage
+      use: used
+      definition: >-
+        Stage of development or plumage: pullus, juvenile, immature, subadult, adult, or
+        full-grown when the plumage stage was not recorded.
+      ringing_dp: "`life_stage`"
+      dwc: "`lifeStage`"
+    - term: pullus
+      use: used
+      definition: A nestling or chick that cannot yet fly (plural pulli).
+      ringing_dp: "`life_stage = pullus`"
+      schemes:
+        EURING: age 1
+        North America: local, nestling
+        ABBBS: nestling, runner
+    - term: full-grown
+      use: used
+      definition: >-
+        Able to fly freely, with the plumage stage not recorded. Used only as this value,
+        not as a general adjective.
+      ringing_dp: "`life_stage = full_grown`"
+      schemes:
+        EURING: age 2
+        ABBBS: free-flying
+    - term: calendar year
+      use: used
+      definition: >-
+        Calendar year of life: 1 from hatching to 31 December, 2 in the next calendar
+        year, and so on. "Or older" is `calendar_year_exact = false`.
+      ringing_dp: "`calendar_year`, `calendar_year_exact`"
+      schemes:
+        EURING: age codes 3, 5, 7... (exact) and 2, 4, 6... (or older)
+        North America: HY, SY, TY (exact); AHY, ASY (or older)
+    - term: age in years
+      use: used
+      definition: >-
+        Years since hatching (year of life minus one), given as a minimum and a maximum.
+      ringing_dp: "`age_years_min`, `age_years_max`"
+      schemes:
+        ABBBS: 1, 1+, 2+...
+        AFRING: SAFRING ages 5–9
+    - term: first year
+      use: avoid
+      see: calendar year
+      definition: >-
+        Not used: it means the first calendar year in EURING and North American usage,
+        and the first year of life (the 12 months after hatching) in ABBBS and New
+        Zealand usage. Use `calendar_year = 1` or `age_years_max = 1`.
+    - term: moult cycle
+      use: used
+      definition: >-
+        Wolfe-Ryder-Pyle code of the moult cycle and plumage (e.g. `FCF`, `DCB`), used
+        by MAPS ("molt cycle" in American spelling).
+      ringing_dp: "`moult_cycle`"
+
+- section: Spelling
+  intro: >-
+    Ringing DP uses British spelling (ring, moult, colour, metre, standardised,
+    programme) in field names, values and text, as most ringing schemes do. American
+    spellings appear only in names and quotations of North American sources and in
+    Darwin Core term names (`coordinateUncertaintyInMeters`).
+  terms: []

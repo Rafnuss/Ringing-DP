@@ -11,7 +11,7 @@ Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datap
 ## Repository contents
 
 - `ringing-dp-profile.json`: package profile (required resources, versioning)
-- `sites-table-schema.json`, `sessions-table-schema.json`, `captures-table-schema.json`, `taxa-table-schema.json`: table schemas (required); `nets-table-schema.json`, `ringers-table-schema.json` (optional)
+- `sites-table-schema.json`, `sessions-table-schema.json`, `captures-table-schema.json`: table schemas (required); `reports-table-schema.json`, `taxa-table-schema.json`, `nets-table-schema.json`, `ringers-table-schema.json` (optional)
 - `vocabularies/*.csv`: the allowed values (`value`, `label`, `definition`); copied into the schemas by `scripts/sync_vocabularies.py`
 - `translations/<code_system>/*.csv`: scheme codes → Ringing DP values (`code`, fields…, `match`, `note`)
 - `example/`: an example package (three sessions of A Rocha Kenya, Watamu)
@@ -36,7 +36,7 @@ bundle install
 bundle exec jekyll serve --livereload
 ```
 
-Each schema field may carry, besides the Table Schema properties: `vocabulary` (name of a file in `vocabularies/`), `multiple` (comma-separated values) and `dwc` (Darwin Core term or MeasurementOrFact type) and `links_to` (a link into an optional table, which cannot be a declared foreign key). Match levels in translation tables: `exact`, `close`, `broad`, `related`, `none`.
+Each schema field may carry, besides the Table Schema properties: `vocabulary` (name of a file in `vocabularies/`), `vocabulary_subset` (the values of that vocabulary the field allows, e.g. `captures.encounter_type`), `multiple` (comma-separated values) and `dwc` (Darwin Core term or MeasurementOrFact type) and `links_to` (a link into an optional table, which cannot be a declared foreign key). Match levels in translation tables: `exact`, `close`, `broad`, `related`, `none`.
 
 After changing a vocabulary:
 

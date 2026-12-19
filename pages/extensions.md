@@ -3,7 +3,7 @@ title: Extensions
 permalink: /extensions/
 ---
 
-Ringing DP is deliberately small: four required tables (and two optional ones, `nets` and `ringers`) that hold what all ringing schemes record. This page lists what can be added now as extra columns, and what could become a table later if datasets need it.
+Ringing DP is deliberately small: three required tables (and four optional ones, `reports`, `taxa`, `nets` and `ringers`) that hold what all ringing schemes record. This page lists what can be added now as extra columns, and what could become a table later if datasets need it.
 
 ## Extra columns in `captures.csv`
 
@@ -26,14 +26,30 @@ All table schemas allow additional columns (`fieldsMatch: partial`). Use the nam
 
 Describe any other column in the package metadata (`description` of the resource), with its unit and method.
 
+## Extra columns in `sessions.csv`
+
+`weather` is free text. A station that records the weather in a fixed form (CES protocols, the [Trektellen]({{ '/schemes/trektellen/' | relative_url }}) count header) can add these columns, with values at the start of the session or as stated in the metadata. Keep `weather` for a short summary.
+
+| Column | Content |
+|---|---|
+| `wind_direction` | compass point the wind comes from (`N`, `NNE`, … `NNW`), or `variable` |
+| `wind_force` | wind force on the Beaufort scale, 0–12 |
+| `cloud_cover` | cloud cover in oktas, 0–8 |
+| `cloud_base` | height of the cloud base in m |
+| `precipitation` | `none`, `drizzle`, `rain`, `snow`, `hail`, `fog`, `thunderstorm` or `blowing_dust_sand_snow` |
+| `precipitation_percent` | share of the session with precipitation (%) |
+| `temperature` | air temperature in °C |
+| `humidity` | relative humidity (%) |
+| `air_pressure` | air pressure in hPa |
+| `visibility` | visibility in m |
+
 ## Possible tables for a later version
 
 | Table | Why | What it would hold |
 |---|---|---|
-| `session_nets` | MAPS and constant-effort analyses need effort per net and net run | `session_id`, `net_id`, opening and closing times; `net_count` and `net_length` of the session are then left empty, as they can be computed (DwC-DP `survey`) |
-| `marks` | colour rings, flags and trackers before and after each encounter (as New Zealand's FALCON) | one row per mark per capture: type, colour, code, leg, position, action (DwC-DP `organism-identifier`) |
+| `session_nets` | Nets of one session opened or closed at different times, or net runs (MAPS), which `sessions.net_ids` cannot express | `session_id`, `net_id`, opening and closing times; `net_ids`, `net_count` and `net_length` of the session are then left empty, as they can be computed (DwC-DP `survey`) |
+| `mark_history` | colour rings, flags and tracking devices before and after each encounter (as New Zealand's FALCON) | one row per mark per encounter: type, colour, code, leg, position, action (DwC-DP `organism-identifier`) |
 | `measurements` | long format (`capture_id`, `measurement_type`, `value`, `unit`, `method`) for any measurement, like the Darwin Core *Extended Measurement Or Fact* extension | replaces the extra columns above |
-| `resightings` | colour-ring and flag reports outside ringing sessions, by observers | date, place, observer, combination read, link to the ring |
 | `ring_stock` | ring series received, issued, used, lost; which schedule they were submitted in | `ring_number` ranges and status |
 
 Open an [issue](https://github.com/Rafnuss/Ringing-DP/issues) with an example dataset if you need one of these.

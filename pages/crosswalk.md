@@ -26,7 +26,7 @@ The schemes use three age systems, so Ringing DP has three groups of age fields 
 | `life_stage` | yes | pullus only, otherwise `full_grown` | `full_grown` |
 | `calendar_year`, `calendar_year_exact` | pullus only | yes | – (depends on the date) |
 | `age_years_min`, `age_years_max` | – | – | yes |
-| `molt_cycle` | – | MAPS (WRP codes) | – |
+| `moult_cycle` | – | MAPS (WRP codes) | – |
 
 No age is converted across systems: an RSEA immature is not given a calendar year, and a EURING `4` is not called an adult. A calendar year can be derived from age in years and the date only with knowledge of the breeding season, which is left to the user.
 
@@ -56,4 +56,4 @@ Because the verbatim codes are kept, a record converted from a scheme can be wri
 
 ## Darwin Core
 
-For GBIF, a session maps to a Darwin Core Event, a capture to an Occurrence (`organismID` = `bird_id`), and measurements and scores to Extended MeasurementOrFact rows. The `dwc` property of each field on the table pages gives the term; the [GBIF page]({{ '/schemes/gbif/#6-recommended-gbif-mapping-for-ringing-dp' | relative_url }}) has the full mapping.
+For GBIF, a session maps to a Darwin Core Event, a capture to an Occurrence of that Event and a report to an Occurrence with its own date and place (`organismID` = `bird_id` for both), and measurements and scores to Extended MeasurementOrFact rows. The `dwc` property of each field on the table pages gives the term; the [GBIF page]({{ '/schemes/gbif/#6-recommended-gbif-mapping-for-ringing-dp' | relative_url }}) has the full mapping.

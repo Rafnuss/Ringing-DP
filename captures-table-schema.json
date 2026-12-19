@@ -2,11 +2,11 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "captures",
   "title": "Captures",
-  "description": "Table with encounters of ringed birds: one row per bird ringed, recaptured, resighted or recovered. Maps to a Darwin Core Occurrence; measurements and scores go to Extended MeasurementOrFact.",
+  "description": "Table with captures: one row per bird caught and handled during a session of the dataset, ringed (`marking`) or recaptured (`recapture`). Encounters outside the sessions (resightings, birds found, reports from other ringers or schemes) go to `reports`. Maps to a Darwin Core Occurrence of the session's Event; measurements and scores go to Extended MeasurementOrFact.",
   "fields": [
     {
       "name": "capture_id",
-      "description": "Unique identifier of the encounter. Keep it stable between versions of the dataset.",
+      "description": "Unique identifier of the capture. Keep it stable between versions of the dataset.",
       "type": "string",
       "example": "C41796",
       "constraints": { "required": true, "unique": true },
@@ -14,10 +14,11 @@
     },
     {
       "name": "session_id",
-      "description": "Session in which the bird was caught. Empty for encounters outside a session (e.g. recoveries reported by the public).",
+      "description": "Session in which the bird was caught; links to `sessions`. Every capture belongs to a session; a bird encountered outside the sessions of the dataset goes to `reports`.",
       "type": "string",
       "example": "S818",
-      "dwc": "eventID"
+      "dwc": "eventID",
+      "constraints": { "required": true }
     },
     {
       "name": "bird_id",
@@ -43,7 +44,7 @@
     },
     {
       "name": "ring_action",
-      "description": "What happened to the ring at this encounter.",
+      "description": "What happened to the ring at this capture.",
       "type": "string",
       "example": "added",
       "constraints": { "required": true, "enum": ["added", "present", "replaced", "removed", "unknown"] },
@@ -64,41 +65,37 @@
     },
     {
       "name": "encounter_type",
-      "description": "Kind of encounter.",
+      "description": "Kind of capture: `marking` (the bird is ringed for the first time) or `recapture` (the bird already had a ring, put on by this dataset or by anyone else).",
       "type": "string",
       "example": "marking",
-      "constraints": { "required": true, "enum": ["marking", "recapture", "resighting", "recovery"] },
+      "constraints": { "required": true, "enum": ["marking", "recapture"] },
       "vocabulary": "encounter_type",
       "categories": [
-        { "value": "marking", "label": "first marking" },
-        { "value": "recapture", "label": "recapture" },
-        { "value": "resighting", "label": "resighting" },
-        { "value": "recovery", "label": "recovery" }
-      ]
+        { "value": "marking", "label": "marking" },
+        { "value": "recapture", "label": "recapture" }
+      ],
+      "vocabulary_subset": ["marking", "recapture"]
     },
     {
       "name": "datetime",
-      "description": "When the bird was caught (or the net round), seen or found. Required when `session_id` is empty; otherwise the session start is used. ISO 8601: a date (`2019-05-06`), or a date and time with its offset from UTC (`2019-05-06T07:30:00+03:00`). A recovery with an uncertain date may give a month (`2019-05`), a year or an interval (`2019-05-01/2019-05-10`). A time without an offset is not allowed.",
+      "description": "When the bird was caught, or the time of the net round. Empty means the session start. ISO 8601 date, or date and time with its offset from UTC (`2019-05-06T07:30:00+03:00`); a time without an offset is not allowed.",
       "type": "string",
       "example": "2019-05-06T07:30:00+03:00",
       "constraints": {
-        "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?(/\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?)?$"
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
       },
       "dwc": "eventDate"
     },
     {
-      "name": "site_id",
-      "description": "Site of the encounter; links to `sites`. Required when `session_id` is empty, or when the bird was encountered away from the session site.",
-      "type": "string",
-      "example": "L28",
-      "dwc": "locationID"
-    },
-    {
       "name": "avibase_id",
-      "description": "Avibase taxon concept of the bird; links to `taxa`. Empty only if the species was not identified.",
+      "description": "Avibase taxon concept of the bird. Names and ranks are computed from it; `taxa` is only needed for a dataset's own names or codes. Empty only if the species was not identified.",
       "type": "string",
       "example": "avibase-0E3C2C61",
       "constraints": { "pattern": "^avibase-[0-9A-F]{8}$" },
+      "links_to": {
+        "resource": "taxa",
+        "field": "avibase_id"
+      },
       "dwc": "taxonConceptID"
     },
     {
@@ -117,32 +114,9 @@
     },
     {
       "name": "released",
-      "description": "Whether the bird was released (alive, at the place of capture or elsewhere).",
+      "description": "Whether the bird was released alive after the capture.",
       "type": "boolean",
       "example": true
-    },
-    {
-      "name": "circumstances",
-      "description": "How the bird was encountered, mainly for recoveries.",
-      "type": "string",
-      "example": "ringer_capture",
-      "vocabulary": "circumstances",
-      "dwc": "causeOfDeath",
-      "constraints": {
-        "enum": ["ringer_capture", "field_reading", "found_dead", "shot", "predator", "collision", "trapped", "sick_or_injured", "other", "unknown"]
-      },
-      "categories": [
-        { "value": "ringer_capture", "label": "caught by a ringer" },
-        { "value": "field_reading", "label": "mark read in the field" },
-        { "value": "found_dead", "label": "found dead" },
-        { "value": "shot", "label": "shot or hunted" },
-        { "value": "predator", "label": "taken by a predator" },
-        { "value": "collision", "label": "collision" },
-        { "value": "trapped", "label": "trapped or caught deliberately" },
-        { "value": "sick_or_injured", "label": "sick or injured" },
-        { "value": "other", "label": "other" },
-        { "value": "unknown", "label": "unknown" }
-      ]
     },
     {
       "name": "manipulation",
@@ -157,7 +131,7 @@
     },
     {
       "name": "life_stage",
-      "description": "Plumage-based life stage. Filled from plumage age systems (RSEA, SAFRING 1–4) and from the pullus code of calendar-year systems.",
+      "description": "Life stage, from development and plumage. Filled from plumage age systems (RSEA, SAFRING 1–4) and from the pullus code of calendar-year systems; `full_grown` when only \"able to fly\" is known.",
       "type": "string",
       "example": "adult",
       "vocabulary": "life_stage",
@@ -201,8 +175,8 @@
       "constraints": { "minimum": 0 }
     },
     {
-      "name": "molt_cycle",
-      "description": "Molt-cycle code (Wolfe-Ryder-Pyle), e.g. `FCF`, `SCB`, `DCB`.",
+      "name": "moult_cycle",
+      "description": "Moult-cycle code of the Wolfe-Ryder-Pyle system (\"molt cycle\"), e.g. `FCF`, `SCB`, `DCB`, as used by MAPS.",
       "type": "string",
       "example": "DCB",
       "constraints": { "pattern": "^[A-Z0-9]{2,4}$" }
@@ -470,13 +444,13 @@
     },
     {
       "name": "catching_method",
-      "description": "Catching method, when different from the session's. `not_caught` for resightings and most recoveries.",
+      "description": "Catching method, when different from the session's.",
       "type": "string",
       "example": "mist_net",
       "vocabulary": "catching_method",
       "dwc": "samplingProtocol",
       "constraints": {
-        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "not_caught", "unknown"]
+        "enum": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "unknown"]
       },
       "categories": [
         { "value": "mist_net", "label": "mist net" },
@@ -489,9 +463,9 @@
         { "value": "round_up", "label": "round-up" },
         { "value": "snare", "label": "snare" },
         { "value": "other", "label": "other" },
-        { "value": "not_caught", "label": "not caught" },
         { "value": "unknown", "label": "unknown" }
-      ]
+      ],
+      "vocabulary_subset": ["mist_net", "trap", "clap_net", "cannon_net", "hand", "nest", "dazzling", "round_up", "snare", "other", "unknown"]
     },
     {
       "name": "net_id",
@@ -505,7 +479,7 @@
     },
     {
       "name": "marks",
-      "description": "Marks other than the metal ring present on the bird after the encounter. Several values separated by commas.",
+      "description": "Marks other than the metal ring present on the bird after the capture. Several values separated by commas.",
       "type": "string",
       "example": "colour_ring",
       "vocabulary": "marks",
@@ -522,7 +496,7 @@
     },
     {
       "name": "tag_id",
-      "description": "Identifier of a tracking device fitted or recovered, to link to a GeoLocator DP or Movebank deployment.",
+      "description": "Identifier of a tracking device fitted or retrieved at this capture, to link to a GeoLocator DP or Movebank deployment.",
       "type": "string",
       "dwc": "ResourceRelationship"
     },
@@ -555,7 +529,7 @@
     },
     {
       "name": "verbatim_encounter",
-      "description": "Encounter (capture type, circumstances) code as in the source.",
+      "description": "Encounter code (e.g. EURING *Circumstances*, AFRING *Code*) as in the source.",
       "type": "string",
       "example": "1"
     },
@@ -586,7 +560,7 @@
     },
     {
       "name": "capture_remarks",
-      "description": "Comments on the encounter.",
+      "description": "Comments on the capture.",
       "type": "string",
       "dwc": "occurrenceRemarks"
     }
@@ -599,20 +573,6 @@
       "reference": {
         "resource": "sessions",
         "fields": ["session_id"]
-      }
-    },
-    {
-      "fields": ["site_id"],
-      "reference": {
-        "resource": "sites",
-        "fields": ["site_id"]
-      }
-    },
-    {
-      "fields": ["avibase_id"],
-      "reference": {
-        "resource": "taxa",
-        "fields": ["avibase_id"]
       }
     }
   ],

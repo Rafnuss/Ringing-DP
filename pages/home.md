@@ -26,10 +26,11 @@ Choose a scheme in the bar at the top of the page, or click it on the map: the w
 
 | File | One row is | Darwin Core | |
 |---|---|---|---|
-| [`sites.csv`]({{ '/tables/sites/' | relative_url }}) | one place: name, country, coordinates and their uncertainty, habitat | Location | required |
-| [`sessions.csv`]({{ '/tables/sessions/' | relative_url }}) | one visit of a ringing team to one site, usually one day: start and end, effort | Event | required (may be empty) |
-| [`captures.csv`]({{ '/tables/captures/' | relative_url }}) | one encounter of one bird: first marking, recapture, resighting or recovery | Occurrence + MeasurementOrFact | required |
-| [`taxa.csv`]({{ '/tables/taxa/' | relative_url }}) | one taxon, keyed by its Avibase concept, with its name in a stated checklist | (names copied to Occurrence) | required |
+| [`sites.csv`]({{ '/tables/sites/' | relative_url }}) | one place: name, a point and/or an area (polygon), uncertainty, habitat; country optional | Location | required |
+| [`sessions.csv`]({{ '/tables/sessions/' | relative_url }}) | one period of catching at one site with a constant set of nets, usually one morning: start and end, effort | Event | required (may be empty) |
+| [`captures.csv`]({{ '/tables/captures/' | relative_url }}) | one bird caught in a session: marking or recapture, with its measurements | Occurrence + MeasurementOrFact | required (may be empty) |
+| [`reports.csv`]({{ '/tables/reports/' | relative_url }}) | one encounter outside the sessions: a resighting, a bird found, or an encounter reported by another ringer or scheme, with its own date and place | Occurrence | optional |
+| [`taxa.csv`]({{ '/tables/taxa/' | relative_url }}) | one taxon, keyed by its Avibase concept, with the dataset's own name or code | (names copied to Occurrence) | optional |
 | [`nets.csv`]({{ '/tables/nets/' | relative_url }}) | one fixed net position at a site: poles, length, height, shelves, mesh | (eMoF) | optional |
 | [`ringers.csv`]({{ '/tables/ringers/' | relative_url }}) | one ringer or group named in `recorded_by`: name (with consent), ORCID | `recordedBy`, `recordedByID` | optional |
 | [`datapackage.json`]({{ '/datapackage/' | relative_url }}) | the manifest: resources, version, metadata | EML | required |
@@ -43,8 +44,9 @@ Choose a scheme in the bar at the top of the page, or click it on the map: the w
 3. **Three age systems kept apart**: plumage (`life_stage`), calendar year (`calendar_year`) and age in years (`age_years_min`, `age_years_max`). No age is guessed across systems.
 4. **Original codes kept**: `code_system` and `verbatim_*` columns, so a record can be written back to its scheme.
 5. **Scores keep their scale** (`fat_score` + `fat_scale`) and measurements their method (`wing` + `wing_method`).
-6. **The bird is an entity**: `bird_id` is the same on every encounter, also after a ring change (Darwin Core `organismID`).
-7. **Validate what can be validated**, with any Frictionless tool:
+6. **The bird is an entity**: `bird_id` is the same on every encounter, in `captures` and `reports`, also after a ring change (Darwin Core `organismID`).
+7. **Effort decides the table**: birds caught in a session are captures; resightings, birds found and other reports go to `reports`, so effort is never mixed with chance encounters. Words such as *recovery* or *control*, which schemes use differently, are avoided (see the [glossary]({{ '/glossary/' | relative_url }})).
+8. **Validate what can be validated**, with any Frictionless tool:
 
 ```bash
 pip install frictionless

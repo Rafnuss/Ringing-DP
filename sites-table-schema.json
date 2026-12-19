@@ -2,103 +2,83 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "sites",
   "title": "Sites",
-  "description": "Table with the places where birds were ringed or encountered: one row per site, referenced by sessions and by encounters outside a session. Maps to a Darwin Core Location (in DwC-DP, a parent `event`).",
-  "missingValues": [
-    ""
-  ],
-  "primaryKey": [
-    "site_id"
-  ],
+  "description": "Table with the places where the dataset catches birds: one row per site, referenced by sessions and nets, and optionally by reports made at a site. A site is a ringing station, plot or registered scheme site. A report away from the dataset's sites gives its own coordinates and needs no row here. Give each site a location: at least `latitude` and `longitude` (a representative point, e.g. the station centre), or a `geometry` (the area, e.g. the polygon around the nets or the study site), or both. When both are given, the point is a representative location of the area, used for maps and searches, and the polygon is the extent. Neither is required by the schema because Table Schema cannot express \"one of\", but a site without any of them cannot be placed. Maps to a Darwin Core Location (in DwC-DP, a parent `event`).",
+  "missingValues": [""],
+  "primaryKey": ["site_id"],
   "fieldsMatch": "partial",
   "fields": [
     {
       "name": "site_id",
-      "description": "Unique identifier of the site: a netting site, station or registered scheme site, or the place of a single encounter outside a session (e.g. a recovery).",
+      "description": "Unique identifier of the site, used as `site_id` in `sessions`, `nets` and `reports`. A short code or name that stays stable between years, e.g. the station or plot code.",
       "type": "string",
       "example": "L28",
-      "constraints": {
-        "required": true,
-        "unique": true
-      },
+      "constraints": { "required": true, "unique": true },
       "dwc": "locationID"
     },
     {
       "name": "locality",
-      "description": "Name of the place, as precise as is safe to publish.",
+      "description": "Name of the place as a person would write it on a map or in a report, e.g. the station, the reserve and the nearest town. Give it as precisely as is safe to publish: for sensitive sites use a coarser name (the municipality, not the nest).",
       "type": "string",
       "example": "Mwamba, Watamu",
       "dwc": "locality",
-      "constraints": {
-        "required": true
-      }
+      "constraints": { "required": true }
     },
     {
       "name": "country_code",
-      "description": "ISO 3166-1 alpha-2 country code.",
+      "description": "ISO 3166-1 alpha-2 country code. Optional: it can be computed from `latitude`/`longitude` or `geometry` (point-in-polygon against country borders), so give it only when you have it at hand or when the site lies near a border or at sea, where the lookup is ambiguous.",
       "type": "string",
       "example": "KE",
-      "constraints": {
-        "required": true,
-        "pattern": "^[A-Z]{2}$"
-      },
+      "constraints": { "pattern": "^[A-Z]{2}$" },
       "dwc": "countryCode"
     },
     {
       "name": "latitude",
-      "description": "Latitude in decimal degrees (WGS 84).",
+      "description": "Latitude in decimal degrees (WGS 84) of a representative point of the site: the exact position for a point site (GPS position, net, station), or a point inside `geometry` (its centre) when the site is an area. Required unless `geometry` is given.",
       "type": "number",
       "example": -3.37,
-      "constraints": {
-        "minimum": -90,
-        "maximum": 90
-      },
+      "constraints": { "minimum": -90, "maximum": 90 },
       "dwc": "decimalLatitude"
     },
     {
       "name": "longitude",
-      "description": "Longitude in decimal degrees (WGS 84).",
+      "description": "Longitude in decimal degrees (WGS 84) of a representative point of the site; same rules as `latitude`. Required unless `geometry` is given.",
       "type": "number",
       "example": 39.99,
-      "constraints": {
-        "minimum": -180,
-        "maximum": 180
-      },
+      "constraints": { "minimum": -180, "maximum": 180 },
       "dwc": "decimalLongitude"
     },
     {
       "name": "coordinate_uncertainty",
-      "description": "Radius in metres of the circle within which the point lies (for example the GPS accuracy). Leave empty when `geometry` gives the extent.",
+      "description": "Radius in metres of the circle around `latitude`/`longitude` that certainly contains the true position (GPS accuracy, or the deliberate coarsening of a sensitive place). Leave empty when `geometry` gives the extent, or when the point is exact.",
       "type": "number",
       "example": 1300,
-      "constraints": {
-        "minimum": 1
-      },
+      "constraints": { "minimum": 1 },
       "dwc": "coordinateUncertaintyInMeters"
     },
     {
       "name": "geometry",
-      "description": "Optional footprint of the site as a GeoJSON Polygon or MultiPolygon (WGS 84), when the place is an area rather than a point: a scheme grid cell (for example a 1-minute square), a reserve or a coarsened private place. `latitude`/`longitude` are then a representative point of this geometry (its centre) and `coordinate_uncertainty` is left empty. Leave empty for a plain point.",
+      "description": "Footprint of the site as a GeoJSON Polygon or MultiPolygon (WGS 84, coordinates in longitude, latitude order), when the place is an area rather than a point: the polygon around the nets or the study site, a scheme grid cell (e.g. a 1-minute square), a reserve, or a coarsened private place. When given, `latitude`/`longitude` are a representative point inside it (its centre) and `coordinate_uncertainty` is left empty. Required unless `latitude` and `longitude` are given.",
       "type": "geojson",
       "example": "{\"type\":\"Polygon\",\"coordinates\":[[[39.98333,-3.38333],[40.0,-3.38333],[40.0,-3.36667],[39.98333,-3.36667],[39.98333,-3.38333]]]}",
       "dwc": "footprintWKT"
     },
     {
       "name": "elevation",
-      "description": "Elevation in metres above sea level.",
+      "description": "Elevation of the site in metres above sea level (of the representative point, or the mean of the area).",
       "type": "number",
       "example": 15,
       "dwc": "minimumElevationInMeters"
     },
     {
       "name": "habitat",
-      "description": "Habitat at the site, free text.",
+      "description": "Main habitat at the site, free text, e.g. `coastal scrub`, `reedbed`, `mixed forest`.",
       "type": "string",
       "example": "coastal scrub",
       "dwc": "habitat"
     },
     {
       "name": "site_remarks",
-      "description": "Comments on the site.",
+      "description": "Comments on the site: access, history of the station, how the coordinates were obtained, why they are coarsened.",
       "type": "string"
     }
   ]

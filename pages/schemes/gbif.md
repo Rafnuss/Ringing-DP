@@ -204,9 +204,9 @@ A Ringing DP could become a MOBS or Darwin Core community profile, the way Camtr
 
 ## 6. Recommended GBIF mapping for Ringing DP
 
-The mapping assumes the four-table design: `sites` (one place), `sessions` (one ringing session at one site), `captures` (one row per bird handled or encountered) and `taxa` (one row per taxon, keyed by `avibase_id`). The target is the classic DwC-A of §3.2. The DwC-DP target is in the last column; most terms are the same.
+The mapping follows the current tables: `sites` (one place), `sessions` (one ringing session at one site), `captures` (one bird caught and handled in a session), the optional `reports` (encounters outside the sessions: resightings, birds found, encounters reported by other ringers or schemes) and the optional `taxa` (a dataset's own names or codes, keyed by `avibase_id`). The target is the classic DwC-A of §3.2. The DwC-DP target is in the last column; most terms are the same.
 
-### 6.1 sessions → Event core (+ Humboldt)
+### 6.1 sessions (+ sites) → Event core (+ Humboldt)
 
 | Ringing DP | Darwin Core (DwC-A) | Rule | DwC-DP |
 |---|---|---|---|
@@ -215,21 +215,20 @@ The mapping assumes the four-table design: `sites` (one place), `sessions` (one 
 | `site_id` | `locationID`; optionally `parentEventID` = a site- or project-level event (`eventType` `Survey`/`Project`) | | `event.locationID`, `parentEvent_fk` |
 | `start_datetime`, `end_datetime` | `eventDate` | ISO 8601 interval: `2019-05-06T06:00+03:00/2019-05-06T12:15+03:00`; the start alone if there is no end | `event.eventDate` |
 | (computed) | `eco:eventDurationValue` / `eco:eventDurationUnit` | `6.25` / `hours` | `event.eventDurationValue` |
-| `locality` (via `sites`), `netting_site` | `locality`; `verbatimLocality` | | `event.locality` |
-| `country_code` | `countryCode` | ISO 3166-1 alpha-2 | |
-| `latitude`, `longitude` | `decimalLatitude`, `decimalLongitude`, `geodeticDatum` = `EPSG:4326` | | |
-| `coordinate_uncertainty` | `coordinateUncertaintyInMeters` | | |
-| `geometry` (via `sites`) | `footprintWKT` (convert from GeoJSON) | | |
-| `elevation` | `minimumElevationInMeters` = `maximumElevationInMeters` | | |
-| `habitat` | `habitat` | scheme code → label | |
-| `catching_method` | `samplingProtocol` | label, e.g. "mist netting" | `survey.samplingProtocol` / `protocol` |
-| `net_count`, `net_length` | `sampleSizeValue` = total net length; `sampleSizeUnit` = `metres of mist net` | | `survey.sampleSizeValue/Unit` |
+| `sites.locality` | `locality` | | `event.locality` |
+| `sites.country_code` (or computed) | `countryCode` | ISO 3166-1 alpha-2 | |
+| `sites.latitude`, `sites.longitude` | `decimalLatitude`, `decimalLongitude`, `geodeticDatum` = `EPSG:4326` | | |
+| `sites.coordinate_uncertainty` | `coordinateUncertaintyInMeters` | | |
+| `sites.geometry` | `footprintWKT` (converted from GeoJSON) | | |
+| `sites.elevation` | `minimumElevationInMeters` = `maximumElevationInMeters` | | |
+| `sites.habitat` | `habitat` | | |
+| `protocol`, `catching_method`, `sound_lure` | `samplingProtocol` | labels, e.g. "constant effort; mist net; sound lure: Acrocephalus scirpaceus" | `survey.samplingProtocol` / `protocol` |
+| `net_ids`, `net_count`, `net_length` | `sampleSizeValue` = total net length; `sampleSizeUnit` = `metres of mist net` | count and length computed from `nets` when `net_ids` is given | `survey.sampleSizeValue/Unit` |
 | (computed) | `eco:samplingEffortValue` = net length × hours; `eco:samplingEffortUnit` = `net-metre-hours`; `samplingEffort` = human-readable text | effort must be numeric in Ringing DP for this to work | `survey.samplingEffortValue/Unit` |
 | – | `eco:isAbsenceReported` = `false`; `eco:targetTaxonomicScope` = `Aves` | captures are not a complete species list | `survey` |
 | `weather` | `eco:reportedWeather` | | `event.reportedWeather` |
-| `session_comments` | `eventRemarks` | | |
-| `ringing_scheme`, `afring_number` | `eventRemarks` or eMoF on the event (no DwC term); scheme permit → `dwc:fieldNumber` if it is a field reference | | `event-assertion` |
-| ringers present | `recordedBy` (`recordedByID` = ORCID) | only with the ringers' consent; otherwise the group or organisation name | `event-agent-role` |
+| `session_remarks`, `sites.site_remarks` | `eventRemarks`, `locationRemarks` | | |
+| `recorded_by` | `recordedBy` (`recordedByID` = ORCID from `ringers`) | personal names only with the ringers' consent; otherwise the code or group | `event-agent-role` |
 
 ### 6.2 captures → Occurrence extension
 
@@ -237,23 +236,40 @@ The mapping assumes the four-table design: `sites` (one place), `sessions` (one 
 |---|---|---|---|
 | `capture_id` | `occurrenceID` | stable and globally unique: `ark:capture:41796`. Never reuse or renumber between versions | `occurrence.occurrenceID` |
 | `session_id` | `eventID` (the core id) | | `occurrence.event_fk` |
-| – | `basisOfRecord` = `HumanObservation`; `occurrenceStatus` = `present`; `organismQuantity` = 1, `organismQuantityType` = `individuals` (or `individualCount` = 1) | | |
-| bird identifier (see §7) | `organismID` | `<EURING scheme code>:<normalised ring number>` of the **first** ring, e.g. `GPN:K58415`; the same value on every encounter of that bird | `occurrence.organism_fk` → `organism.organismID` |
-| `ring_number`, `ring_scheme` | `organismID` (above); current ring also in eMoF `ring number` | ring changes: eMoF / `organism-identifier` | `organism-identifier` |
-| `capture_type` (new / retrap / control / recovery / resighting) | `occurrenceRemarks` (label) + eMoF `capture type`; `samplingProtocol` = `resighting` for field-read colour rings | | `occurrence-assertion` |
-| `condition` (alive / dead / unknown) | `vitality` = `alive`/`dead`; circumstances → `causeOfDeath` / `occurrenceRemarks` | | `occurrence.vitality` |
-| `datetime` | `eventDate` (with offset) | the session keeps the interval; the capture time is the exact handling time | `occurrence-assertion` or a child `event` per capture (**unverified**: not decided by GBIF guidance) |
-| `scientific_name`, `vernacular_name` (via `taxa`) | `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | always exported | `occurrence.scientificName` / `identification` |
-| `avibase_id` (via `taxa`) | `taxonConceptID` | `avibase-XXXXXXXX` | `identification-taxon.taxonID` (**unverified**: whether concept IDs go there) |
-| taxonomy version (`taxa` metadata) | `nameAccordingTo` | | |
-| `sex` | `sex` → `Male`, `Female`; `Indeterminate` when examined and undetermined; empty when not recorded | verbatim scheme code also in eMoF `sex (<scheme> code)` | `occurrence.sex` |
-| `age` (+`age_suspected`, scheme) | `lifeStage` only where the code is a life stage (§4.1); **always** eMoF `age (<scheme> code)` with `measurementMethod` naming the scheme | never derive `lifeStage` from EURING calendar-year codes 2, 4, 5, 6… | `occurrence.lifeStage` + `occurrence-assertion` |
-| `brood_patch` | `reproductiveCondition` (e.g. "brood patch 2: vascularised") + eMoF score | | |
-| `ringed_by` | `recordedBy` / `identifiedBy` (`…ID` = ORCID) | personal names only with consent | `occurrence-agent-role` |
+| – | `basisOfRecord` = `HumanObservation`; `occurrenceStatus` = `present`; `individualCount` = 1 | | |
+| `bird_id` | `organismID` | `<EURING scheme code>:<first ring number>`, e.g. `GPN:K58415`; the same value on every encounter of that bird, in `captures` and `reports` | `occurrence.organism_fk` → `organism.organismID` |
+| `ring_scheme`, `ring_number`, `ring_action`, `previous_ring_number` | eMoF `ring number`, `ring action` | ring changes: eMoF / `organism-identifier` | `organism-identifier` |
+| `encounter_type` (`marking` / `recapture`) | eMoF `encounter type`; label also in `occurrenceRemarks` | | `occurrence-assertion` |
+| `vitality`, `released` | `vitality`; eMoF `released` | | `occurrence.vitality` |
+| `datetime` | `eventDate` (with offset) | the session keeps the interval; the capture time is the handling or net-round time | `occurrence-assertion` or a child `event` per capture (**unverified**: not decided by GBIF guidance) |
+| names from `taxa`, or looked up from `avibase_id` | `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | always exported | `occurrence.scientificName` / `identification` |
+| `avibase_id` | `taxonConceptID` | `avibase-XXXXXXXX` | `identification-taxon.taxonID` (**unverified**: whether concept IDs go there) |
+| checklist (`taxa.checklist`) | `nameAccordingTo` | | |
+| `sex` | `sex` → `Male`, `Female`; `Indeterminate` when examined and undetermined; empty when not recorded | `sex_method`, `sex_certainty` in eMoF | `occurrence.sex` |
+| `life_stage`, `calendar_year`, `age_years_min`/`max`, `moult_cycle` | `lifeStage` from `life_stage` only; the others in eMoF | never derive `lifeStage` from a calendar year | `occurrence.lifeStage` + `occurrence-assertion` |
+| `brood_patch` (+ scale) | `reproductiveCondition` (e.g. "brood patch 2") + eMoF score | | |
+| `recorded_by` | `recordedBy` (`recordedByID` = ORCID) | personal names only with consent | `occurrence-agent-role` |
 | `net_id`, `catching_method` | eMoF `net`; `samplingProtocol` if it differs from the session's | | |
-| `mark`, `colour_rings`, `tag_id` | eMoF `marks`; `colour ring combination`; `ResourceRelationship` to the tag deployment (Movebank / GeoLocator DP) | | `organism-identifier`, `resource-relationship` |
-| `plumage`, `capture_comments` | `occurrenceRemarks` | | |
-| sensitive species | `dataGeneralizations`, `informationWithheld` | coordinates rounded as needed | |
+| `marks`, `colour_marks`, `tag_id` | eMoF `marks`, `colour-mark combination`; `ResourceRelationship` to the tag deployment (Movebank / GeoLocator DP) | | `organism-identifier`, `resource-relationship` |
+| `manipulation` | eMoF `manipulation` | | |
+| `verbatim_*`, `code_system` | eMoF with `measurementMethod` = the code system | so the scheme's codes stay with the record | |
+| `capture_remarks` | `occurrenceRemarks` | | |
+| sensitive species | `dataGeneralizations`, `informationWithheld` | coordinates coarsened as needed | |
+
+### 6.2b reports → Occurrence
+
+A report has no session and no effort. It carries its own date and place, which Darwin Core allows on an Occurrence.
+
+| Ringing DP | Darwin Core | Rule |
+|---|---|---|
+| `report_id` | `occurrenceID` | stable and globally unique, e.g. `ark:report:2051` |
+| `datetime` | `eventDate` | a month, year or interval stays as it is (ISO 8601) |
+| `site_id` (via `sites`) or `latitude`, `longitude`, `coordinate_uncertainty`, `locality`, `country_code` | `locationID`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `locality`, `countryCode` | |
+| `encounter_type` | `basisOfRecord` = `HumanObservation` (`MaterialSample` if the bird was kept); eMoF `encounter type` | |
+| `circumstances`, `circumstances_presumed` | `causeOfDeath` for a dead bird; otherwise eMoF `circumstances` | |
+| other shared fields | as for captures (§6.2) | `bird_id` → `organismID` links a report to the captures of the same bird |
+
+In an Event-core archive (a *sampling-event* dataset) every occurrence needs an event, so the converter writes one event per report, with `eventType` `Observation`, no parent session and no Humboldt effort (**unverified**: whether GBIF prefers this or a separate occurrence dataset for the reports). Reports must never be counted as effort.
 
 ### 6.3 captures → Extended MeasurementOrFact
 
@@ -261,28 +277,28 @@ One eMoF row per non-empty measurement: `eventID` (core id), `occurrenceID` = ca
 
 | Ringing DP field | `measurementType` | `measurementTypeID` | `measurementUnit` (`…ID`) | `measurementMethod` from |
 |---|---|---|---|---|
-| `wing` | wing length | P01 `SPWLXX01` | mm (P06 `UXMM`) | wing method (max chord / flattened / natural) |
-| `mass` | body mass | P01 `SPWGXX01` (MVB000019 as match) | g (P06 `UGRM`) | balance resolution |
+| `wing` | wing length | P01 `SPWLXX01` | mm (P06 `UXMM`) | `wing_method` |
+| `mass` | body mass | P01 `SPWGXX01` (MVB000019 as match) | g (P06 `UGRM`) | – |
 | `tarsus` | tarsus length | P01 `SPTLXX01` | mm | `tarsus_method` |
 | `bill` | bill length | P01 `SPCLXX01` | mm | `bill_method` (to skull / feathers / nostril) |
 | `head` | head-bill length | P01 `SPHLXX01` | mm | |
 | `tail` | tail length | P01 `TAILEN01` | mm | |
-| `fat_score` | fat score | Ringing DP term IRI | – (dimensionless) | `fat_method` (e.g. Kaiser 1993, 0–8; EURING; SAFRING) |
-| `pectoral_muscle` | pectoral muscle score | Ringing DP term IRI | – | scale |
+| `fat_score` | fat score | Ringing DP term IRI | – (dimensionless) | `fat_scale` (e.g. Kaiser 1993, 0–8; EURING) |
+| `muscle_score` | pectoral muscle score | Ringing DP term IRI | – | `muscle_scale` |
 | `primary_moult` | primary moult score | Ringing DP term IRI | – | e.g. "0–5 per feather, inner to outer" |
 | `secondary_moult`, `tertial_moult`, `tail_moult`, `body_moult` | … moult | Ringing DP term IRI | – | scheme scale |
-| `brood_patch` | brood patch score | Ringing DP term IRI | – | scheme scale |
-| `age` | age (scheme code) | Ringing DP term IRI (MVB000520 as related) | – | "RSEA age code", "EURING age code" |
-| `sex` | sex | P01 `ENTSEX01`, value S10 | – | "plumage", "brood patch", "cloacal protuberance", "molecular" |
-| `capture_type` | capture type | Ringing DP term IRI | – | |
+| `brood_patch` | brood patch score | Ringing DP term IRI | – | `brood_patch_scale` |
+| `calendar_year`, `age_years_min`, `age_years_max`, `moult_cycle`; `verbatim_age` | age | Ringing DP term IRI (MVB000520 as related) | – | `age_method`; for `verbatim_age` the `code_system` |
+| `sex` | sex | P01 `ENTSEX01`, value S10 | – | `sex_method` |
+| `encounter_type` | encounter type | Ringing DP term IRI | – | |
 | `ring_number` (when ≠ organismID) | ring number | MVB000022 | – | ring scheme |
-| `colour_rings` | colour-ring combination | MVB000341 | – | reading convention |
+| `colour_marks` | colour-mark combination | MVB000341 | – | reading convention |
 
 Use the code **label** as `measurementValue` and the Ringing DP code IRI as `measurementValueID`. Scores stay as given (strings for moult scores such as `5555432100`).
 
 ### 6.4 taxa
 
-The `taxa` table is not published as a separate GBIF file in an occurrence dataset. Its columns are copied onto each occurrence (§6.2). It could also be published on its own as a checklist dataset (Taxon core), but that adds little. In DwC-DP it maps to `identification` / `identification-taxon`.
+The optional `taxa` table is not published as a separate GBIF file in an occurrence dataset. Its names are copied onto each occurrence (§6.2); where it is absent or a name is empty, the exporter looks the name up from `avibase_id` in the checklist. It could also be published on its own as a checklist dataset (Taxon core), but that adds little. In DwC-DP it maps to `identification` / `identification-taxon`.
 
 ### 6.5 ResourceRelationship (optional)
 
@@ -291,9 +307,9 @@ Use one row per link that is not "same bird" (`organismID` already covers that):
 | `resourceID` | `relationshipOfResource` | `relatedResourceID` | Use |
 |---|---|---|---|
 | capture | `tagged with` | Movebank / GeoLocator DP deployment or tag ID | geolocator or GPS fitted at this capture |
-| capture | `tag retrieved` | tag deployment | retrieval capture |
-| capture | `offspring of` | parent capture | pulli ringed at a nest with a ringed parent |
-| capture | `reported to` | scheme recovery reference | recovery exchanged with another scheme |
+| capture or report | `tag retrieved` | tag deployment | the encounter at which the tag was taken off or found |
+| capture | `offspring of` | parent capture | nestlings ringed at a nest with a ringed parent |
+| capture or report | `reported to` | scheme reference of the encounter | encounter exchanged with another scheme |
 
 ## 7. Publishing route
 
@@ -306,13 +322,13 @@ Use one row per link that is not "same bird" (`organismID` already covers that):
 ## 8. What this implies for the Ringing DP design
 
 - **A bird identifier separate from the ring.** Add a bird or individual key (or a rule for deriving one from the first ring), plus a way to record ring replacements, added rings and colour rings. This maps to `organismID` and to DwC-DP `organism`/`organism-identifier`.
-- **Globally unique, stable identifiers** for sessions and captures: a namespace prefix and no renumbering between releases. GBIF uses `occurrenceID` to keep records stable across republication.
-- **A taxa table keyed by `avibase_id`, but `scientific_name` always present**, together with the checklist name and version. GBIF matches by name and ignores Avibase IDs.
+- **Globally unique, stable identifiers** for sessions, captures and reports: a namespace prefix and no renumbering between releases. GBIF uses `occurrenceID` to keep records stable across republication.
+- **`avibase_id` on each capture, with `scientificName` always exported** (from the optional `taxa` table or looked up from the checklist, with its name and version). GBIF matches by name and ignores Avibase IDs.
 - **Numeric effort**: net length (m), number of nets, start and end time with UTC offset. Then net-metre-hours and `eventDate` intervals can be computed. Free-text effort is what makes existing African ringing datasets on GBIF hard to reuse.
 - **Verbatim scheme codes plus a mapped value.** Keep each scheme's age, sex and condition codes, and give the GBIF `lifeStage`/`sex`/`vitality` value only where the mapping is exact. Never translate EURING calendar-year ages to life stages.
 - **A method field next to every measurement** (wing, bill, tarsus, fat scale, moult system), feeding `measurementMethod`. Give every field and code a resolvable IRI, so eMoF `…TypeID`/`…ValueID` can point to Ringing DP where P01 or MVB have nothing.
 - **Person names are optional and consent-based** (`recordedBy`). Prefer ORCIDs or group names.
-- **Effort-less records** (recoveries reported by the public, scheme-level exports) fit an Occurrence-core export. A session-less capture must be valid in Ringing DP.
+- **Effort-less records** (resightings, birds found by the public, encounters reported by other schemes) fit an Occurrence-core export. Ringing DP keeps them in the optional `reports` table, apart from the captures of a session, so a sampling-event export never mixes them with effort.
 
 ## Sources
 

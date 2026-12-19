@@ -4,7 +4,10 @@ Each field with a `vocabulary` property gets the values of
 `vocabularies/<vocabulary>.csv`:
 
 - a single-value field gets `categories` (value + label) and an `enum` constraint;
-- a field with `"multiple": true` (comma-separated values) gets a `pattern` constraint.
+- a field with `"multiple": true` (comma-separated values) gets a `pattern` constraint;
+- a field with `vocabulary_subset` (a list of values) gets only those values, in
+  the order of the vocabulary, e.g. `captures.encounter_type` allows `marking` and
+  `recapture` but not `resighting` or `found`, which belong in `reports`.
 
 The vocabulary CSVs are the source; run this after changing one, then commit
 both. The tests fail when the schemas and the vocabularies disagree.
@@ -21,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from format_json import dump  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMAS = ["sites", "sessions", "captures", "taxa", "nets", "ringers"]
+SCHEMAS = ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"]
 
 
 def read_vocabulary(name):
@@ -40,6 +43,9 @@ def synced(schema):
         if not name:
             continue
         rows = read_vocabulary(name)
+        subset = field.get("vocabulary_subset")
+        if subset:
+            rows = [r for r in rows if r["value"] in subset]
         values = [r["value"] for r in rows]
         constraints = field.setdefault("constraints", {})
         if field.get("multiple"):

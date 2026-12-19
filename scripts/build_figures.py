@@ -29,9 +29,10 @@ LAYOUT = {
                            "fat_score", "primary_moult", "marks", "code_system"]),
     "taxa": (750, 40, ["vernacular_name"]),
     "nets": (20, 330, ["length", "height"]),
+    "reports": (250, 290, ["latitude", "longitude", "vitality", "circumstances"]),
     "ringers": (750, 330, ["name", "orcid"]),
 }
-OPTIONAL = {"nets", "ringers"}
+OPTIONAL = {"reports", "taxa", "nets", "ringers"}
 W, ROW, HEAD = 200, 19, 30
 
 

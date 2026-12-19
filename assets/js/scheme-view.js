@@ -24,7 +24,7 @@
     ["Species", ["avibase_id"]],
     ["Date and time", ["datetime", "start_datetime", "end_datetime"]],
     ["Place", ["latitude", "longitude", "coordinate_uncertainty", "geometry", "locality", "country_code", "site_id"]],
-    ["Age", ["life_stage", "calendar_year", "calendar_year_exact", "age_years_min", "age_years_max", "molt_cycle", "age_method"]],
+    ["Age", ["life_stage", "calendar_year", "calendar_year_exact", "age_years_min", "age_years_max", "moult_cycle", "age_method"]],
     ["Sex", ["sex", "sex_certainty", "sex_method"]],
     ["Measurements", ["wing", "wing_method", "tarsus", "tarsus_method", "bill", "bill_method", "head", "tail", "mass", "p8"]],
     ["Scores", ["fat_score", "fat_scale", "muscle_score", "muscle_scale", "brood_patch", "brood_patch_scale"]],
@@ -48,6 +48,8 @@
   const bare = (f) => f.split(".").pop();
   const tables = (cs) => (D.translations && D.translations[cs]) || {};
   const META = new Set(["code", "match", "note"]);
+  // A translated field belongs to captures, or only to reports (e.g. circumstances).
+  const qualify = (k) => (D.captureFields.includes(k) || !(D.reportFields || []).includes(k) ? "captures." : "reports.") + k;
 
   function lookup(cs, table, code) {
     const rows = tables(cs)[table] || [];
@@ -57,7 +59,7 @@
   function rowValues(row) {
     return Object.keys(row)
       .filter((k) => !META.has(k) && row[k] !== "" && row[k] != null)
-      .map((k) => ({ field: "captures." + k, value: String(row[k]) }));
+      .map((k) => ({ field: qualify(k), value: String(row[k]) }));
   }
 
   // Ringing DP values for one field of a scheme's example record.
@@ -89,13 +91,13 @@
       (f.extra_to || []).forEach((t) => add(t, f.name));
       if (f.table) {
         (tables(scheme.code_system)[f.table] || []).slice(0, 1).forEach((row) =>
-          Object.keys(row).filter((k) => !META.has(k)).forEach((k) => add("captures." + k, f.name)));
+          Object.keys(row).filter((k) => !META.has(k)).forEach((k) => add(qualify(k), f.name)));
       }
     });
     Object.entries(tables(scheme.code_system)).forEach(([table, rows]) => {
       rows.forEach((row) => {
         Object.keys(row).filter((k) => !META.has(k)).forEach((k) => {
-          if (!fields["captures." + k]) add("captures." + k, `(${table} codes)`);
+          if (!fields[qualify(k)]) add(qualify(k), `(${table} codes)`);
           String(row[k] || "").split(",").filter(Boolean).forEach((v) => {
             codes[k] = codes[k] || {};
             (codes[k][v] = codes[k][v] || []).push(row.code === "" ? "(blank)" : row.code);

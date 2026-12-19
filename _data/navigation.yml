@@ -24,12 +24,16 @@
       href: /tables/sessions/
     - text: Captures
       href: /tables/captures/
-    - text: Taxa
+    - text: Reports (optional)
+      href: /tables/reports/
+    - text: Taxa (optional)
       href: /tables/taxa/
     - text: Nets (optional)
       href: /tables/nets/
     - text: Ringers (optional)
       href: /tables/ringers/
+    - text: Glossary
+      href: /glossary/
     - text: Vocabularies
       href: /vocabularies/
     - text: Translation tables
@@ -46,6 +50,8 @@
       href: /design/
     - text: GBIF and Darwin Core
       href: /schemes/gbif/
+    - text: Export to Trektellen
+      href: /schemes/trektellen/
     - text: Issues in scheme formats
       href: /issues/
 - text: Changes

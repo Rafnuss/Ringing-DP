@@ -22,9 +22,9 @@
         },
         "resources": {
           "title": "Data Resources",
-          "description": "Ringing DP has four required tabular resources with a fixed table schema, `sites`, `sessions`, `captures` and `taxa` (`sessions` may be empty, e.g. for a dataset of recoveries), and two optional ones, `nets` and `ringers`. Additional custom resources with other names are allowed (e.g. a project's own ring-stock or resighting table). See [Data Package specification](https://datapackage.org/standard/data-resource/).",
+          "description": "Ringing DP has three required tabular resources with a fixed table schema, `sites`, `sessions` and `captures` (`sessions` and `captures` may be empty in a dataset that only holds reports), and four optional ones, `reports`, `taxa`, `nets` and `ringers`. Additional custom resources with other names are allowed (e.g. a project's own ring-stock table). See [Data Package specification](https://datapackage.org/standard/data-resource/).",
           "type": "array",
-          "minItems": 4,
+          "minItems": 3,
           "allOf": [
             {
               "contains": {
@@ -43,12 +43,6 @@
                 "properties": { "name": { "const": "captures" } },
                 "required": ["name"]
               }
-            },
-            {
-              "contains": {
-                "properties": { "name": { "const": "taxa" } },
-                "required": ["name"]
-              }
             }
           ],
           "items": {
@@ -59,7 +53,7 @@
                 "if": {
                   "required": ["name"],
                   "properties": {
-                    "name": { "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"] }
+                    "name": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"] }
                   }
                 },
                 "then": {
@@ -67,7 +61,7 @@
                   "properties": {
                     "name": {
                       "description": "Identifier of the resource. See [Data Package specification](https://datapackage.org/standard/data-resource/#name).",
-                      "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"]
+                      "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"]
                     },
                     "type": {
                       "description": "Type of the resource. Only `table` is allowed. See [Data Package specification](https://datapackage.org/standard/data-resource/#type).",
@@ -103,7 +97,7 @@
                 "if": {
                   "required": ["name"],
                   "properties": {
-                    "name": { "not": { "enum": ["sites", "sessions", "captures", "taxa", "nets", "ringers"] } }
+                    "name": { "not": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"] } }
                   }
                 },
                 "then": {
