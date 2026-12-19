@@ -204,101 +204,55 @@ A Ringing DP could become a MOBS or Darwin Core community profile, the way Camtr
 
 ## 6. Recommended GBIF mapping for Ringing DP
 
-The mapping follows the current tables: `sites` (one place), `sessions` (one ringing session at one site), `captures` (one bird caught and handled in a session), the optional `reports` (encounters outside the sessions: resightings, birds found, encounters reported by other ringers or schemes) and the optional `taxa` (a dataset's own names or codes, keyed by `avibase_id`). The target is the classic DwC-A of §3.2. The DwC-DP target is in the last column; most terms are the same.
+The mapping follows the current tables: `sites` (one place), `sessions` (one ringing session at one site), `captures` (one bird caught and handled in a session), the optional `reports` (encounters outside the sessions) and the optional `taxa`. The target is the classic DwC-A of §3.2.
+
+{:.alert .alert-info}
+The field tables below are drawn from the table schemas: each field's `dwc` property gives the Darwin Core term (or `eMoF:` and the measurement type), and `dwc_rule` how the value is written. The schemas are the only source of this mapping; the same terms appear on the [table pages]({{ '/tables/sessions/' | relative_url }}). Only the terms that come from no field are written here.
 
 ### 6.1 sessions (+ sites) → Event core (+ Humboldt)
 
-| Ringing DP | Darwin Core (DwC-A) | Rule | DwC-DP |
-|---|---|---|---|
-| `session_id` | `eventID` | prefix with a dataset namespace so it is globally unique, e.g. `ark:session:818` | `event.eventID` |
-| – | `eventType` | `SiteVisit` (GBIF eventType vocabulary) | `event.eventType` |
-| `site_id` | `locationID`; optionally `parentEventID` = a site- or project-level event (`eventType` `Survey`/`Project`) | | `event.locationID`, `parentEvent_fk` |
-| `start_datetime`, `end_datetime` | `eventDate` | ISO 8601 interval: `2019-05-06T06:00+03:00/2019-05-06T12:15+03:00`; the start alone if there is no end | `event.eventDate` |
-| (computed) | `eco:eventDurationValue` / `eco:eventDurationUnit` | `6.25` / `hours` | `event.eventDurationValue` |
-| `sites.locality` | `locality` | | `event.locality` |
-| `sites.country_code` (or computed) | `countryCode` | ISO 3166-1 alpha-2 | |
-| `sites.latitude`, `sites.longitude` | `decimalLatitude`, `decimalLongitude`, `geodeticDatum` = `EPSG:4326` | | |
-| `sites.coordinate_uncertainty` | `coordinateUncertaintyInMeters` | | |
-| `sites.geometry` | `footprintWKT` (converted from GeoJSON) | | |
-| `sites.elevation` | `minimumElevationInMeters` = `maximumElevationInMeters` | | |
-| `sites.habitat` | `habitat` | | |
-| `protocol`, `catching_method`, `sound_lure` | `samplingProtocol` | labels, e.g. "constant effort; mist net; sound lure: Acrocephalus scirpaceus" | `survey.samplingProtocol` / `protocol` |
-| `net_ids`, `net_count`, `net_length` | `sampleSizeValue` = total net length; `sampleSizeUnit` = `metres of mist net` | count and length computed from `nets` when `net_ids` is given | `survey.sampleSizeValue/Unit` |
-| (computed) | `eco:samplingEffortValue` = net length × hours; `eco:samplingEffortUnit` = `net-metre-hours`; `samplingEffort` = human-readable text | effort must be numeric in Ringing DP for this to work | `survey.samplingEffortValue/Unit` |
-| – | `eco:isAbsenceReported` = `false`; `eco:targetTaxonomicScope` = `Aves` | captures are not a complete species list | `survey` |
-| `weather` | `eco:reportedWeather` | | `event.reportedWeather` |
-| `session_remarks`, `sites.site_remarks` | `eventRemarks`, `locationRemarks` | | |
-| `recorded_by` | `recordedBy` (`recordedByID` = ORCID from `ringers`) | personal names only with the ringers' consent; otherwise the code or group | `event-agent-role` |
+{% include dwc-mapping.html table="sessions" %}
+
+{% include dwc-mapping.html table="sites" %}
+
+Terms that come from no single field:
+
+| Darwin Core | Value |
+|---|---|
+| `eventType` | `SiteVisit` (GBIF eventType vocabulary) |
+| `eco:eventDurationValue` / `eco:eventDurationUnit` | session duration, e.g. `6.25` / `hours` |
+| `eco:samplingEffortValue` / `eco:samplingEffortUnit`; `samplingEffort` | net length × hours / `net-metre-hours`; the same as text |
+| `eco:isAbsenceReported`; `eco:targetTaxonomicScope` | `false` (captures are not a complete species list); `Aves` |
 
 ### 6.2 captures → Occurrence extension
 
-| Ringing DP | Darwin Core | Rule | DwC-DP |
-|---|---|---|---|
-| `capture_id` | `occurrenceID` | stable and globally unique: `ark:capture:41796`. Never reuse or renumber between versions | `occurrence.occurrenceID` |
-| `session_id` | `eventID` (the core id) | | `occurrence.event_fk` |
-| – | `basisOfRecord` = `HumanObservation`; `occurrenceStatus` = `present`; `individualCount` = 1 | | |
-| `bird_id` | `organismID` | `<EURING scheme code>:<first ring number>`, e.g. `GPN:K58415`; the same value on every encounter of that bird, in `captures` and `reports` | `occurrence.organism_fk` → `organism.organismID` |
-| `ring_scheme`, `ring_number`, `ring_action`, `previous_ring_number` | eMoF `ring number`, `ring action` | ring changes: eMoF / `organism-identifier` | `organism-identifier` |
-| `encounter_type` (`marking` / `recapture`) | eMoF `encounter type`; label also in `occurrenceRemarks` | | `occurrence-assertion` |
-| `vitality`, `released` | `vitality`; eMoF `released` | | `occurrence.vitality` |
-| `datetime` | `eventDate` (with offset) | the session keeps the interval; the capture time is the handling or net-round time | `occurrence-assertion` or a child `event` per capture (**unverified**: not decided by GBIF guidance) |
-| names from `taxa`, or looked up from `avibase_id` | `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | always exported | `occurrence.scientificName` / `identification` |
-| `avibase_id` | `taxonConceptID` | `avibase-XXXXXXXX` | `identification-taxon.taxonID` (**unverified**: whether concept IDs go there) |
-| checklist (`taxa.checklist`) | `nameAccordingTo` | | |
-| `sex` | `sex` → `Male`, `Female`; `Indeterminate` when examined and undetermined; empty when not recorded | `sex_method`, `sex_certainty` in eMoF | `occurrence.sex` |
-| `life_stage`, `calendar_year`, `age_years_min`/`max`, `moult_cycle` | `lifeStage` from `life_stage` only; the others in eMoF | never derive `lifeStage` from a calendar year | `occurrence.lifeStage` + `occurrence-assertion` |
-| `brood_patch` (+ scale) | `reproductiveCondition` (e.g. "brood patch 2") + eMoF score | | |
-| `recorded_by` | `recordedBy` (`recordedByID` = ORCID) | personal names only with consent | `occurrence-agent-role` |
-| `net_id`, `catching_method` | eMoF `net`; `samplingProtocol` if it differs from the session's | | |
-| `marks`, `colour_marks`, `tag_id` | eMoF `marks`, `colour-mark combination`; `ResourceRelationship` to the tag deployment (Movebank / GeoLocator DP) | | `organism-identifier`, `resource-relationship` |
-| `manipulation` | eMoF `manipulation` | | |
-| `verbatim_*`, `code_system` | eMoF with `measurementMethod` = the code system | so the scheme's codes stay with the record | |
-| `capture_remarks` | `occurrenceRemarks` | | |
-| sensitive species | `dataGeneralizations`, `informationWithheld` | coordinates coarsened as needed | |
+{% include dwc-mapping.html table="captures" %}
+
+Terms that come from no single field:
+
+| Darwin Core | Value |
+|---|---|
+| `basisOfRecord`; `occurrenceStatus`; `individualCount` | `HumanObservation`; `present`; `1` |
+| `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | from `taxa`, or looked up from `avibase_id` in the checklist; always exported |
+| `dataGeneralizations`, `informationWithheld` | for sensitive species whose coordinates are coarsened |
 
 ### 6.2b reports → Occurrence
 
-A report has no session and no effort. It carries its own date and place, which Darwin Core allows on an Occurrence.
+A report has no session and no effort. It carries its own date and place, which Darwin Core allows on an Occurrence; `bird_id` → `organismID` links it to the captures of the same bird. `basisOfRecord` is `HumanObservation` (`MaterialSample` if the bird was kept).
 
-| Ringing DP | Darwin Core | Rule |
-|---|---|---|
-| `report_id` | `occurrenceID` | stable and globally unique, e.g. `ark:report:2051` |
-| `datetime` | `eventDate` | a month, year or interval stays as it is (ISO 8601) |
-| `site_id` (via `sites`) or `latitude`, `longitude`, `coordinate_uncertainty`, `locality`, `country_code` | `locationID`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `locality`, `countryCode` | |
-| `encounter_type` | `basisOfRecord` = `HumanObservation` (`MaterialSample` if the bird was kept); eMoF `encounter type` | |
-| `circumstances`, `circumstances_presumed` | `causeOfDeath` for a dead bird; otherwise eMoF `circumstances` | |
-| other shared fields | as for captures (§6.2) | `bird_id` → `organismID` links a report to the captures of the same bird |
+{% include dwc-mapping.html table="reports" %}
 
 In an Event-core archive (a *sampling-event* dataset) every occurrence needs an event, so the converter writes one event per report, with `eventType` `Observation`, no parent session and no Humboldt effort (**unverified**: whether GBIF prefers this or a separate occurrence dataset for the reports). Reports must never be counted as effort.
 
-### 6.3 captures → Extended MeasurementOrFact
+### 6.3 Extended MeasurementOrFact
 
-One eMoF row per non-empty measurement: `eventID` (core id), `occurrenceID` = capture, `measurementID` = `<capture_id>:<field>`.
-
-| Ringing DP field | `measurementType` | `measurementTypeID` | `measurementUnit` (`…ID`) | `measurementMethod` from |
-|---|---|---|---|---|
-| `wing` | wing length | P01 `SPWLXX01` | mm (P06 `UXMM`) | `wing_method` |
-| `mass` | body mass | P01 `SPWGXX01` (MVB000019 as match) | g (P06 `UGRM`) | – |
-| `tarsus` | tarsus length | P01 `SPTLXX01` | mm | `tarsus_method` |
-| `bill` | bill length | P01 `SPCLXX01` | mm | `bill_method` (to skull / feathers / nostril) |
-| `head` | head-bill length | P01 `SPHLXX01` | mm | |
-| `tail` | tail length | P01 `TAILEN01` | mm | |
-| `fat_score` | fat score | Ringing DP term IRI | – (dimensionless) | `fat_scale` (e.g. Kaiser 1993, 0–8; EURING) |
-| `muscle_score` | pectoral muscle score | Ringing DP term IRI | – | `muscle_scale` |
-| `primary_moult` | primary moult score | Ringing DP term IRI | – | e.g. "0–5 per feather, inner to outer" |
-| `secondary_moult`, `tertial_moult`, `tail_moult`, `body_moult` | … moult | Ringing DP term IRI | – | scheme scale |
-| `brood_patch` | brood patch score | Ringing DP term IRI | – | `brood_patch_scale` |
-| `calendar_year`, `age_years_min`, `age_years_max`, `moult_cycle`; `verbatim_age` | age | Ringing DP term IRI (MVB000520 as related) | – | `age_method`; for `verbatim_age` the `code_system` |
-| `sex` | sex | P01 `ENTSEX01`, value S10 | – | `sex_method` |
-| `encounter_type` | encounter type | Ringing DP term IRI | – | |
-| `ring_number` (when ≠ organismID) | ring number | MVB000022 | – | ring scheme |
-| `colour_marks` | colour-mark combination | MVB000341 | – | reading convention |
-
-Use the code **label** as `measurementValue` and the Ringing DP code IRI as `measurementValueID`. Scores stay as given (strings for moult scores such as `5555432100`).
+Every field whose `dwc` starts with `eMoF:` gives one eMoF row when it is not empty: `eventID` (core id), `occurrenceID` = the capture or report, `measurementID` = `<capture_id>:<field>`, `measurementType` = the name after `eMoF:`, `measurementTypeID` = the P01 or MVB code given there (otherwise a Ringing DP term IRI). `measurementUnit` is the unit of the field description (`mm`, P06 `UXMM`; `g`, P06 `UGRM`). A field whose `dwc` is `eMoF: measurementMethod of …` fills `measurementMethod` of that row instead of a row of its own. For coded values, `measurementValue` is the label and `measurementValueID` the Ringing DP value IRI. Scores stay as given (strings for moult scores).
 
 ### 6.4 taxa
 
-The optional `taxa` table is not published as a separate GBIF file in an occurrence dataset. Its names are copied onto each occurrence (§6.2); where it is absent or a name is empty, the exporter looks the name up from `avibase_id` in the checklist. It could also be published on its own as a checklist dataset (Taxon core), but that adds little. In DwC-DP it maps to `identification` / `identification-taxon`.
+The optional `taxa` table is not published as a separate GBIF file in an occurrence dataset. Its names are copied onto each occurrence (§6.2); where it is absent or a name is empty, the exporter looks the name up from `avibase_id` in the checklist. It could also be published on its own as a checklist dataset (Taxon core), but that adds little.
+
+{% include dwc-mapping.html table="taxa" %}
 
 ### 6.5 ResourceRelationship (optional)
 
@@ -311,9 +265,13 @@ Use one row per link that is not "same bird" (`organismID` already covers that):
 | capture | `offspring of` | parent capture | nestlings ringed at a nest with a ringed parent |
 | capture or report | `reported to` | scheme reference of the encounter | encounter exchanged with another scheme |
 
+### 6.6 DwC-DP
+
+When GBIF accepts DwC-DP the same terms carry over, table by table: `sessions` → `event` + `survey` (effort terms), `sites` → the location terms of `event`, `captures` and `reports` → `occurrence`, the eMoF rows → `occurrence-assertion`, `bird_id` and the rings → `organism` + `organism-identifier`, `recorded_by` → `event-agent-role` / `occurrence-agent-role`, `taxa` → `identification` / `identification-taxon`, `tag_id` → `resource-relationship`.
+
 ## 7. Publishing route
 
-1. **Now (DwC-A through an IPT).** Write a converter in the Ringing DP repository, as Camtrap DP did with `camtrapdp::write_dwc()`: Ringing DP → `event.txt`, `humboldt.txt`, `occurrence.txt`, `extendedmeasurementorfact.txt`, optional `resourcerelationship.txt`, `meta.xml`, `eml.xml`. The EML is generated from `datapackage.json` (title, contributors, licence, spatial and temporal coverage, citation). The converter could be Python (as `scripts/export_ringing_dp.py`) or R (as `camtrapdp`/`movepub`).
+1. **Now (DwC-A through an IPT).** A converter, in a separate package as Camtrap DP has `camtrapdp::write_dwc()`, writes Ringing DP → `event.txt`, `humboldt.txt`, `occurrence.txt`, `extendedmeasurementorfact.txt`, optional `resourcerelationship.txt`, `meta.xml`, `eml.xml`. The EML is generated from `datapackage.json` (title, contributors, licence, spatial and temporal coverage, citation).
    - Upload the archive to an IPT as a *sampling-event* dataset. For East African data, the National Museums of Kenya IPT (`ipt.museums.or.ke`) already hosts the A Rocha Kenya and NMK ringing datasets.
    - Licence: one of CC0, CC BY 4.0 or CC BY-NC 4.0 (the only ones GBIF accepts).
 2. **When GBIF supports DwC-DP.** Map Ringing DP to DwC-DP (`event`, `survey`, `occurrence`, `organism`, `organism-identifier`, `occurrence-assertion`, `agent`, `protocol`). This is the better target: the bird as `organism` and biometrics as typed assertions are native there. Watch `rs.gbif.org/data-packages/` for `dwc-dp`.

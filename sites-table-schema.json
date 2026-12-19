@@ -29,7 +29,8 @@
       "type": "string",
       "example": "KE",
       "constraints": { "pattern": "^[A-Z]{2}$" },
-      "dwc": "countryCode"
+      "dwc": "countryCode",
+      "dwc_rule": "computed from the coordinates when empty"
     },
     {
       "name": "latitude",
@@ -37,7 +38,8 @@
       "type": "number",
       "example": -3.37,
       "constraints": { "minimum": -90, "maximum": 90 },
-      "dwc": "decimalLatitude"
+      "dwc": "decimalLatitude",
+      "dwc_rule": "with `geodeticDatum` = `EPSG:4326`"
     },
     {
       "name": "longitude",
@@ -60,14 +62,16 @@
       "description": "Footprint of the site as a GeoJSON Polygon or MultiPolygon (WGS 84, coordinates in longitude, latitude order), when the place is an area rather than a point: the polygon around the nets or the study site, a scheme grid cell (e.g. a 1-minute square), a reserve, or a coarsened private place. When given, `latitude`/`longitude` are a representative point inside it (its centre) and `coordinate_uncertainty` is left empty. Required unless `latitude` and `longitude` are given.",
       "type": "geojson",
       "example": "{\"type\":\"Polygon\",\"coordinates\":[[[39.98333,-3.38333],[40.0,-3.38333],[40.0,-3.36667],[39.98333,-3.36667],[39.98333,-3.38333]]]}",
-      "dwc": "footprintWKT"
+      "dwc": "footprintWKT",
+      "dwc_rule": "converted from GeoJSON to WKT"
     },
     {
       "name": "elevation",
       "description": "Elevation of the site in metres above sea level (of the representative point, or the mean of the area).",
       "type": "number",
       "example": 15,
-      "dwc": "minimumElevationInMeters"
+      "dwc": "minimumElevationInMeters",
+      "dwc_rule": "also `maximumElevationInMeters`"
     },
     {
       "name": "habitat",
@@ -79,7 +83,8 @@
     {
       "name": "site_remarks",
       "description": "Comments on the site: access, history of the station, how the coordinates were obtained, why they are coarsened.",
-      "type": "string"
+      "type": "string",
+      "dwc": "locationRemarks"
     }
   ]
 }

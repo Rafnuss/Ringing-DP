@@ -50,8 +50,8 @@
       href: /design/
     - text: GBIF and Darwin Core
       href: /schemes/gbif/
-    - text: Export to Trektellen
-      href: /schemes/trektellen/
+    - text: Exports
+      href: /schemes/exports/
     - text: Issues in scheme formats
       href: /issues/
 - text: Changes

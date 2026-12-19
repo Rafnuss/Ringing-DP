@@ -574,6 +574,52 @@ def check_example_data() -> bool:
     return False
 
 
+PAGES_PATH = REPOSITORY_ROOT_PATH / "pages"
+# Pages that may name fields that no longer exist (the history of the format).
+PAGES_WITH_OLD_FIELDS = {"changelog.md"}
+
+
+def check_page_field_references(schema_descriptors: Dict[Path, dict]) -> bool:
+    """Every `table.field` written in backticks on a website page must exist.
+
+    The mapping tables of the pages (exports, GBIF, design) name fields this way,
+    so a renamed or removed field cannot linger in the documentation.
+    """
+    fields = {}
+    for path, descriptor in schema_descriptors.items():
+        fields[descriptor["name"]] = {f["name"] for f in descriptor.get("fields", [])}
+    pattern = re.compile(r"`(" + "|".join(sorted(fields)) + r")\.([a-z_0-9]+)`")
+    errors = []
+    for page in sorted(PAGES_PATH.rglob("*.md")) + [REPOSITORY_ROOT_PATH / "README.md"]:
+        if page.name in PAGES_WITH_OLD_FIELDS:
+            continue
+        for number, line in enumerate(page.read_text().splitlines(), start=1):
+            for table, field in pattern.findall(line):
+                if field != "csv" and field not in fields[table]:
+                    errors.append(f"{page.relative_to(REPOSITORY_ROOT_PATH)}:{number}: `{table}.{field}` is not a field of {table}")
+    for err in errors:
+        print(f"✕ {err}")
+    return not errors
+
+
+def check_dwc_properties(schema_descriptors: Dict[Path, dict]) -> bool:
+    """`dwc_rule` explains how a field is written to its `dwc` term, so it needs one.
+
+    Both are drawn into the GBIF mapping tables of the website (_includes/dwc-mapping.html).
+    """
+    errors = []
+    for path, descriptor in schema_descriptors.items():
+        for field in descriptor.get("fields", []):
+            for key in ("dwc", "dwc_rule"):
+                if key in field and (not isinstance(field[key], str) or not field[key].strip()):
+                    errors.append(f"{path.name}: {field['name']}.{key} must be a non-empty string")
+            if "dwc_rule" in field and "dwc" not in field:
+                errors.append(f"{path.name}: {field['name']} has `dwc_rule` but no `dwc`")
+    for err in errors:
+        print(f"✕ {err}")
+    return not errors
+
+
 if __name__ == "__main__":
     encountered_errors = False
     schema_descriptors: Dict[Path, dict] = {}
@@ -631,6 +677,18 @@ if __name__ == "__main__":
     print("\nVocabularies")
     if check_vocabularies(schema_descriptors):
         print("✔︎ schemas and vocabularies agree")
+    else:
+        encountered_errors = True
+
+    print("\nDarwin Core")
+    if check_dwc_properties(schema_descriptors):
+        print("✔︎ `dwc` and `dwc_rule` properties are well formed")
+    else:
+        encountered_errors = True
+
+    print("\nPages")
+    if check_page_field_references(schema_descriptors):
+        print("✔︎ fields named as `table.field` on the pages exist")
     else:
         encountered_errors = True
 
