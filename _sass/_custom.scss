@@ -102,13 +102,17 @@ body .content details summary {
 
 // ---------------------------------------------------------------- draft banner and scheme view
 
+.header { margin-bottom: 0; }
+
 .draft-banner {
-  position: sticky; top: 0; z-index: 1020;
+  position: relative; z-index: 1020;
+  @media (min-width: 992px) { position: sticky; top: 0; }
   background: #f3dfa2;
   border-top: 3px solid #c9a54a;
   border-bottom: 1px solid #c9a54a;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   font-size: 0.95rem;
+  margin-bottom: 2rem;
   padding: 0.55rem 0;
   .container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
   .draft-label {
@@ -202,4 +206,6 @@ body.scheme-on tr.scheme-hit > td:first-child { box-shadow: inset 0.25rem 0 0 #c
 }
 
 // Anchors land below the sticky draft banner.
-h2[id], h3[id], h4[id], tr[id], [id^="scheme-"] { scroll-margin-top: 4.5rem; }
+@media (min-width: 992px) {
+  .content [id] { scroll-margin-top: var(--banner-height, 6rem); }
+}

@@ -2,7 +2,7 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "taxa",
   "title": "Taxa",
-  "description": "Optional table for a dataset's own names or codes for taxa in `captures`, keyed by Avibase taxon concept. Scientific names, English names and ranks follow from `captures.avibase_id` and a checklist, so list a taxon here only to keep a name or code of the dataset's own; where given, the names are copied onto each Darwin Core Occurrence on export.",
+  "description": "Optional lookup table for the Avibase concepts used in captures and reports. It can store names and ranks from a versioned checklist as well as local names or codes. Exported names follow the selected checklist or the values supplied here.",
   "fields": [
     {
       "name": "avibase_id",
@@ -14,7 +14,7 @@
     },
     {
       "name": "scientific_name",
-      "description": "Scientific name in the checklist given in `checklist`. Leave empty to use the name of the Avibase concept.",
+      "description": "Scientific name of this concept in the versioned checklist named in `checklist`. When omitted, resolve the name using the checklist selected for export.",
       "type": "string",
       "example": "Pycnonotus barbatus",
       "dwc": "scientificName"
@@ -27,7 +27,7 @@
     },
     {
       "name": "vernacular_name",
-      "description": "Name in the dataset's own wording; the English name of the concept if empty.",
+      "description": "Common name from the checklist or the dataset's own wording.",
       "type": "string",
       "example": "Common Bulbul",
       "dwc": "vernacularName"

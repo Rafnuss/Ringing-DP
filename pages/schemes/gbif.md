@@ -8,6 +8,9 @@ Reference notes on how a Ringing DP can be published to the [Global Biodiversity
 {:.alert .alert-info}
 Facts were checked on 17 December 2026 against the GBIF API (`api.gbif.org/v1`), the GBIF extension and data-package registries (`rs.gbif.org`), the DwC-DP schemas on `rs.tdwg.org`, the NERC Vocabulary Server and the documentation linked under [Sources](#sources). Points that could not be checked against a primary source are marked **unverified**.
 
+* Contents
+{:toc}
+
 ## 1. How Camtrap DP became GBIF-compatible
 
 Camtrap DP is a Frictionless Data Package for camera-trap data, maintained by the TDWG Machine Observations Interest Group (MOBS) [[1]](#sources). It reaches GBIF by two routes.
@@ -191,11 +194,11 @@ A Ringing DP could become a MOBS or Darwin Core community profile, the way Camtr
 
 **Stability.** A change of genus or spelling does **not** change the ID. A split, a lump or a change of circumscription **does** create a new concept ID, because the meaning of the name changed. Clements gives the example of American Crow after a lump: `avibase-9E9F2476` → `avibase-69544B59` [[15]](#sources). This makes the Avibase ID the right key for ringing data spanning decades. A record coded as "Turdus merula sec. 1990" keeps its meaning after later splits, and Avibase can tell which current concepts it overlaps.
 
-**Linking to other taxonomies.** Avibase pages list the same concept in Clements/eBird, IOC, HBW/BirdLife, Howard & Moore, Peters and regional checklists. In 2026, the Clements CSV carries `taxon_concept_id`. Whether the October 2024 and 2025 releases still include it is **unverified**: the 2024 release notes say it was "to be included in a future update". The IOC list is on GBIF as checklist `c696e5ee-9088-4d11-bdae-ab88daffab78` ([10.48580/d4g8](https://doi.org/10.48580/d4g8)) and Clements as `47f16512-bf31-410f-b272-d151c996b2f6` ([10.15468/3jnxf3](https://doi.org/10.15468/3jnxf3), last updated 2021). Both use numeric `taxonID`s, not Avibase IDs. Catalogue of Life uses both as sources; in the COL 2026 base release, *Turdus merula* comes from ITIS (source 2144).
+**Linking to other taxonomies.** Avibase pages list the same concept in Clements/eBird, IOC, HBW/BirdLife, Howard & Moore, Peters and regional checklists. Cornell documents the taxon concept ID in the [2025 release](https://www.birds.cornell.edu/clementschecklist/introduction/updateindex/october-2025/) and in the 2026 release. The IOC list is on GBIF as checklist `c696e5ee-9088-4d11-bdae-ab88daffab78` ([10.48580/d4g8](https://doi.org/10.48580/d4g8)) and Clements as `47f16512-bf31-410f-b272-d151c996b2f6` ([10.15468/3jnxf3](https://doi.org/10.15468/3jnxf3), last updated 2021). Both use numeric `taxonID`s, not Avibase IDs. Catalogue of Life uses both as sources; in the COL 2026 base release, *Turdus merula* comes from ITIS (source 2144).
 
 **Does GBIF accept Avibase IDs?** As a value, yes. `taxonConceptID`, `taxonID` and `scientificNameID` are free-text Darwin Core terms, and GBIF stores them verbatim. For matching, no. GBIF matches every occurrence to Catalogue of Life Extended Release (COL XR, now the primary taxonomy) and to the frozen GBIF Backbone. Identifier-based matching (taxonID / scientificNameID / taxonConceptID, tried before the name) is documented only for IPNI, WoRMS, Dyntaxa, ITIS and UKSI identifiers [[17]](#sources). An Avibase ID will not drive the match (**unverified** for how unknown identifiers are flagged). So:
 
-- always export `scientificName` (plus `taxonRank`, `kingdom` = Animalia, `class` = Aves, `family`), so GBIF can match by name;
+- export `scientificName` at the most precise rank supported by the record (plus `taxonRank`, `kingdom` = Animalia, `class` = Aves, `family`), so GBIF can match by name;
 - put the Avibase concept in **`taxonConceptID`**, the Darwin Core term for "the taxonomic concept to which the record refers", e.g. `avibase-8E1F2B45` or the resolver URL;
 - put the checklist and version in **`nameAccordingTo`** (e.g. "IOC World Bird List v15.1", "Clements v2025");
 - leave `scientificNameID` for a nomenclatural identifier (e.g. a COL or ITIS ID) if one is available.
@@ -233,7 +236,7 @@ Terms that come from no single field:
 | Darwin Core | Value |
 |---|---|
 | `basisOfRecord`; `occurrenceStatus`; `individualCount` | `HumanObservation`; `present`; `1` |
-| `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | from `taxa`, or looked up from `avibase_id` in the checklist; always exported |
+| `scientificName`, `vernacularName`, `taxonRank`, `kingdom`, `class`, `family` | from `taxa`, or looked up from `avibase_id` in the checklist where identifiable |
 | `dataGeneralizations`, `informationWithheld` | for sensitive species whose coordinates are coarsened |
 
 ### 6.2b reports → Occurrence
@@ -254,6 +257,14 @@ The optional `taxa` table is not published as a separate GBIF file in an occurre
 
 {% include dwc-mapping.html table="taxa" %}
 
+### Ringers and nets
+
+Join `ringer_id` to the directory when provided. Export only public attribution details. Exclude private contact information.
+
+{% include dwc-mapping.html table="ringers" %}
+
+Use [net positions and session totals]({{ '/tables/sessions/#recording-net-effort' | relative_url }}) to derive effort where the data allow. The net directory has no separate export in this mapping.
+
 ### 6.5 ResourceRelationship (optional)
 
 Use one row per link that is not "same bird" (`organismID` already covers that):
@@ -267,7 +278,7 @@ Use one row per link that is not "same bird" (`organismID` already covers that):
 
 ### 6.6 DwC-DP
 
-When GBIF accepts DwC-DP the same terms carry over, table by table: `sessions` → `event` + `survey` (effort terms), `sites` → the location terms of `event`, `captures` and `reports` → `occurrence`, the eMoF rows → `occurrence-assertion`, `bird_id` and the rings → `organism` + `organism-identifier`, `recorded_by` → `event-agent-role` / `occurrence-agent-role`, `taxa` → `identification` / `identification-taxon`, `tag_id` → `resource-relationship`.
+When GBIF accepts DwC-DP the same terms carry over, table by table: `sessions` → `event` + `survey` (effort terms), `sites` → the location terms of `event`, `captures` and `reports` → `occurrence`, the eMoF rows → `occurrence-assertion`, `bird_id` and the rings → `organism` + `organism-identifier`, `ringer_id` → `event-agent-role` / `occurrence-agent-role`, `taxa` → `identification` / `identification-taxon`, `tag_id` → `resource-relationship`.
 
 ## 7. Publishing route
 
@@ -281,7 +292,7 @@ When GBIF accepts DwC-DP the same terms carry over, table by table: `sessions` �
 
 - **A bird identifier separate from the ring.** Add a bird or individual key (or a rule for deriving one from the first ring), plus a way to record ring replacements, added rings and colour rings. This maps to `organismID` and to DwC-DP `organism`/`organism-identifier`.
 - **Globally unique, stable identifiers** for sessions, captures and reports: a namespace prefix and no renumbering between releases. GBIF uses `occurrenceID` to keep records stable across republication.
-- **`avibase_id` on each capture, with `scientificName` always exported** (from the optional `taxa` table or looked up from the checklist, with its name and version). GBIF matches by name and ignores Avibase IDs.
+- **Include `avibase_id` when identified and export the corresponding `scientificName`** (from the optional `taxa` table or looked up from the checklist, with its name and version). GBIF matches by name and ignores Avibase IDs.
 - **Numeric effort**: net length (m), number of nets, start and end time with UTC offset. Then net-metre-hours and `eventDate` intervals can be computed. Free-text effort is what makes existing African ringing datasets on GBIF hard to reuse.
 - **Verbatim scheme codes plus a mapped value.** Keep each scheme's age, sex and condition codes, and give the GBIF `lifeStage`/`sex`/`vitality` value only where the mapping is exact. Never translate EURING calendar-year ages to life stages.
 - **A method field next to every measurement** (wing, bill, tarsus, fat scale, moult system), feeding `measurementMethod`. Give every field and code a resolvable IRI, so eMoF `…TypeID`/`…ValueID` can point to Ringing DP where P01 or MVB have nothing.

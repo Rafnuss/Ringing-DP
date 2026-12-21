@@ -7,6 +7,9 @@ Ringing schemes use the same words for different things: a *recovery* is any lat
 
 The values of the coded fields are defined on the [vocabularies]({{ '/vocabularies/' | relative_url }}) page.
 
+* Contents
+{:toc}
+
 {% for section in site.data.glossary %}
 ## {{ section.section }}
 

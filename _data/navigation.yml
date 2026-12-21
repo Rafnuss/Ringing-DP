@@ -4,6 +4,8 @@
   href: /
 - text: Your scheme
   menu:
+    - text: Compare schemes
+      href: /schemes/
     - text: EURING
       href: /schemes/euring/?scheme=euring#scheme-euring
     - text: SAFRING
@@ -18,19 +20,21 @@
       href: /schemes/other/
 - text: Standard
   menu:
+    - text: Build and check a package
+      href: /datapackage/
     - text: Sites
       href: /tables/sites/
     - text: Sessions
       href: /tables/sessions/
     - text: Captures
       href: /tables/captures/
-    - text: Reports (optional)
+    - text: Reports
       href: /tables/reports/
-    - text: Taxa (optional)
+    - text: Taxa
       href: /tables/taxa/
-    - text: Nets (optional)
+    - text: Nets
       href: /tables/nets/
-    - text: Ringers (optional)
+    - text: Ringers
       href: /tables/ringers/
     - text: Glossary
       href: /glossary/
@@ -38,14 +42,10 @@
       href: /vocabularies/
     - text: Translation tables
       href: /crosswalk/
-    - text: Data package
-      href: /datapackage/
     - text: Extensions
       href: /extensions/
 - text: Background
   menu:
-    - text: Schemes compared
-      href: /schemes/
     - text: Design rationale
       href: /design/
     - text: GBIF and Darwin Core

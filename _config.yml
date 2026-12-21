@@ -19,15 +19,19 @@ rounded_corners: true
 # The repository contains symlinks (_data/*.json) and therefore requires GitHub Actions to build the website
 repository: Rafnuss/Ringing-DP
 markdown: kramdown
+kramdown:
+  toc_levels: "2"
 plugins:
   - jekyll-feed
   - jekyll-sitemap
 exclude:
+  - design/logo-concepts
   - README.md
   - Gemfile
   - Gemfile.lock
   - LICENSE
   - tests/*
   - scripts/*
-  - "*.json"
+  - "*-table-schema.json"
+  - ringing-dp-profile.json
   - vendor

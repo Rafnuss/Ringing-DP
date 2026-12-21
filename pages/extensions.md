@@ -3,11 +3,15 @@ title: Extensions
 permalink: /extensions/
 ---
 
-Ringing DP is deliberately small: three required tables (and four optional ones, `reports`, `taxa`, `nets` and `ringers`) that hold what all ringing schemes record. This page lists what can be added now as extra columns, and what could become a table later if datasets need it.
+Start with the [standard tables for your data]({{ '/datapackage/#choose-the-tables' | relative_url }}). This page suggests names for extra columns and describes possible future tables.
+
+## Extra columns
+
+All Ringing DP tables allow additional columns (`fieldsMatch: partial`). Choose names that do not duplicate standard columns. Describe project-specific fields in the resource description, including units or code meanings where relevant. To validate extra fields, copy the matching standard schema, retain its fields and constraints, and append the new fields in an inline Table Schema in the package manifest.
 
 ## Extra columns in `captures.csv`
 
-All table schemas allow additional columns (`fieldsMatch: partial`). Use the names below for measurements outside the core, so that packages from different projects line up. Units are mm unless stated.
+Use the names below for measurements outside the core, so that packages from different projects line up. Units are mm unless stated.
 
 | Column | Content | EURING |
 |---|---|---|
@@ -23,8 +27,6 @@ All table schemas allow additional columns (`fieldsMatch: partial`). Use the nam
 | `plumage_code` | EURING plumage code | Plumage Code |
 | `old_greater_coverts` | number of old greater coverts (EURING `0`–`9`, `A`) | Old Greater Coverts |
 | `cloacal_protuberance`, `skull` | MAPS cloacal protuberance (0–3) and skull ossification (0–6) scores | – |
-
-Describe any other column in the package metadata (`description` of the resource), with its unit and method.
 
 ## Extra columns in `sessions.csv`
 
@@ -42,6 +44,67 @@ Describe any other column in the package metadata (`description` of the resource
 | `humidity` | relative humidity (%) |
 | `air_pressure` | air pressure in hPa |
 | `visibility` | visibility in m |
+
+## Projects, scheme identifiers and permits
+
+A single-project package can describe the project in `datapackage.json`. In a multi-project package, use `sessions.project_id` to identify the project for each session. Add a custom `projects.csv` only if you need a place for project names, permits or other shared information.
+
+### Example across two stations and two schemes
+
+These CSV excerpts show only the relevant columns. Ringer `R07` works at both sites and keeps the same ID. Both projects use station permit `00123`. The colour-marking project also uses approval `CM-08`.
+
+`sessions.csv`
+
+```csv
+session_id,site_id,project_id,ringer_id
+S01,L01,MONITOR,R07
+S02,L02,COLOUR,R07
+```
+
+`projects.csv`
+
+```csv
+project_id,name,permits
+MONITOR,Station monitoring,"[{""issuer"":""Banding Office"",""number"":""00123""}]"
+COLOUR,Colour-marking study,"[{""issuer"":""Banding Office"",""number"":""00123""},{""issuer"":""Wildlife Authority"",""number"":""CM-08""}]"
+```
+
+`ringers.csv`
+
+```csv
+ringer_id,initials,scheme_identifiers
+R07,AJ,"[{""scheme"":""southern_african_ringing"",""id"":""007""},{""scheme"":""north_american_banding"",""id"":""A07""}]"
+```
+
+Captures already link to their session through `session_id`, so the project and its permits can be looked up from there. If a session needs its own list of permits, add the same custom `permits` column to `sessions.csv` and record the complete list for that session.
+
+### Choosing a column format
+
+- For one scheme identifier, use `ringers.ringer_scheme` and `ringers.scheme_ringer_id`. For a single permit with no project table, the package description can be enough.
+- A delimiter such as a comma or pipe works for a list of simple values if you document the delimiter and it cannot occur in those values. For scheme IDs or permits, JSON keeps each number paired with its scheme or issuer. Keep identifiers in quotes to preserve leading zeros. The doubled quotes in the examples are CSV escaping.
+- For validation, declare these custom JSON columns as `type: array` in the resource's Table Schema. Include `projects.csv` in the manifest if you use it. Consider a separate permits table if you regularly update shared permit details or need to query permits as rows.
+
+Use the [ringing scheme vocabulary]({{ '/vocabularies/#ringing_scheme' | relative_url }}) for every `scheme` in `scheme_identifiers`. For validators that support the Table Schema v2 `jsonSchema` constraint, add this field to the inline schema to check the codes inside the array.
+
+```json
+{
+  "name": "scheme_identifiers",
+  "type": "array",
+  "constraints": {
+    "jsonSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scheme", "id"],
+        "properties": {
+          "scheme": { "enum": {{ site.data.vocabularies.ringing_scheme | map: "value" | jsonify }} },
+          "id": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+```
 
 ## Possible tables for a later version
 

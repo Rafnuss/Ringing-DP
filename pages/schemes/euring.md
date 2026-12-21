@@ -5,6 +5,9 @@ permalink: /schemes/euring/
 
 Reference notes on the **EURING Exchange Code 2020**, the format European ringing schemes use to exchange encounter records and to submit them to the EURING Data Bank. This page lists facts (fields, lengths, codes) and the design points that matter for a scheme-neutral Ringing DP. It does not replace the manual: for definitions and coding rules, see the [sources](#sources).
 
+* Contents
+{:toc}
+
 ## EURING in Ringing DP {#scheme-euring}
 
 <div class="scheme-overview" data-scheme="euring"><p class="small text-muted">This overview needs JavaScript.</p></div>
@@ -279,7 +282,7 @@ The codes are EURING's own. They are **not** ISO 3166: Kenya is `GP00`, Switzerl
 - Measurements whose method has no EURING code: wing chord other than maximum, tarsus by the ESF method, Kaiser fat (unless taken to be ESF), any other score.
 - Exact coordinates finer than 1″ or than 4 decimals; time zone; uncertainty given as a continuous value (it must be binned into a radius class).
 - Species concepts that differ from EURING's (e.g. African taxa missing from the list or lumped under one number).
-- Ages coded in a plumage system (RSEA, SAFRING): they cannot be turned into calendar-year classes without knowing the date and the moult cycle (see the [crosswalk]({{ '/crosswalk/#ages-why-there-is-no-translation-table' | relative_url }})).
+- Ages coded in a plumage system (RSEA, SAFRING): they cannot be turned into calendar-year classes without knowing the date and the moult cycle (see the [crosswalk]({{ '/crosswalk/#ages' | relative_url }})).
 
 **What is lost when converting EURING to a simpler model.**
 - The *mentioned* vs *concluded* pairs, if only one value is kept.
@@ -302,7 +305,7 @@ A unified package should:
 
 **For GBIF compatibility.** EURING maps naturally onto:
 - **Darwin Core Event** for the encounter (`eventDate`, `eventTime`, location, `samplingProtocol` = catching method);
-- **Occurrence**, with `organismID` = scheme + ring (as ICNF already does);
+- **Occurrence**, with `organismID` = stable `bird_id` across ring changes;
 - **MeasurementOrFact / Extended MoF** for the biometrics and scores, with the EURING method in `measurementMethod`;
 - **ResourceRelationship** or `organismID` for linking encounters of the same bird.
 

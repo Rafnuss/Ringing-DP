@@ -5,6 +5,9 @@ permalink: /schemes/afring/
 
 Reference notes on how ringing data are recorded and exchanged in sub-Saharan Africa. The notes below come from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17); the code lists themselves are in [AFRING codes](https://github.com/Rafnuss/afring-codes). Anything not confirmed in a document is marked *unverified*.
 
+* Contents
+{:toc}
+
 ## RSEA in Ringing DP {#scheme-rsea}
 
 <div class="scheme-overview" data-scheme="rsea"><p class="small text-muted">This overview needs JavaScript.</p></div>
@@ -170,11 +173,11 @@ Other African ringing data on GBIF are small project datasets, not scheme export
 | Age | plumage classes and age-in-years share one column (SAFRING); RSEA plumage-only | store the original code + scheme, and map to EURING age and to `dwc:lifeStage` separately; never translate digits |
 | Condition | mixes treatment, origin and release | map to EURING *Manipulated*; record alive/dead separately |
 | Marks | one integer; no action (added / present / removed), no device type for loggers | record each mark as a row (type, colour, code, leg, position, action), as NZ FALCON does |
-| Place | minute square, scheme-specific rounding | keep `verbatimCoordinates`, publish the centre of the square with `coordinateUncertaintyInMeters` ≈ 1,300 m (half-diagonal of a 1′ square at the equator), or the corner with ≈ 2,600 m (full diagonal) |
+| Place | minute square, scheme-specific rounding | keep source coordinates in an extra column and publish the centre of the square with `coordinateUncertaintyInMeters` ≈ 1,300 m (half-diagonal of a 1′ square at the equator), or the corner with ≈ 2,600 m (full diagonal) |
 | Species | versioned numbers reused across splits | always carry `scientificName` and the list version; treat the number as a scheme-local code |
-| Sessions | none | allow captures without a session; derive sessions from date + locality where needed |
+| Sessions | none | use reports when no sampling session is documented. A shared date and place alone do not establish effort |
 | Time | optional, decimal hours, no time zone | ISO time with offset |
-| GBIF | Occurrence core, one row per encounter, ring hidden in IDs | publish with `organismID` = scheme + ring, `eventID` = session, encounter type in `occurrenceRemarks` or an extension, biometrics as MeasurementOrFact |
+| GBIF | Occurrence core, one row per encounter, ring hidden in IDs | publish with `organismID` = `bird_id`, `eventID` from the session when available, encounter type in `occurrenceRemarks` or an extension, biometrics as MeasurementOrFact |
 
 What is lost when AFRING records are mapped to EURING: the probable-sex codes (`3`, `4` → EURING sex mentioned only), plumage ages 2, 3, 10–19, body-moult and secondary/tertial/tail moult strings, colour-ring combinations, RSEA condition `5`, `10`, and the `0`/`L` ring-stock records.
 

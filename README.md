@@ -11,7 +11,7 @@ Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datap
 ## Repository contents
 
 - `ringing-dp-profile.json`: package profile (required resources, versioning)
-- `sites-table-schema.json`, `sessions-table-schema.json`, `captures-table-schema.json`: table schemas (required); `reports-table-schema.json`, `taxa-table-schema.json`, `nets-table-schema.json`, `ringers-table-schema.json` (optional)
+- `*-table-schema.json` defines each table. Include sessions, reports or both. Captures need sessions. Sessions and nets need sites. Reports can stand alone when they supply their own locations.
 - `vocabularies/*.csv`: the allowed values (`value`, `label`, `definition`); copied into the schemas by `scripts/sync_vocabularies.py`
 - `translations/<code_system>/*.csv`: scheme codes → Ringing DP values (`code`, fields…, `match`, `note`)
 - `example/`: an example package (three sessions of A Rocha Kenya, Watamu)
@@ -26,17 +26,23 @@ Validate:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r tests/requirements.txt
+python scripts/fetch_code_lists.py
 python tests/validate_profile_and_schemas.py
+python scripts/validate_package.py example/datapackage.json
 ```
 
-Website (Ruby 3.3.4, see `.ruby-version`):
+The package checker uses the local draft for standard tables in uncompressed CSV files. See the [package guide](pages/datapackage.md) for inline schema checks and limitations.
+
+Website (Ruby 3.3.4, see `.ruby-version`). Fetch the scheme code lists as shown above before building the site.
 
 ```bash
 bundle install
+bundle exec jekyll build
+python tests/check_site.py _site /Ringing-DP
 bundle exec jekyll serve --livereload
 ```
 
-Each schema field may carry, besides the Table Schema properties: `vocabulary` (name of a file in `vocabularies/`), `vocabulary_subset` (the values of that vocabulary the field allows, e.g. `captures.encounter_type`), `multiple` (comma-separated values) and `dwc` (Darwin Core term or MeasurementOrFact type) and `links_to` (a link into an optional table, which cannot be a declared foreign key). Match levels in translation tables: `exact`, `close`, `broad`, `related`, `none`.
+Each schema field may carry, besides the Table Schema properties: `vocabulary` (name of a file in `vocabularies/`), `vocabulary_subset` (the values of that vocabulary the field allows, e.g. `captures.encounter_type`), `multiple` (comma-separated values) and `dwc` (Darwin Core term or MeasurementOrFact type) and `links_to` (a conditional reference to another table’s primary key. Inside `links_to`, `required` means a populated cell requires the target table, and `multiple` means the cell lists comma-separated IDs). Match levels in translation tables: `exact`, `close`, `broad`, `related`, `none`.
 
 After changing a vocabulary:
 

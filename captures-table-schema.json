@@ -9,7 +9,7 @@
       "description": "Unique identifier of the capture. Keep it stable between versions of the dataset.",
       "type": "string",
       "example": "C41796",
-      "constraints": { "required": true, "unique": true },
+      "constraints": { "required": true, "unique": true, "pattern": "^.*\\S.*$" },
       "dwc": "occurrenceID",
       "dwc_rule": "stable and globally unique, e.g. `ark:capture:41796`; never reused or renumbered between versions"
     },
@@ -20,25 +20,37 @@
       "example": "S818",
       "dwc": "eventID",
       "dwc_rule": "the core id",
-      "constraints": { "required": true }
+      "constraints": { "required": true, "pattern": "^.*\\S.*$" }
     },
     {
       "name": "bird_id",
-      "description": "Identifier of the individual bird, the same on every encounter, also after a ring change. By default the EURING scheme code and the first ring number, joined by a colon.",
+      "description": "Identifier of the individual bird, the same on every encounter, also after a ring change. By default the Ringing DP scheme value and the first ring number, joined by a colon.",
       "type": "string",
-      "example": "GPN:K58415",
+      "example": "eastern_african_ringing:K58415",
       "constraints": { "required": true, "pattern": "^\\S+$" },
       "dwc": "organismID",
-      "dwc_rule": "`<EURING scheme code>:<first ring number>`, e.g. `GPN:K58415`; the same on every encounter of the bird, in `captures` and `reports`"
+      "dwc_rule": "Use the stable `bird_id` across captures, reports and ring changes. Preserve previously assigned IDs."
     },
     {
       "name": "ring_scheme",
-      "description": "EURING code of the scheme that issued the ring (e.g. `GPN` Kenya, `FPP` South Africa, `NAW` USA and Canada, `AAC` Australia).",
+      "description": "Scheme that issued the ring in `ring_number`, using a supported value from the Ringing DP ringing_scheme vocabulary.",
       "type": "string",
-      "example": "GPN",
-      "constraints": { "required": true, "pattern": "^[A-Z]{3}$" },
+      "example": "eastern_african_ringing",
+      "constraints": {
+        "required": true,
+        "enum": ["australian_banding", "new_zealand_banding", "southern_african_ringing", "british_irish_ringing", "eastern_african_ringing", "north_american_banding"]
+      },
       "dwc": "eMoF: ring number (MVB000022)",
-      "dwc_rule": "scheme and number in one value, e.g. `GPN K58415`, when they differ from `organismID`"
+      "dwc_rule": "scheme and number in one value, e.g. `eastern_african_ringing K58415`, when they differ from `organismID`",
+      "vocabulary": "ringing_scheme",
+      "categories": [
+        { "value": "australian_banding", "label": "ABBBS" },
+        { "value": "new_zealand_banding", "label": "New Zealand National Bird Banding Scheme" },
+        { "value": "southern_african_ringing", "label": "SAFRING" },
+        { "value": "british_irish_ringing", "label": "BTO" },
+        { "value": "eastern_african_ringing", "label": "RSEA" },
+        { "value": "north_american_banding", "label": "North American Bird Banding Program" }
+      ]
     },
     {
       "name": "ring_number",
@@ -66,8 +78,26 @@
       "dwc": "eMoF: ring action"
     },
     {
+      "name": "previous_ring_scheme",
+      "description": "Scheme that issued the ring in `previous_ring_number`, using the same vocabulary as `ring_scheme`. Record it when known, even if both rings came from the same scheme. An empty cell leaves the previous issuer unspecified.",
+      "type": "string",
+      "example": "eastern_african_ringing",
+      "vocabulary": "ringing_scheme",
+      "constraints": {
+        "enum": ["australian_banding", "new_zealand_banding", "southern_african_ringing", "british_irish_ringing", "eastern_african_ringing", "north_american_banding"]
+      },
+      "categories": [
+        { "value": "australian_banding", "label": "ABBBS" },
+        { "value": "new_zealand_banding", "label": "New Zealand National Bird Banding Scheme" },
+        { "value": "southern_african_ringing", "label": "SAFRING" },
+        { "value": "british_irish_ringing", "label": "BTO" },
+        { "value": "eastern_african_ringing", "label": "RSEA" },
+        { "value": "north_american_banding", "label": "North American Bird Banding Program" }
+      ]
+    },
+    {
       "name": "previous_ring_number",
-      "description": "Number of the ring that was replaced or removed.",
+      "description": "Number of the ring that was replaced or removed. Record its issuer in `previous_ring_scheme` when known.",
       "type": "string",
       "constraints": { "pattern": "^[A-Z0-9]+$" },
       "dwc": "eMoF: previous ring number"
@@ -93,14 +123,14 @@
       "type": "string",
       "example": "2019-05-06T07:30:00+03:00",
       "constraints": {
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?$"
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-]((0\\d|1[0-3]):[0-5]\\d|14:00)))?$"
       },
       "dwc": "eventDate",
       "dwc_rule": "ISO 8601 with offset"
     },
     {
       "name": "avibase_id",
-      "description": "Avibase taxon concept of the bird. Names and ranks are computed from it; `taxa` is only needed for a dataset's own names or codes. Empty only if the species was not identified.",
+      "description": "Avibase taxon concept of the bird. Resolve names and ranks using a versioned checklist or the optional `taxa` table. Leave empty when no concept can be assigned confidently.",
       "type": "string",
       "example": "avibase-0E3C2C61",
       "constraints": { "pattern": "^avibase-[0-9A-F]{8}$" },
@@ -129,7 +159,7 @@
       "name": "released",
       "description": "Whether the bird was released alive after the capture.",
       "type": "boolean",
-      "example": true,
+      "example": "true",
       "dwc": "eMoF: released"
     },
     {
@@ -167,7 +197,7 @@
       "name": "calendar_year",
       "description": "Calendar year of life: 1 = hatched this calendar year, 2 = hatched last calendar year, … Filled from calendar-year systems (EURING, North America).",
       "type": "integer",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 1 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -176,7 +206,7 @@
       "name": "calendar_year_exact",
       "description": "`true` if the bird is in exactly `calendar_year`; `false` if it is in that year or older (e.g. EURING 4, BBL AHY).",
       "type": "boolean",
-      "example": false,
+      "example": "false",
       "dwc": "eMoF: age",
       "dwc_rule": "with `calendar_year`"
     },
@@ -184,7 +214,7 @@
       "name": "age_years_min",
       "description": "Minimum age in years since hatching, when the scheme records age in years (ABBBS, New Zealand, SAFRING 5–9).",
       "type": "number",
-      "example": 1,
+      "example": "1",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -193,7 +223,7 @@
       "name": "age_years_max",
       "description": "Maximum age in years since hatching; empty when open-ended (e.g. ABBBS `2+`).",
       "type": "number",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -277,7 +307,7 @@
       "name": "wing",
       "description": "Wing length in mm.",
       "type": "number",
-      "example": 64.5,
+      "example": "64.5",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: wing length (P01 SPWLXX01)"
     },
@@ -299,7 +329,7 @@
       "name": "p8",
       "description": "Length of the 8th primary (numbered descendantly) in mm.",
       "type": "number",
-      "example": 48,
+      "example": "48",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: eighth primary length, mm"
     },
@@ -307,7 +337,7 @@
       "name": "tarsus",
       "description": "Tarsus length in mm.",
       "type": "number",
-      "example": 21.3,
+      "example": "21.3",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: tarsus length (P01 SPTLXX01)"
     },
@@ -332,7 +362,7 @@
       "name": "bill",
       "description": "Bill length in mm.",
       "type": "number",
-      "example": 13.1,
+      "example": "13.1",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: bill length (P01 SPCLXX01)"
     },
@@ -360,7 +390,7 @@
       "name": "head",
       "description": "Head and bill length in mm.",
       "type": "number",
-      "example": 32.4,
+      "example": "32.4",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: head length (P01 SPHLXX01)"
     },
@@ -368,7 +398,7 @@
       "name": "tail",
       "description": "Tail length in mm.",
       "type": "number",
-      "example": 55,
+      "example": "55",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: tail length (P01 TAILEN01)"
     },
@@ -376,7 +406,7 @@
       "name": "mass",
       "description": "Body mass in g.",
       "type": "number",
-      "example": 19.6,
+      "example": "19.6",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: body mass (P01 SPWGXX01)"
     },
@@ -384,7 +414,7 @@
       "name": "fat_score",
       "description": "Fat score on the scale given in `fat_scale`.",
       "type": "number",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: fat score",
       "dwc_rule": "method from `fat_scale`"
@@ -411,7 +441,7 @@
       "name": "muscle_score",
       "description": "Pectoral muscle score on the scale given in `muscle_scale`.",
       "type": "number",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: pectoral muscle score",
       "dwc_rule": "method from `muscle_scale`"
@@ -433,7 +463,7 @@
       "name": "brood_patch",
       "description": "Brood patch score on the scale given in `brood_patch_scale`.",
       "type": "integer",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 0 },
       "dwc": "reproductiveCondition",
       "dwc_rule": "e.g. \"brood patch 2\"; the score also as eMoF `brood patch score`, method from `brood_patch_scale`"
@@ -518,14 +548,15 @@
     },
     {
       "name": "net_id",
-      "description": "Net (or trap) in which the bird was caught: a `net_id` of `nets` when that table is present, otherwise the net as written on the sheet.",
+      "description": "Net (or trap) in which the bird was caught: a `net_id` of `nets` when that table is present, otherwise a local net identifier. Use IDs without spaces or commas.",
       "type": "string",
       "example": "L17:N04",
       "links_to": {
         "resource": "nets",
         "field": "net_id"
       },
-      "dwc": "eMoF: net"
+      "dwc": "eMoF: net",
+      "constraints": { "pattern": "^[^,\\s]+$" }
     },
     {
       "name": "marks",
@@ -548,13 +579,13 @@
     },
     {
       "name": "tag_id",
-      "description": "Identifier of a tracking device fitted or retrieved at this capture, to link to a GeoLocator DP or Movebank deployment.",
+      "description": "Identifier of the physical tracking device fitted or retrieved at this capture. A device can be reused in several deployments.",
       "type": "string",
       "dwc": "ResourceRelationship",
-      "dwc_rule": "to the tag deployment in Movebank or GeoLocator DP (`relationshipOfResource` `tagged with` or `tag retrieved`)"
+      "dwc_rule": "Link to the corresponding deployment in GeoLocator DP or Movebank when it can be identified from the device, bird and encounter date. Use `tagged with` or `tag retrieved` as the relationship."
     },
     {
-      "name": "recorded_by",
+      "name": "ringer_id",
       "description": "Ringer who handled the bird: a `ringer_id` of `ringers` when that table is present, otherwise a code, permit number or ORCID. Personal names belong in `ringers`, and only with consent.",
       "type": "string",
       "example": "R01",

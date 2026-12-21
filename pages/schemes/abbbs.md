@@ -5,6 +5,9 @@ permalink: /schemes/abbbs/
 
 Reference notes on the Australian Bird and Bat Banding Scheme. Codes are copied from the scheme documents listed under [Sources](#sources) (accessed 2026-12-17). Anything not confirmed in a document is marked *unverified*.
 
+* Contents
+{:toc}
+
 ## ABBBS in Ringing DP {#scheme-abbbs}
 
 <div class="scheme-overview" data-scheme="abbbs"><p class="small text-muted">This overview needs JavaScript.</p></div>
@@ -200,7 +203,7 @@ No national ABBBS dataset is on GBIF or ALA. Data are available through the sche
 | Marks | free-text extra columns | a separate marks table would carry flags and colour bands in a structured way |
 | Project | required on every record | a dataset-level or record-level `project_id` should exist |
 | Species | CAVS numbers, special codes `0`, `1000`, `NONE` | scientific name must be carried; species-unknown and band-only records need explicit values |
-| GBIF | only an Antarctic subset; band number dropped | publish `organismID` = band number, encounter type and fate as structured values |
+| GBIF | only an Antarctic subset; band number dropped | publish `organismID` = stable `bird_id`, encounter type and fate as structured values |
 
 What is lost when ABBBS records are mapped to EURING: the time-zone code (unless converted to UTC), own-band versus control (EURING has no such field; it follows from the ringer), "how aged/how sexed" (no EURING field), band replacement and co-op site project structure. ABBBS records lack moult, biometrics and coordinates in the core file, so EURING fields for those stay empty unless taken from the Locode register.
 

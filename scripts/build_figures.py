@@ -32,7 +32,7 @@ LAYOUT = {
     "reports": (250, 290, ["latitude", "longitude", "vitality", "circumstances"]),
     "ringers": (750, 330, ["name", "orcid"]),
 }
-OPTIONAL = {"reports", "taxa", "nets", "ringers"}
+DIRECTORIES = {"taxa", "nets", "ringers"}
 W, ROW, HEAD = 200, 19, 30
 
 
@@ -57,8 +57,8 @@ def schema_diagram():
         fields, more = table_fields(schemas[name], extra)
         h = HEAD + ROW * (len(fields) + (1 if more else 0)) + 8
         height = max(height, y + h)
-        cls = "tbl optional" if name in OPTIONAL else "tbl"
-        title = f"{name}.csv" + (" (optional)" if name in OPTIONAL else "")
+        cls = "tbl optional" if name in DIRECTORIES else "tbl"
+        title = f"{name}.csv"
         parts = [f'<g class="{cls}"><a href="{{{{ \'/tables/{name}/\' | relative_url }}}}">',
                  f'<rect x="{x}" y="{y}" width="{W}" height="{h}" rx="6"/>',
                  f'<rect class="head" x="{x}" y="{y}" width="{W}" height="{HEAD - 6}" rx="6"/>',
@@ -122,7 +122,7 @@ def schema_diagram():
 </style>
 {"".join(edges)}
 {"".join(boxes)}
-<text x="20" y="{legend_y}" class="more">🔑 primary key · * required · blue: link to another table · dashed: optional table or link</text>
+<text x="20" y="{legend_y}" class="more">🔑 primary key · * required · blue: link to another table · dashed: directory or conditional link</text>
 </svg>
 '''
     (ROOT / "_includes" / "schema-diagram.svg").write_text(svg)

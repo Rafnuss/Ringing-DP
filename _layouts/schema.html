@@ -2,10 +2,14 @@
 layout: default
 ---
 
-{{ content | markdownify}} {% assign table_schema = site.data[page.schema] %} {% assign
-table_schema_id = table_schema.name %} {{ table_schema.description | markdownify}}
-<h2 id="{{ table_schema_id }}">{{ table_schema.title }}</h2>
-
+{% assign table_schema = site.data[page.schema] %}
+{% assign table_schema_id = table_schema.name %}
+{{ table_schema.description | markdownify }}
+<p>Jump to <a href="#{{ table_schema_id }}">fields</a> or <a href="#table-rules">table rules</a>. See <a href="{{ '/datapackage/' | relative_url }}">which tables to include</a>.</p>
+{{ content }}
+<h2 id="{{ table_schema_id }}">Fields</h2>
+<p>An asterisk (*) marks a required column. It must have a value in every row.</p>
+<p>{% for field in table_schema.fields %}{% if field.constraints.required %}<a class="me-2" href="#{{ field.name }}"><code>{{ field.name }}</code></a> {% endif %}{% endfor %}</p>
 <p class="small">
   Source:
   <a href="{{ site.github.repository_url }}/blob/main/{{ page.schema }}.json">
@@ -36,7 +40,7 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
       <td>
         {{ field.description | markdownify }}
         {% if field.dwc %}<p class="small mb-2"><strong>Darwin Core</strong>: <code>{{ field.dwc }}</code>{% if field.dwc_rule %} — {{ field.dwc_rule | markdownify | remove: "<p>" | remove: "</p>" }}{% endif %}</p>{% endif %}
-        {% if field.links_to %}{% assign link_page = '/tables/' | append: field.links_to.resource | append: '/' %}<p class="small mb-2"><strong>Links to</strong>: <a href="{{ link_page | relative_url }}#{{ field.links_to.field }}"><code>{{ field.links_to.resource }}.{{ field.links_to.field }}</code></a> when that optional table is present</p>{% endif %}
+        {% if field.links_to %}{% assign link_page = '/tables/' | append: field.links_to.resource | append: '/' %}<p class="small mb-2"><strong>Links to</strong>: <a href="{{ link_page | relative_url }}#{{ field.links_to.field }}"><code>{{ field.links_to.resource }}.{{ field.links_to.field }}</code></a> {% if field.links_to.required %}— include the table when this field has a value{% else %}when that table is present{% endif %}</p>{% endif %}
         {% comment %}
           `required` is already shown by the `*` next to the field name, and `enum` repeats the
           values of `categories`, which are listed below with their labels. Both are counted out
@@ -50,22 +54,16 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
           <li>{{ constraint[0] }}: <code>{{ constraint[1] | join: ", " }}</code></li>
           {% endfor %}
         </ul>
-        {% endif %} {% if field.multiple %}
-        <strong>Values</strong> <span class="small">(one or more, separated by commas; vocabulary <a href="{{ '/vocabularies/#' | append: field.vocabulary | relative_url }}"><code>{{ field.vocabulary }}</code></a>)</span>
+        {% endif %} {% if field.multiple or field.categories %}
+        <details><summary>Allowed values{% if field.multiple %} (comma-separated){% endif %}</summary>
+        <p class="small"><a href="{{ '/vocabularies/#' | append: field.vocabulary | relative_url }}">{{ field.vocabulary }} definitions</a> · <a href="{{ '/crosswalk/' | relative_url }}">Translation tables</a></p>
         <ul>
-          {% for term in site.data.vocabularies[field.vocabulary] %}
-          <li data-value="{{ term.value }}"><code>{{ term.value }}</code> — {{ term.label }}<br /><span class="small text-muted">{{ term.definition }}</span></li>
+          {% assign terms = field.categories | default: site.data.vocabularies[field.vocabulary] %}
+          {% for term in terms %}
+          <li data-value="{{ term.value }}"><code>{{ term.value }}</code> — {{ term.label }}</li>
           {% endfor %}
         </ul>
-        {% endif %} {% if field.categories %}
-        <strong>Values</strong> <span class="small">(vocabulary <a href="{{ '/vocabularies/#' | append: field.vocabulary | relative_url }}"><code>{{ field.vocabulary }}</code></a>; translations from scheme codes on the <a href="{{ '/crosswalk/' | relative_url }}">crosswalk</a>)</span>
-        <ul>
-          {% assign vocabulary = site.data.vocabularies[field.vocabulary] %}{% for category in field.categories %}{% assign term = vocabulary | where: "value", category.value | first %}
-          <li data-value="{{ category.value | default: category }}">
-            <code>{{ category.value | default: category }}</code>{% if category.label and category.label != category.value %} — {{ category.label }}{% endif %}{% if term.definition %}<br /><span class="small text-muted">{{ term.definition }}</span>{% endif %}
-          </li>
-          {% endfor %}
-        </ul>
+        </details>
         {% endif %} {% if field.example and field.example != "" %}
         <p><strong>Example</strong>: <code>{{ field.example }}</code></p>
         {% endif %}
@@ -87,7 +85,7 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
           {% endif %}{% endfor %}
         </ul>
       </td>
-      <td><span class="badge bg-secondary">{{ field.type }}</span></td>
+      <td><span class="badge bg-secondary">{{ field.type }}</span>{% if field.format %}<br />{{ field.format }}{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -134,13 +132,6 @@ table_schema_id = table_schema.name %} {{ table_schema.description | markdownify
   {% elsif table_schema.fieldsMatch == "superset" %}
   <li>
     <strong>Columns</strong>: optional columns listed above may be omitted. Additional columns are not allowed.
-  </li>
-  {% endif %} {% assign required_count = 0 %} {% for field in table_schema.fields %} {% if
-  field.constraints.required %}{% assign required_count = required_count | plus: 1 %}{% endif %} {%
-  endfor %} {% if required_count > 0 %}
-  <li>
-    <strong>Required columns</strong>: those marked <code>*</code> must be present and must hold a
-    value in every row.
   </li>
   {% endif %}
 </ul>

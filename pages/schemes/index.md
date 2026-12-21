@@ -3,7 +3,7 @@ title: Ringing schemes compared
 permalink: /schemes/
 ---
 
-Ringing DP aims to hold bird-ringing (banding) data from any scheme without loss, and to publish them to GBIF. This section documents the main schemes' own formats. The table below compares them concept by concept; each scheme has its own page with field lists, code tables, sources and problems found.
+Compare source formats before translating bird-ringing (banding) records. Coverage varies by scheme and some codes have no direct equivalent. This section documents the main schemes' own formats. The table below compares them concept by concept; each scheme has its own page with field lists, code tables, sources and problems found.
 
 | Page | Covers |
 |---|---|
@@ -14,7 +14,7 @@ Ringing DP aims to hold bird-ringing (banding) data from any scheme without loss
 | [Other schemes]({{ '/schemes/other/' | relative_url }}) | New Zealand (FALCON), Japan, Brazil, India, China |
 | [GBIF and Darwin Core]({{ '/schemes/gbif/' | relative_url }}) | Darwin Core Archive, the Darwin Core Data Package (DwC-DP), ringing datasets on GBIF today |
 
-All schemes have a EURING scheme code, so `ring_scheme` can use EURING codes worldwide: e.g. `GPN` Kenya (RSEA), `FPP` South Africa (SAFRING), `NAW` USA and Canada, `AAC` Australia, `AJW` New Zealand, `JHY` Japan, `BAB` Brazil.
+The [ringing scheme vocabulary]({{ '/vocabularies/#ringing_scheme' | relative_url }}) lists the issuers accepted by the current schemas. The [crosswalk]({{ '/crosswalk/#ring-issuer-codes' | relative_url }}) maps EURING issuer codes to these values. Scheme comparisons also cover formats and issuers that are candidates for future versions.
 
 ## Concept by concept
 
@@ -39,15 +39,15 @@ All schemes have a EURING scheme code, so `ring_scheme` can use EURING codes wor
 
 ## What every scheme agrees on
 
-- A bird is identified by **scheme + ring number**, and every record is one encounter of one bird.
+- The issuer and ring number identify a ring. Ringing DP uses `bird_id` to link encounters even when a ring changes.
 - **Date, place and species** are always recorded; **wing length and mass** are almost universal, in mm and g.
 - **Moult** is scored 0–5 per feather, innermost primary first, in all schemes that score it.
 
 ## Where they disagree
 
-1. **What one code means.** `1`, `2`, `3` mean different things in every scheme (age `3` = juvenile-to-immature in RSEA, "1st calendar year" in EURING, `HY` in North America).
+1. **What one code means.** Age `3` means immature in AFRING and first calendar year in EURING. The BBL uses `2` or `HY` for hatching year.
 2. **How many concepts one field holds.** Every scheme packs several facts into some codes: alive/dead, released or not, ring action, treatment, how the bird was found. Only New Zealand and ABBBS separate most of them.
-3. **Age systems.** Three families: plumage classes (RSEA, SAFRING 1–4, Japan), calendar-year classes (EURING, North America), and age in years with bounds (ABBBS, New Zealand, SAFRING 5–9). Calendar-year and age-in-years codes can be converted with the date; plumage classes cannot.
+3. **Age systems.** Three families: plumage classes (RSEA, SAFRING 1–4, Japan), calendar-year classes (EURING, North America), and age in years with bounds (ABBBS, New Zealand, SAFRING 5–9). The encounter date alone cannot reliably translate between these systems.
 4. **Precision.** Dates and coordinates carry precision as scheme-specific categories, or not at all.
 5. **Species.** Each scheme has its own numbering, versioned or not. Only the scientific name plus checklist version (or an Avibase concept ID) is shared.
 6. **Effort.** Only MAPS (and Japan's daily logs) record it in a structured way, yet constant-effort analyses need it.

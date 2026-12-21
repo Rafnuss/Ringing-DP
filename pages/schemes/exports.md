@@ -8,6 +8,9 @@ A Ringing DP is the master copy of a dataset. The files that other platforms nee
 {:.alert .alert-info}
 Checked on 19 December 2026 from help pages, manuals, public APIs and source code, without logging in. euring.org was down for maintenance that day. Points not confirmed in a primary source are marked **unverified**: check them with the platform before relying on them.
 
+* Contents
+{:toc}
+
 ## Where mappings live
 
 Each fact has one home, so the documentation and any code built on it cannot disagree.
@@ -30,7 +33,7 @@ An exporter reads the schemas and translation tables; it does not copy them. A p
 5. **Taxa.** Map `captures.avibase_id` to the platform's checklist (EURING species code, Clements for eBird, the Trektellen list, ITIS for Movebank) through the Avibase concept. List what does not match; do not guess.
 6. **Codes.** Take scheme codes from the translation tables, read backwards. Where several codes give the same value, use the code the table marks `exact`.
 7. **What does not fit stays behind.** Fields the platform cannot hold stay in the Ringing DP. They go into a comment field only where this page says so.
-8. **Names.** Personal names (from `ringers.name`) are exported only with the ringers' consent; otherwise use the code.
+8. **Names.** With consent, use `ringers.name` or format the available name parts as described in the [ringer table]({{ '/tables/ringers/' | relative_url }}). Use the ringer code when no publishable name is available. Omit email, phone and postal address from public exports.
 
 ## Summary
 
@@ -61,7 +64,7 @@ Rows: captures in sessions with `sessions.protocol` `constant_effort` and a `ses
 | `day`, `month`, `year` | `sessions.start_datetime` | local date |
 | `netlength` | `sessions.net_length`, or the sum over `sessions.net_ids` | metres; the same on every visit |
 | `StartTime`, `EndTime` | `sessions.start_datetime`, `sessions.end_datetime` | local, 24 h |
-| `scheme`, `ring` | `captures.ring_scheme`, `captures.ring_number` | |
+| `scheme`, `ring` | `captures.ring_scheme`, `captures.ring_number` | Convert the scheme value to its [EURING code]({{ '/crosswalk/#ring-issuer-codes' | relative_url }}). |
 | `species` | `captures.avibase_id` | EURING species code |
 | `sex` | `captures.sex` | EURING code from `translations/euring_2020/sex.csv` |
 | `age` | `captures.calendar_year`, `captures.calendar_year_exact`, `captures.life_stage` | EURING code from `translations/euring_2020/age.csv`, then codes above 4 become 4 (adult); 3 is the juvenile |
@@ -114,7 +117,7 @@ One count per session:
 | wind, cloud, precipitation, humidity, pressure, visibility, temperature | the weather columns of `sessions` ([extensions]({{ '/extensions/' | relative_url }}#extra-columns-in-sessionscsv)) | same units |
 | meters nets open | `sessions.net_length`, or the sum over `sessions.net_ids` | |
 | sound | `sessions.sound_lure` | empty when `none` |
-| observers | `sessions.recorded_by` | |
+| observers | `sessions.ringer_id` | |
 | comments | `sessions.session_remarks` | |
 | species | `captures.avibase_id` | Trektellen list (IOC) |
 | newly ringed | `captures.encounter_type` | `marking` |
@@ -124,7 +127,7 @@ Birds can also be entered one by one (*All details*). Age then comes from `captu
 
 ## Movebank
 
-Movebank reference data hold one row per tag deployment ([attribute dictionary](https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary)). A deployment starts at the first capture with a `captures.tag_id` whose `captures.marks` includes a tracking device (`radio`, `gps`, `geolocator`, `pit_tag`). It ends at the next capture or report with the same tag ID whose marks no longer include it.
+Movebank reference data hold one row per tag deployment ([attribute dictionary](https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary)). A `captures.tag_id` identifies the physical device and can recur across deployments. Use the device, bird and encounter dates to match an existing deployment. Use documented fitting or removal events for the start and end dates where known.
 
 | Movebank | Ringing DP | Rule |
 |---|---|---|
@@ -135,7 +138,7 @@ Movebank reference data hold one row per tag deployment ([attribute dictionary](
 | animal taxon | `captures.avibase_id` | scientific name (ITIS) |
 | animal sex, life stage, mass | `captures.sex`, `captures.life_stage`, `captures.mass` | sex as `m`, `f`, `u` |
 | deploy-on timestamp, latitude, longitude | `captures.datetime` (or `sessions.start_datetime`), `sites.latitude`, `sites.longitude` | UTC |
-| deploy-on person | `captures.recorded_by` | |
+| deploy-on person | `captures.ringer_id` | |
 | deploy-on measurements | `captures.wing`, `captures.fat_score`, … | key:value list |
 | deploy-off timestamp | `captures.datetime` or `reports.datetime` of the retrieval | |
 

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Dict, List, Optional
-from frictionless import Package, Schema
+from frictionless import Schema
 from jsonschema import Draft202012Validator
 
 THIS_SCRIPT_PATH = Path(__file__).parent
@@ -29,7 +29,9 @@ CODE_LISTS_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_lists"
 MATCH_VALUES = {"exact", "close", "broad", "related", "none"}
 
 EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"}
-OPTIONAL_RESOURCES = {"reports", "taxa", "nets", "ringers"}
+sys.path.insert(0, str(REPOSITORY_ROOT_PATH / "scripts"))
+from validate_package import validate_package, row_errors
+from sync_vocabularies import synced
 
 def load_json(filepath: Path) -> Optional[dict]:
     with open(filepath) as file:
@@ -149,6 +151,11 @@ def check_schema_coherence(schema_descriptors: Dict[Path, dict]) -> bool:
                 encountered_errors = True
                 continue
 
+            local_fields = _listify_fields(foreign_key["fields"])
+            target = schema_descriptors[resource_to_paths[target_resource][0]]
+            if not set(local_fields) <= _get_schema_fields(descriptor) or target_fields != target["primaryKey"] or len(local_fields) != len(target_fields):
+                print(f"✕ {schema_path.name}: invalid foreign key {foreign_key}")
+                encountered_errors = True
             target_resource_fields = fields_by_resource.get(target_resource, set())
             missing_target_fields = [
                 field for field in target_fields if field not in target_resource_fields
@@ -188,6 +195,17 @@ def check_v2_spellings(schema_descriptors: Dict[Path, dict]) -> bool:
 
     for schema_path, descriptor in schema_descriptors.items():
         name = schema_path.name
+
+        for field in descriptor["fields"]:
+            if "example" in field and not isinstance(field["example"], str):
+                print(f"✕ {name}: {field['name']} example must be a string for the v2 profile")
+                encountered_errors = True
+
+            constraints = field.get("constraints", {})
+            example = field.get("example")
+            if example and ("enum" in constraints and example not in constraints["enum"] or "pattern" in constraints and not re.fullmatch(constraints["pattern"], example)):
+                print(f"✕ {name}: invalid example for {field['name']}")
+                encountered_errors = True
 
         fields_match = descriptor.get("fieldsMatch")
         if fields_match is not None:
@@ -293,8 +311,6 @@ def check_vocabularies(schema_descriptors: Dict[Path, dict]) -> bool:
     this fails when it was not run after a change, or when a schema names a
     vocabulary that does not exist.
     """
-    sys.path.insert(0, str(REPOSITORY_ROOT_PATH / "scripts"))
-    from sync_vocabularies import synced  # noqa: E402
 
     encountered_errors = False
     used = set()
@@ -333,6 +349,20 @@ def check_vocabularies(schema_descriptors: Dict[Path, dict]) -> bool:
         if path.stem not in used and path.stem != "code_system":
             print(f"✕ vocabularies/{path.name}: not used by any schema field")
             encountered_errors = True
+    fields = {(d["name"], f["name"]): f for d in schema_descriptors.values() for f in d["fields"]}
+    with (REPOSITORY_ROOT_PATH / "_data/import_defaults.csv").open() as fh:
+        for row in csv.DictReader(fh):
+            field = fields.get((row["table"], row["field"]), {})
+            if (row["table"], row["requires_field"]) not in fields or row["value"] not in field.get("constraints", {}).get("enum", []):
+                print(f"✕ invalid import default {row}")
+                encountered_errors = True
+    with (REPOSITORY_ROOT_PATH / "_data/ringing_scheme_aliases.csv").open() as fh:
+        seen = set()
+        for row in csv.DictReader(fh):
+            if row["euring_code"] in seen or row["ringing_scheme"] not in fields["captures", "ring_scheme"]["constraints"]["enum"]:
+                print(f"✕ duplicate or invalid issuer alias {row}")
+                encountered_errors = True
+            seen.add(row["euring_code"])
     return not encountered_errors
 
 
@@ -447,9 +477,8 @@ def check_translations_against_code_lists() -> bool:
 
 
 def check_links_to(schema_descriptors: Dict[Path, dict]) -> bool:
-    """`links_to` (a link into an optional table, which Frictionless cannot declare
-    as a foreign key) must name an optional resource and one of its fields."""
-    fields_of = {d.get("name"): _get_schema_fields(d) for d in schema_descriptors.values()}
+    """Conditional links must reference a single primary key."""
+    keys = {d["name"]: d["primaryKey"] for d in schema_descriptors.values()}
     ok = True
     for descriptor in schema_descriptors.values():
         for field in descriptor.get("fields", []):
@@ -457,41 +486,10 @@ def check_links_to(schema_descriptors: Dict[Path, dict]) -> bool:
             if link is None:
                 continue
             resource, target = link.get("resource"), link.get("field")
-            if resource not in OPTIONAL_RESOURCES or target not in fields_of.get(resource, set()):
-                print(f"✕ {descriptor['name']}.{field['name']}: `links_to` {link} is not a field of an optional table")
+            if keys.get(resource) != [target]:
+                print(f"✕ {descriptor['name']}.{field['name']}: `links_to` {link} does not target a primary key")
                 ok = False
     return ok
-
-
-def check_links(package_dir: Path, descriptor: dict) -> List[str]:
-    """Values of `links_to` fields must exist in the linked table, when that table is present.
-    A linked field may hold several values separated by commas (`sessions.net_ids`)."""
-    by_name = {r["name"]: r for r in descriptor["resources"]}
-
-    def read_column(resource, column):
-        with open(package_dir / resource["path"], newline="") as fh:
-            return [row.get(column, "") for row in csv.DictReader(fh)]
-
-    def values(resource, column):
-        return [v.strip() for cell in read_column(resource, column) for v in cell.split(",") if v.strip()]
-
-    errors = []
-    for resource in descriptor["resources"]:
-        schema = resource.get("schema")
-        if not isinstance(schema, dict):
-            continue
-        for field in schema.get("fields", []):
-            link = field.get("links_to")
-            if not link or link["resource"] not in by_name:
-                continue
-            known = set(read_column(by_name[link["resource"]], link["field"]))
-            missing = sorted({v for v in values(resource, field["name"]) if v not in known})
-            if missing:
-                errors.append(
-                    f"{resource['name']}.{field['name']}: {len(missing)} value(s) not in "
-                    f"{link['resource']}.{link['field']}, e.g. {missing[:5]}"
-                )
-    return errors
 
 
 def check_example_package(profile: dict) -> bool:
@@ -509,6 +507,7 @@ def check_example_package(profile: dict) -> bool:
         return False
     print("✔︎ valid JSON")
 
+    Draft202012Validator.check_schema(profile)
     validator = Draft202012Validator(profile["allOf"][1])
     errors = sorted(validator.iter_errors(descriptor), key=lambda err: list(err.path))
     if errors:
@@ -519,6 +518,26 @@ def check_example_package(profile: dict) -> bool:
         encountered_errors = True
     else:
         print("✔︎ conforms to the Ringing DP profile")
+
+    # Exercise invalid manifests as well as the valid example.
+    resources = descriptor["resources"]
+    for resource in resources:
+        duplicate = dict(descriptor, resources=[*resources, resource])
+        if validator.is_valid(duplicate):
+            print(f"✕ profile accepts duplicate resource {resource['name']}")
+            encountered_errors = True
+    by_name = {r["name"]: r for r in resources}
+    for names, expected in [
+        (["sites", "sessions"], True), (["sites"], False), (["sessions"], False),
+        (["sites", "captures"], False), (["captures"], False), ([], False),
+    ]:
+        if validator.is_valid(dict(descriptor, resources=[by_name[n] for n in names])) != expected:
+            print(f"✕ unexpected profile result for {names}")
+            encountered_errors = True
+    swapped = dict(resources[0], schema=resources[1]["schema"])
+    if validator.is_valid(dict(descriptor, resources=[swapped, *resources[1:]])):
+        print("✕ profile accepts a schema URL for the wrong table")
+        encountered_errors = True
 
     # Every referenced file and table schema must exist in this repository, which
     # catches typos while the version in the URL is not tagged yet.
@@ -545,33 +564,55 @@ def check_example_package(profile: dict) -> bool:
 
 
 def check_example_data() -> bool:
-    """Validate the example CSV files against the table schemas of this repository.
+    """Exercise both documented packages and invalid variants."""
+    from tempfile import TemporaryDirectory
 
-    The `schema` URLs in example/datapackage.json point to a tagged version, so
-    they are replaced by the local files: the example is checked against the
-    schemas as they are now, including the foreign keys between resources.
-    """
-    descriptor = load_json(EXAMPLE_PACKAGE_PATH)
-    for resource in descriptor["resources"]:
-        if isinstance(resource.get("schema"), str):
-            local = REPOSITORY_ROOT_PATH / re.sub(r"^.*/", "", resource["schema"])
-            resource["schema"] = load_json(local)
-    descriptor.pop("$schema", None)
-    package = Package(descriptor, basepath=str(EXAMPLE_PACKAGE_PATH.parent))
-    report = package.validate()
-    link_errors = check_links(EXAMPLE_PACKAGE_PATH.parent, descriptor)
-    for err in link_errors:
-        print(f"✕ {err}")
-    if link_errors:
-        return False
-    if report.valid:
-        print("✔︎ example data conform to the table schemas")
-        return True
-    print("✕ example data conform to the table schemas, errors:")
-    for task in report.tasks:
-        for err in task.errors[:20]:
-            print(f"\t - {task.name}: {err.message}")
-    return False
+    errors = validate_package(EXAMPLE_PACKAGE_PATH)
+    guide = (PAGES_PATH / "datapackage.md").read_text()
+    manifest = json.loads(guide.split("```json\n")[1].split("```")[0])
+    csv_text = guide.split("```csv\n")[1].split("```")[0]
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "datapackage.json"
+        path.write_text(json.dumps(manifest))
+        reports = path.parent / "reports.csv"
+        reports.write_text(csv_text)
+        errors.extend(validate_package(path))
+        for old, new in [("2019-05", "2019-02-30"), ("resighting", "bad_value"), ("locality", "site_id"), ("report_id", "renamed_id")]:
+            reports.write_text(csv_text.replace(old, new))
+            if not validate_package(path):
+                errors.append(f"accepted invalid reports example: {new}")
+        reports.write_text(csv_text)
+        schema = load_json(REPOSITORY_ROOT_PATH / "reports-table-schema.json")
+        manifest["resources"][0]["schema"] = schema
+        schema["fields"].append({"name": "extra", "type": "string"})
+        path.write_text(json.dumps(manifest))
+        errors.extend(validate_package(path))
+        encounter = next(f for f in schema["fields"] if f["name"] == "encounter_type")
+        encounter["constraints"]["enum"].append("bad_value")
+        path.write_text(json.dumps(manifest))
+        if not validate_package(path):
+            errors.append("accepted weakened inline enum")
+        encounter["constraints"]["enum"].pop()
+        schema["fields"].pop(0)
+        path.write_text(json.dumps(manifest))
+        if not validate_package(path):
+            errors.append("accepted incomplete inline schema")
+
+    for table, row in [
+        ("sites", {}), ("sites", {"latitude": "0"}),
+        ("captures", {"fat_score": "9", "fat_scale": "kaiser_1993"}),
+        ("captures", {"verbatim_age": "1"}),
+        ("sessions", {"start_datetime": "2020-01-02", "end_datetime": "2020-01-01"}),
+        ("sessions", {"site_id": "A", "net_ids": "N1"}),
+    ]:
+        if not list(row_errors(table, row, {"nets": {"N1": {"site_id": "B"}}})):
+            errors.append(f"accepted invalid {table} row {row}")
+
+    for error in errors:
+        print(f"✕ {error}")
+    if not errors:
+        print("✔︎ example and reports-only packages pass, invalid variants rejected")
+    return not errors
 
 
 PAGES_PATH = REPOSITORY_ROOT_PATH / "pages"
@@ -656,9 +697,9 @@ if __name__ == "__main__":
     else:
         encountered_errors = True
 
-    print("\nLinks to optional tables")
+    print("\nConditional links")
     if check_links_to(schema_descriptors):
-        print("✔︎ `links_to` properties name a field of an optional table")
+        print("✔︎ `links_to` properties reference primary keys")
     else:
         encountered_errors = True
 

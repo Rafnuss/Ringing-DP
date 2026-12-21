@@ -241,8 +241,7 @@
       use: used
       definition: >-
         The organisation that issues rings and keeps the records for a country or region
-        (e.g. the BTO, SAFRING, the BBL). Identified by its three-letter EURING scheme
-        code.
+        (e.g. the BTO, SAFRING, the BBL). Ringing DP identifies it with a value from the ringing scheme vocabulary.
       ringing_dp: "`ring_scheme` (the scheme that issued the ring)"
       schemes:
         North America: banding office
@@ -252,7 +251,7 @@
         The three-letter EURING code of a ringing scheme (`GPN` Kenya, `FPP` South
         Africa). Not to be confused with a scheme's codes for age, sex and so on, which
         belong to a code system.
-      ringing_dp: "`ring_scheme`, first part of `bird_id`"
+      ringing_dp: "Translate issuer codes before filling `ring_scheme`. For example, `GPN` maps to `eastern_african_ringing`. Preserve existing `bird_id` values."
     - term: code system
       use: used
       definition: >-
@@ -291,7 +290,7 @@
       definition: >-
         A person licensed to ring birds, or a ringing group. Named only in the optional
         `ringers` table, with consent.
-      ringing_dp: "`recorded_by`, `ringers`"
+      ringing_dp: "`ringer_id`, `ringers`"
       schemes:
         North America: bander
         ABBBS: bander
@@ -302,7 +301,7 @@
         The person who resighted, found or reported a bird in a report: a ringer or a
         member of the public (finder, observer). Given as a code; names of the public
         are not published.
-      ringing_dp: "`reports.recorded_by`"
+      ringing_dp: "`reports.ringer_id`"
       schemes:
         EURING: finder (in Remarks)
         North America: finder, who reported

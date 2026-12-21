@@ -5,6 +5,9 @@ permalink: /schemes/other/
 
 Short notes on ringing (banding) schemes outside Europe and Africa, and on initiatives that cross schemes. Each note says only what the cited sources show (accessed 2026-12-17). Anything not confirmed is marked *unverified*. For AFRING and Australia see [AFRING]({{ '/schemes/afring/' | relative_url }}) and [ABBBS]({{ '/schemes/abbbs/' | relative_url }}).
 
+* Contents
+{:toc}
+
 ## Summary
 
 | Scheme | Submission | Record model | Age system | Coordinates | Public data |

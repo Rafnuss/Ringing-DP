@@ -30,12 +30,12 @@
     - name: Ringing Scheme
       example: GBT
       to: [captures.ring_scheme]
-      value: [GBT]
-      how: EURING scheme codes are used for every scheme in Ringing DP.
+      value: [british_irish_ringing]
+      how: Use the issuer value from the Ringing DP ringing scheme vocabulary.
     - name: Primary Identification Method
       example: A0
       to: [captures.bird_id]
-      value: ["GBT:Y12345"]
+      value: ["british_irish_ringing:Y12345"]
       how: A0 is a metal ring; the bird is identified by scheme and ring number.
     - name: Identification Number
       example: "....Y12345"
@@ -68,17 +68,11 @@
     - name: Age Concluded
       example: "3"
       table: age
-    - name: Date
-      example: "14092024"
+    - name: Date, Time
+      example: "14092024 | 0730"
       to: [captures.datetime]
       value: ["2024-09-14T07:30+01:00"]
       how: Date and Time become one ISO 8601 value; the UTC offset is added, since EURING time has none.
-      match: close
-    - name: Time
-      example: "0730"
-      to: [captures.datetime]
-      value: ["(with Date)"]
-      how: Local time; see Date.
       match: close
     - name: Latitude, Longitude
       example: "52.2500 | -0.5000"
@@ -137,13 +131,13 @@
     - name: Ring
       example: H0331
       to: [captures.ring_number, captures.bird_id]
-      value: [H0331, "GPN:H0331"]
+      value: [H0331, "eastern_african_ringing:H0331"]
       how: The bird is identified by scheme and ring number.
     - name: Scheme
       example: RSEA
       to: [captures.ring_scheme]
-      value: [GPN]
-      how: The EURING scheme code of the RSEA (Kenya).
+      value: [eastern_african_ringing]
+      how: The Ringing DP value for RSEA.
     - name: Code
       example: "1"
       table: encounter
@@ -212,7 +206,7 @@
       table: brood_patch
     - name: RingedBy
       example: R03
-      to: [captures.recorded_by]
+      to: [captures.ringer_id]
       value: [R03]
       how: Initials become a code of ringers.csv, where names are kept only with consent.
 
@@ -229,8 +223,8 @@
     - name: Ring
       example: BC23001
       to: [captures.ring_number, captures.bird_id]
-      value: [BC23001, "FPP:BC23001"]
-      how: The bird is identified by scheme and ring number (FPP is SAFRING's EURING scheme code).
+      value: [BC23001, "southern_african_ringing:BC23001"]
+      how: The bird is identified by scheme and ring number (FPP is the EURING alias for southern_african_ringing).
     - name: Code
       example: "2"
       table: encounter
@@ -248,7 +242,7 @@
       match: close
     - name: Ringer
       example: "1234"
-      to: [captures.recorded_by]
+      to: [captures.ringer_id]
       value: ["1234"]
       how: The ringer number becomes a code of ringers.csv.
     - name: Age
@@ -301,8 +295,8 @@
     - name: Band Number
       example: "2591-12345"
       to: [captures.ring_number, captures.bird_id, captures.ring_scheme]
-      value: ["259112345", "NAW:259112345", NAW]
-      how: The hyphen between prefix and number is removed; NAW is the EURING code of the North American program.
+      value: ["259112345", "north_american_banding:259112345", north_american_banding]
+      how: The hyphen between prefix and number is removed; NAW maps to north_american_banding.
     - name: Species (alpha code)
       example: SOSP
       to: [captures.avibase_id]
@@ -367,7 +361,7 @@
     - name: Band number
       example: "040-12345"
       to: [captures.ring_number, captures.bird_id]
-      value: ["04012345", "AAC:04012345"]
+      value: ["04012345", "australian_banding:04012345"]
       how: The hyphen is removed; the bird is identified by scheme and band number.
     - name: Retrap
       example: R

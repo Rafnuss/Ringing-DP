@@ -1,6 +1,2 @@
-columns:
-  - description: >
-      Ringing DP follows the code lists of the Ringing Scheme of Eastern Africa (RSEA) e-schedule and is modelled on [Camtrap DP](https://camtrap-dp.tdwg.org/) and [GeoLocator DP](https://geopressure.org/GeoLocator-DP/). The website uses the [petridish](https://peterdesmet.com/petridish/) Jekyll theme.
-
 license: >
   Licensed under an [MIT License](https://github.com/Rafnuss/Ringing-DP/blob/main/LICENSE).

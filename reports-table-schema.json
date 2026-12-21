@@ -2,34 +2,46 @@
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "name": "reports",
   "title": "Reports",
-  "description": "Optional table with encounters of ringed birds outside the sessions of the dataset: one row per bird resighted, found (dead or alive), caught by a ringer elsewhere, or ringed by another scheme, as reported. The place is given in the row (or as a `site_id` when it is a site of the dataset). Maps to a Darwin Core Occurrence with its own date and location.",
+  "description": "One row per encounter outside the dataset’s sessions. Reports can form a standalone package. Each report maps to a Darwin Core Occurrence with its own date and location.",
   "fields": [
     {
       "name": "report_id",
       "description": "Unique identifier of the report. Keep it stable between versions of the dataset.",
       "type": "string",
       "example": "E2051",
-      "constraints": { "required": true, "unique": true },
+      "constraints": { "required": true, "unique": true, "pattern": "^.*\\S.*$" },
       "dwc": "occurrenceID",
       "dwc_rule": "stable and globally unique, e.g. `ark:report:2051`"
     },
     {
       "name": "bird_id",
-      "description": "Identifier of the individual bird, the same on every encounter, also after a ring change. By default the EURING scheme code and the first ring number, joined by a colon.",
+      "description": "Identifier of the individual bird, the same on every encounter, also after a ring change. By default the Ringing DP scheme value and the first ring number, joined by a colon.",
       "type": "string",
-      "example": "GPN:K58415",
+      "example": "eastern_african_ringing:K58415",
       "constraints": { "required": true, "pattern": "^\\S+$" },
       "dwc": "organismID",
-      "dwc_rule": "`<EURING scheme code>:<first ring number>`, e.g. `GPN:K58415`; the same on every encounter of the bird, in `captures` and `reports`"
+      "dwc_rule": "Use the stable `bird_id` across captures, reports and ring changes. Preserve previously assigned IDs."
     },
     {
       "name": "ring_scheme",
-      "description": "EURING code of the scheme that issued the ring (e.g. `GPN` Kenya, `FPP` South Africa, `NAW` USA and Canada, `AAC` Australia).",
+      "description": "Scheme that issued the ring in `ring_number`, using a supported value from the Ringing DP ringing_scheme vocabulary.",
       "type": "string",
-      "example": "GPN",
-      "constraints": { "required": true, "pattern": "^[A-Z]{3}$" },
+      "example": "eastern_african_ringing",
+      "constraints": {
+        "required": true,
+        "enum": ["australian_banding", "new_zealand_banding", "southern_african_ringing", "british_irish_ringing", "eastern_african_ringing", "north_american_banding"]
+      },
       "dwc": "eMoF: ring number (MVB000022)",
-      "dwc_rule": "scheme and number in one value, e.g. `GPN K58415`, when they differ from `organismID`"
+      "dwc_rule": "scheme and number in one value, e.g. `eastern_african_ringing K58415`, when they differ from `organismID`",
+      "vocabulary": "ringing_scheme",
+      "categories": [
+        { "value": "australian_banding", "label": "ABBBS" },
+        { "value": "new_zealand_banding", "label": "New Zealand National Bird Banding Scheme" },
+        { "value": "southern_african_ringing", "label": "SAFRING" },
+        { "value": "british_irish_ringing", "label": "BTO" },
+        { "value": "eastern_african_ringing", "label": "RSEA" },
+        { "value": "north_american_banding", "label": "North American Bird Banding Program" }
+      ]
     },
     {
       "name": "ring_number",
@@ -57,8 +69,26 @@
       "dwc": "eMoF: ring action"
     },
     {
+      "name": "previous_ring_scheme",
+      "description": "Scheme that issued the ring in `previous_ring_number`, using the same vocabulary as `ring_scheme`. Record it when known, even if both rings came from the same scheme. An empty cell leaves the previous issuer unspecified.",
+      "type": "string",
+      "example": "eastern_african_ringing",
+      "vocabulary": "ringing_scheme",
+      "constraints": {
+        "enum": ["australian_banding", "new_zealand_banding", "southern_african_ringing", "british_irish_ringing", "eastern_african_ringing", "north_american_banding"]
+      },
+      "categories": [
+        { "value": "australian_banding", "label": "ABBBS" },
+        { "value": "new_zealand_banding", "label": "New Zealand National Bird Banding Scheme" },
+        { "value": "southern_african_ringing", "label": "SAFRING" },
+        { "value": "british_irish_ringing", "label": "BTO" },
+        { "value": "eastern_african_ringing", "label": "RSEA" },
+        { "value": "north_american_banding", "label": "North American Bird Banding Program" }
+      ]
+    },
+    {
       "name": "previous_ring_number",
-      "description": "Number of the ring that was replaced or removed.",
+      "description": "Number of the ring that was replaced or removed. Record its issuer in `previous_ring_scheme` when known.",
       "type": "string",
       "constraints": { "pattern": "^[A-Z0-9]+$" },
       "dwc": "eMoF: previous ring number"
@@ -85,7 +115,7 @@
       "type": "string",
       "example": "2019-05-06T07:30:00+03:00",
       "constraints": {
-        "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?(/\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-](0\\d|1[0-4]):[0-5]\\d))?)?)?)?$",
+        "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-]((0\\d|1[0-3]):[0-5]\\d|14:00)))?)?)?(/\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-]((0\\d|1[0-3]):[0-5]\\d|14:00)))?)?)?)?$",
         "required": true
       },
       "dwc": "eventDate",
@@ -93,11 +123,16 @@
     },
     {
       "name": "site_id",
-      "description": "Site of the encounter, when it is a site of the dataset (e.g. a colour ring read at the ringing station); links to `sites`. Otherwise leave it empty and give `latitude` and `longitude`.",
+      "description": "Site of the encounter, when it is a site of the dataset (e.g. a colour ring read at the ringing station); links to `sites`. Otherwise give coordinates, a locality or a country code at the available precision.",
       "type": "string",
       "example": "L17",
       "dwc": "locationID",
-      "dwc_rule": "when the report is at a site; its coordinates then come from `sites`"
+      "dwc_rule": "when the report is at a site; its coordinates then come from `sites`",
+      "links_to": {
+        "resource": "sites",
+        "field": "site_id",
+        "required": true
+      }
     },
     {
       "name": "locality",
@@ -116,17 +151,17 @@
     },
     {
       "name": "latitude",
-      "description": "Latitude in decimal degrees (WGS 84) of the encounter. Required when `site_id` is empty.",
+      "description": "Latitude in decimal degrees (WGS 84) of the encounter. Give both coordinates when known. Leave empty when using `site_id` or when only a locality or country is known.",
       "type": "number",
-      "example": -3.31,
+      "example": "-3.31",
       "constraints": { "minimum": -90, "maximum": 90 },
       "dwc": "decimalLatitude"
     },
     {
       "name": "longitude",
-      "description": "Longitude in decimal degrees (WGS 84) of the encounter. Required when `site_id` is empty.",
+      "description": "Longitude in decimal degrees (WGS 84) of the encounter. Give both coordinates when known. Leave empty when using `site_id` or when only a locality or country is known.",
       "type": "number",
-      "example": 40.02,
+      "example": "40.02",
       "constraints": { "minimum": -180, "maximum": 180 },
       "dwc": "decimalLongitude"
     },
@@ -134,13 +169,13 @@
       "name": "coordinate_uncertainty",
       "description": "Radius in metres of the circle around `latitude`/`longitude` that certainly contains the true position. Replaces the schemes' coordinate-accuracy codes (e.g. a place known to the nearest village or 10 km).",
       "type": "number",
-      "example": 5000,
+      "example": "5000",
       "constraints": { "minimum": 1 },
       "dwc": "coordinateUncertaintyInMeters"
     },
     {
       "name": "avibase_id",
-      "description": "Avibase taxon concept of the bird, as identified in the report. Empty only if the species was not identified.",
+      "description": "Avibase taxon concept of the bird, as identified in the report. Leave empty when no concept can be assigned confidently.",
       "type": "string",
       "example": "avibase-0E3C2C61",
       "constraints": { "pattern": "^avibase-[0-9A-F]{8}$" },
@@ -169,7 +204,7 @@
       "name": "released",
       "description": "Whether the bird was released alive after the encounter (by the finder, a rehabilitation centre or a ringer). Empty for a resighting.",
       "type": "boolean",
-      "example": true,
+      "example": "true",
       "dwc": "eMoF: released"
     },
     {
@@ -200,7 +235,7 @@
       "name": "circumstances_presumed",
       "description": "`true` when `circumstances` was presumed by the scheme rather than stated by the finder (EURING *Circumstances presumed*).",
       "type": "boolean",
-      "example": false,
+      "example": "false",
       "dwc": "eMoF: circumstances presumed"
     },
     {
@@ -264,7 +299,7 @@
       "name": "calendar_year",
       "description": "Calendar year of life: 1 = hatched this calendar year, 2 = hatched last calendar year, … Filled from calendar-year systems (EURING, North America).",
       "type": "integer",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 1 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -273,7 +308,7 @@
       "name": "calendar_year_exact",
       "description": "`true` if the bird is in exactly `calendar_year`; `false` if it is in that year or older (e.g. EURING 4, BBL AHY).",
       "type": "boolean",
-      "example": false,
+      "example": "false",
       "dwc": "eMoF: age",
       "dwc_rule": "with `calendar_year`"
     },
@@ -281,7 +316,7 @@
       "name": "age_years_min",
       "description": "Minimum age in years since hatching, when the scheme records age in years (ABBBS, New Zealand, SAFRING 5–9).",
       "type": "number",
-      "example": 1,
+      "example": "1",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -290,7 +325,7 @@
       "name": "age_years_max",
       "description": "Maximum age in years since hatching; empty when open-ended (e.g. ABBBS `2+`).",
       "type": "number",
-      "example": 2,
+      "example": "2",
       "constraints": { "minimum": 0 },
       "dwc": "eMoF: age",
       "dwc_rule": "method from `age_method`"
@@ -331,14 +366,14 @@
     },
     {
       "name": "tag_id",
-      "description": "Identifier of a tracking device read or retrieved, to link to a GeoLocator DP or Movebank deployment.",
+      "description": "Identifier of the physical tracking device read or retrieved in this report. A device can be reused in several deployments.",
       "type": "string",
       "dwc": "ResourceRelationship",
-      "dwc_rule": "to the tag deployment in Movebank or GeoLocator DP (`relationshipOfResource` `tagged with` or `tag retrieved`)"
+      "dwc_rule": "Link to the corresponding deployment in GeoLocator DP or Movebank when it can be identified from the device, bird and encounter date. Use `tagged with` or `tag retrieved` as the relationship."
     },
     {
-      "name": "recorded_by",
-      "description": "Who reported the encounter: a `ringer_id` of `ringers` when that table is present and the observer is in it, otherwise a code or permit number. Names of finders and observers are not published here.",
+      "name": "ringer_id",
+      "description": "Identifier of the person or group who reported the encounter, including a finder or observer. When `ringers` is present, use an ID from that table. A directory row with just the ID is sufficient. Without a directory, use a code or permit number. Keep names out of this field.",
       "type": "string",
       "example": "R01",
       "dwc": "recordedBy",
@@ -414,14 +449,5 @@
   ],
   "missingValues": [""],
   "primaryKey": ["report_id"],
-  "fieldsMatch": "partial",
-  "foreignKeys": [
-    {
-      "fields": ["site_id"],
-      "reference": {
-        "resource": "sites",
-        "fields": ["site_id"]
-      }
-    }
-  ]
+  "fieldsMatch": "partial"
 }

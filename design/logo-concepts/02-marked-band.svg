@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bird ring with identification marks">
+  <rect width="128" height="128" rx="22" fill="#1f3a34"/>
+  <path d="M26 45v38c0 9 17 16 38 16s38-7 38-16V45" fill="none" stroke="#fff" stroke-width="5"/>
+  <ellipse cx="64" cy="45" rx="38" ry="16" fill="none" stroke="#fff" stroke-width="5"/>
+  <path d="M49 73v9m10-8v9m10-9v9m10-10v9" fill="none" stroke="#c9a54a" stroke-width="4" stroke-linecap="round"/>
+</svg>

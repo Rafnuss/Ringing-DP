@@ -18,7 +18,7 @@
   const systemLabel = Object.fromEntries((D.codeSystems || []).map((c) => [c.value, c.label]));
 
   const CONCEPTS = [
-    ["Ring and bird", ["ring_scheme", "ring_number", "bird_id", "ring_action", "previous_ring_number"]],
+    ["Ring and bird", ["ring_scheme", "ring_number", "bird_id", "ring_action", "previous_ring_scheme", "previous_ring_number"]],
     ["Encounter", ["encounter_type", "vitality", "released", "circumstances", "catching_method"]],
     ["Treatment", ["manipulation"]],
     ["Species", ["avibase_id"]],
@@ -30,7 +30,7 @@
     ["Scores", ["fat_score", "fat_scale", "muscle_score", "muscle_scale", "brood_patch", "brood_patch_scale"]],
     ["Moult", ["primary_moult", "secondary_moult", "tertial_moult", "tail_moult", "body_moult"]],
     ["Marks", ["marks", "colour_marks", "tag_id"]],
-    ["Ringer", ["recorded_by"]],
+    ["Ringer", ["ringer_id"]],
   ];
   const MATCH_TEXT = {
     exact: "same meaning",
@@ -296,6 +296,10 @@
   }
 
   function init() {
+    const banner = document.querySelector(".draft-banner");
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--banner-height", `${banner.offsetHeight + 8}px`);
+    }).observe(banner);
     document.querySelectorAll(".scheme-overview").forEach(renderOverview);
     const select = document.getElementById("scheme-select");
     if (select) select.addEventListener("change", (e) => choose(e.target.value));
@@ -303,6 +307,7 @@
     const here = document.querySelector(".scheme-overview[data-scheme]");
     const param = new URLSearchParams(location.search).get("scheme");
     if (here && param === null && !current()) choose(here.dataset.scheme);
+    else if (param !== null) choose(current());
     else render(current());
   }
 

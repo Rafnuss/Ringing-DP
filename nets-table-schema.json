@@ -4,7 +4,7 @@
   "fieldsMatch": "partial",
   "name": "nets",
   "title": "Nets",
-  "description": "Optional table with the fixed net positions of a site: one row per net position. A net moved to a new position gets a new `net_id`, so a row never changes. Session effort stays in `sessions` (`net_ids`, `net_count`, `net_length`); this table only describes the nets. A net is a line, located by its two poles (`start_*`, `end_*`) or, when less is known, by one point or by its site alone. Fill in what you have, in this order: (1) both poles known: give both pairs of coordinates and leave `length` empty, since the length is the distance between the poles; (2) one point known (a GPS position taken at the net, or at one pole): give it as `start_latitude`/`start_longitude`, leave the `end_*` fields empty and give `length`; never copy the start into the end, as two identical points mean a net of length zero; say in `net_remarks` where the point is (pole, centre of the net); (3) no coordinates: give `length` if known; the net is then placed by its `site_id` only. Latitude and longitude of a pole always come as a pair. If a row has both poles and a `length` that disagree, the poles are used.",
+  "description": "One row per fixed net position at a site. Assign a new `net_id` when moving a net. Record effort in `sessions`.",
   "primaryKey": ["net_id"],
   "foreignKeys": [
     {
@@ -18,17 +18,17 @@
   "fields": [
     {
       "name": "net_id",
-      "description": "Unique identifier of the net position, referenced by `captures.net_id`. Unique in the dataset, not only within the site, e.g. the site and the net code joined by a colon.",
+      "description": "Identifier of the net position, unique across sites. Use a value without commas or spaces, such as the site and net code joined by a colon. Refer to it in `sessions.net_ids` and `captures.net_id`.",
       "type": "string",
       "example": "L17:N04",
-      "constraints": { "required": true, "unique": true }
+      "constraints": { "required": true, "unique": true, "pattern": "^[^,\\s]+$" }
     },
     {
       "name": "site_id",
       "description": "Site of the net; links to `sites`.",
       "type": "string",
       "example": "L17",
-      "constraints": { "required": true }
+      "constraints": { "required": true, "pattern": "^.*\\S.*$" }
     },
     {
       "name": "net_code",
@@ -41,55 +41,55 @@
       "description": "Latitude in decimal degrees (WGS 84) of the first pole, or of the only known point of the net (see the table description). Give it together with `start_longitude`.",
       "type": "number",
       "constraints": { "minimum": -90, "maximum": 90 },
-      "example": -3.3745
+      "example": "-3.3745"
     },
     {
       "name": "start_longitude",
       "description": "Longitude in decimal degrees (WGS 84) of the first pole, or of the only known point of the net. Give it together with `start_latitude`.",
       "type": "number",
       "constraints": { "minimum": -180, "maximum": 180 },
-      "example": 39.9912
+      "example": "39.9912"
     },
     {
       "name": "end_latitude",
       "description": "Latitude in decimal degrees (WGS 84) of the second pole. Leave empty when only one point of the net is known; do not repeat the start. Give it together with `end_longitude`.",
       "type": "number",
       "constraints": { "minimum": -90, "maximum": 90 },
-      "example": -3.3747
+      "example": "-3.3747"
     },
     {
       "name": "end_longitude",
       "description": "Longitude in decimal degrees (WGS 84) of the second pole. Leave empty when only one point of the net is known. Give it together with `end_latitude`.",
       "type": "number",
       "constraints": { "minimum": -180, "maximum": 180 },
-      "example": 39.9913
+      "example": "39.9913"
     },
     {
       "name": "length",
       "description": "Length of the net in metres. Leave empty when both poles are given, as it is then the distance between them; give it when no or only one pole is known.",
       "type": "number",
-      "example": 12,
+      "example": "12",
       "constraints": { "minimum": 0 }
     },
     {
       "name": "height",
       "description": "Height of the net in metres.",
       "type": "number",
-      "example": 2.5,
+      "example": "2.5",
       "constraints": { "minimum": 0 }
     },
     {
       "name": "shelves",
       "description": "Number of shelves (panels).",
       "type": "integer",
-      "example": 4,
+      "example": "4",
       "constraints": { "minimum": 1 }
     },
     {
       "name": "mesh_size",
       "description": "Mesh size in millimetres (stretched mesh, knot to knot across the diagonal).",
       "type": "number",
-      "example": 16,
+      "example": "16",
       "constraints": { "minimum": 0 }
     },
     {

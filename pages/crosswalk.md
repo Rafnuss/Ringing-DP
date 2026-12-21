@@ -1,9 +1,11 @@
 ---
-title: Crosswalk
+title: Translation tables
 permalink: /crosswalk/
 ---
 
-Ringing DP stores [vocabulary]({{ '/vocabularies/' | relative_url }}) words, not scheme codes. A **translation table** says, for one scheme and one concept, which Ringing DP values each code gives. The tables are CSV files in [`translations/<code_system>/`]({{ site.github.repository_url }}/tree/main/translations), read by converters in both directions and tested against the schemas. A record keeps its original codes in the `verbatim_*` columns and names their system in `code_system`, so nothing is lost when a translation is not exact.
+A translation table maps one code system and concept to one or more [Ringing DP values]({{ '/vocabularies/' | relative_url }}). [Download the CSV files]({{ site.github.repository_url }}/tree/main/translations) or jump to {% for system in site.data.vocabularies.code_system %}{% if site.data.translations[system.value] %}[{{ system.label }}](#{{ system.value }}) · {% endif %}{% endfor %}[writing back](#writing-back-to-a-scheme).
+
+Preserve the original encounter, age, sex, condition and marks codes in the corresponding `verbatim_*` fields and identify their `code_system`. For other details, keep the source record or add [extra columns]({{ '/extensions/#extra-columns' | relative_url }}). Several codes can produce the same values, so reversing a translation can be ambiguous.
 
 Columns of a translation table: `code` (the scheme's code; its meaning is defined in the scheme's own code list, see below), one column per Ringing DP field it fills, `match` and `note`. One code can fill several fields: EURING age `5` gives `life_stage = full_grown`, `calendar_year = 2`, `calendar_year_exact = true`. An empty cell leaves the field empty.
 
@@ -11,7 +13,7 @@ Columns of a translation table: `code` (the scheme's code; its meaning is define
 
 | Level | Meaning |
 |---|---|
-| `exact` | the code and the Ringing DP values mean the same |
+| `exact` | the code and the Ringing DP values mean the same for the mapped concept |
 | `close` | same concept, small differences; check the note |
 | `broad` | the scheme code says more or less than the values; part of the meaning stays only in the verbatim code |
 | `related` | overlapping concepts; translate with care |
@@ -30,6 +32,26 @@ The schemes use three age systems, so Ringing DP has three groups of age fields 
 
 No age is converted across systems: an RSEA immature is not given a calendar year, and a EURING `4` is not called an adult. A calendar year can be derived from age in years and the date only with knowledge of the breeding season, which is left to the user.
 
+## Ring issuer codes
+
+Use these aliases when importing or exporting EURING issuer codes. The Ringing DP value applies to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`.
+
+| EURING code | Ringing DP value |
+|---|---|
+{% for row in site.data.ringing_scheme_aliases %}| `{{ row.euring_code }}` | `{{ row.ringing_scheme }}` |
+{% endfor %}
+
+## Defaults during import
+
+An importer can fill a missing method or scale when the source specification defines it for that field and the associated measurement or score is present. Apply the rule only to data known to follow that source specification. Keep any explicitly recorded method, and leave the method blank if the source protocol is uncertain. The ring issuer identifies the ring and does not establish how a bird was measured.
+
+| Input specification | Source field | Ringing DP value when missing |
+|---|---|---|
+{% for row in site.data.import_defaults %}| [{{ row.input_profile }}]({{ row.source }}) | {{ row.source_field }} | `{{ row.table }}.{{ row.field }} = {{ row.value }}` when `{{ row.requires_field }}` is present |
+{% endfor %}
+
+The [defaults CSV]({{ site.github.repository_url }}/blob/main/_data/import_defaults.csv) is available for import tools. Ringing DP validation checks the result. Importers apply defaults during conversion.
+
 ## Translation tables
 
 {% assign systems = site.data.vocabularies.code_system %}{% for system in systems %}{% assign tables = site.data.translations[system.value] %}{% if tables %}
@@ -39,8 +61,10 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 {% assign source = site.data.code_sources.code_systems[system.value] %}{% if source %}{% assign repo = site.data.code_sources.repositories[source.repository] %}Meaning of the codes: [{{ repo.title }}]({{ repo.url }}).{% endif %}
 
+{% for table in tables %}[{{ table[0] | replace: "_", " " }}](#{{ system.value }}-{{ table[0] }}){% unless forloop.last %} · {% endunless %}{% endfor %}
+
 {% for table in tables %}{% assign list_name = table[0] %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[list_name] %}{% else %}{% assign code_list = nil %}{% endif %}
-<h4 id="{{ system.value }}-{{ table[0] }}">{{ table[0] | replace: "_", " " }}</h4>
+<h4 id="{{ system.value }}-{{ table[0] }}">{{ table[0] | replace: "_", " " }} <a class="small" href="{{ '/translations/' | append: system.value | append: '/' | append: table[0] | append: '.csv' | relative_url }}">CSV</a></h4>
 <table class="small">
   <thead><tr>{% for cell in table[1][0] %}<th>{% if cell[0] == "code" or cell[0] == "match" or cell[0] == "note" %}{{ cell[0] }}{% else %}<code>{{ cell[0] }}</code>{% endif %}</th>{% if cell[0] == "code" and code_list %}<th>label</th>{% endif %}{% endfor %}</tr></thead>
   <tbody>
@@ -52,7 +76,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 ## Writing back to a scheme
 
-Because the verbatim codes are kept, a record converted from a scheme can be written back exactly. A record collected in Ringing DP can be written to a scheme's format by reading the translation tables backwards, choosing for each combination of values the code marked `exact`. Concepts without a code in the target scheme go to its remarks field (for EURING: secondary, tertial and tail moult, body moult, colour-mark combinations).
+When exporting to the original scheme, reuse the verbatim codes if the observations are unchanged. For a new record, look for a unique `exact` match across all relevant fields. If several codes fit or none matches exactly, check the scheme’s instructions before choosing a code. Concepts without a code in the target scheme go to its remarks field (for EURING: secondary, tertial and tail moult, body moult, colour-mark combinations).
 
 ## Darwin Core
 
