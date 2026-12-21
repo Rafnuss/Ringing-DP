@@ -577,7 +577,7 @@ def check_example_data() -> bool:
         reports = path.parent / "reports.csv"
         reports.write_text(csv_text)
         errors.extend(validate_package(path))
-        for old, new in [("2019-05", "2019-02-30"), ("resighting", "bad_value"), ("locality", "site_id"), ("report_id", "renamed_id")]:
+        for old, new in [("2019-05", "2019-02-30"), ("resighting", "bad_value"), ("locality", "site_id"), (",5000", ","), ("report_id", "renamed_id")]:
             reports.write_text(csv_text.replace(old, new))
             if not validate_package(path):
                 errors.append(f"accepted invalid reports example: {new}")
@@ -599,7 +599,8 @@ def check_example_data() -> bool:
             errors.append("accepted incomplete inline schema")
 
     for table, row in [
-        ("sites", {}), ("sites", {"latitude": "0"}),
+        ("reports", {"locality": "Gede"}),
+        ("reports", {"site_id": "L17", "coordinate_uncertainty": "10"}),
         ("captures", {"fat_score": "9", "fat_scale": "kaiser_1993"}),
         ("captures", {"verbatim_age": "1"}),
         ("sessions", {"start_datetime": "2020-01-02", "end_datetime": "2020-01-01"}),

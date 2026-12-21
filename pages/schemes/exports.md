@@ -57,7 +57,7 @@ Rows: captures in sessions with `sessions.protocol` `constant_effort` and a `ses
 
 | EuroCES | Ringing DP | Rule |
 |---|---|---|
-| `countryID`, `siteID` | `sites.country_code`, `sites.site_id` | the national CES codes, if `site_id` is not already one |
+| `countryID`, `siteID` | site coordinates, `sites.site_id` | resolve the country from the site location and look up the national CES codes |
 | `lat`, `long` | `sites.latitude`, `sites.longitude` | |
 | `habitat` | – | one of `DS`, `FA`, `GN`, `RB`, `WD`, `WS`, chosen per site when exporting (`sites.habitat` is free text) |
 | `visit` | `sessions.visit_period` | 1–13 |
@@ -95,7 +95,7 @@ eBird has a *Banding/Ringing* protocol (`P33`) for birds recorded because they w
 | common name, genus, species | `captures.avibase_id` | eBird (Clements) taxon |
 | number | `captures.bird_id` | distinct birds of the taxon in the session (new and retrapped) |
 | location name, latitude, longitude | `sites.locality`, `sites.latitude`, `sites.longitude` | |
-| country code | `sites.country_code` | or computed from the coordinates |
+| country code | site coordinates | derive from the location where unambiguous |
 | date, start time | `sessions.start_datetime` | local |
 | duration | `sessions.start_datetime`, `sessions.end_datetime` | minutes |
 | protocol | – | `Banding` |

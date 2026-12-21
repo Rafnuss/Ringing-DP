@@ -43,7 +43,7 @@ Scores without a common meaning are stored as numbers with the name of their sca
 ### 7. Precision is explicit
 
 - Dates and times are one ISO 8601 value, as in Darwin Core `eventDate`: a date (`2019-05-06`), or a date and time with its UTC offset (`2019-05-06T06:00:00+03:00`). A time without an offset is refused, so there is never a doubt about the time zone, and a session over midnight simply ends on the next day. A report may give a month (`2019-05`) or an interval (`2019-05-01/2019-05-10`), which replaces the schemes' date-accuracy codes.
-- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. A place that is an area (a minute square, a 10-minute block, a reserve, a coarsened private place) is given as an optional GeoJSON `geometry`; `latitude`/`longitude` are then its centre and `coordinate_uncertainty` stays empty. Keep the original grid label in an extra column if the grid system or rounding convention matters.
+- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. A place that is an area (a minute square, a 10-minute block, a reserve, a coarsened private place) is given as an optional GeoJSON `geometry`; give a representative point and an uncertainty radius that covers the area. Keep the original grid label in an extra column if the grid system or rounding convention matters.
 
 ### 8. Effort is numeric
 

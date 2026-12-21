@@ -40,16 +40,16 @@ For example, this complete manifest describes a package with one file, `reports.
 ```
 
 ```csv
-report_id,bird_id,ring_scheme,ring_number,ring_action,encounter_type,datetime,locality
-R1,eastern_african_ringing:K58415,eastern_african_ringing,K58415,unknown,resighting,2019-05,Gede
+report_id,bird_id,ring_scheme,ring_number,ring_action,encounter_type,datetime,locality,latitude,longitude,coordinate_uncertainty
+R1,eastern_african_ringing:K58415,eastern_african_ringing,K58415,unknown,resighting,2019-05,Gede,-3.31,40.02,5000
 ```
 
 Use exact column names. Include all starred columns and leave missing optional values empty. Use vocabulary values exactly as written. Read identifiers as text to preserve leading zeros. See [extensions]({{ '/extensions/' | relative_url }}) for project-specific fields.
 
 ## Rules across columns
 
-- Provide a [site location]({{ '/tables/sites/' | relative_url }}) or a [report location]({{ '/tables/reports/' | relative_url }}) at the precision you know. Keep latitude and longitude together.
-- Give real calendar dates. An interval or session cannot end before it starts.
+- Provide a [site location]({{ '/tables/sites/' | relative_url }}) or a [report location]({{ '/tables/reports/' | relative_url }}) with a WGS 84 coordinate pair and uncertainty in metres. A report can inherit all three from a linked site. Use an uncertainty radius that covers the plausible area and leave records without a defensible location in the source data.
+- Give real calendar dates. Times of day require a UTC offset or `Z` for UTC. Date-only records remain valid when the time is unknown. An interval or session cannot end before it starts.
 - Follow the [net effort rules]({{ '/tables/sessions/#recording-net-effort' | relative_url }}). A capture and its identified net must belong to the same site.
 - Supply `code_system` with any standard verbatim code and `calendar_year` with `calendar_year_exact`. The lower age bound cannot exceed the upper bound.
 - Include the corresponding scale with a fat, muscle or brood patch score and stay within its documented range.
@@ -71,7 +71,7 @@ A source package will usually come from one ringing programme. Name that program
 
 | Field | What it identifies |
 |---|---|
-| `ring_scheme` in captures and reports | The issuer of the ring in `ring_number`. The pair identifies the ring. |
+| `ring_scheme` in captures and reports | Required issuer of the ring in `ring_number`. The pair identifies the ring. |
 | `previous_ring_scheme` in captures and reports | The issuer of the ring in `previous_ring_number` when a ring was replaced or removed. |
 | `code_system` in captures and reports | The coding rules used for that encounter's `verbatim_*` values. |
 | `ringers.ringer_scheme` | The scheme that assigned the accompanying `scheme_ringer_id`. |

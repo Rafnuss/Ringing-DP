@@ -123,7 +123,7 @@
     },
     {
       "name": "site_id",
-      "description": "Site of the encounter, when it is a site of the dataset (e.g. a colour ring read at the ringing station); links to `sites`. Otherwise give coordinates, a locality or a country code at the available precision.",
+      "description": "Link to a site for its coordinates and uncertainty. When empty, give the report's own coordinates and uncertainty.",
       "type": "string",
       "example": "L17",
       "dwc": "locationID",
@@ -142,16 +142,8 @@
       "dwc": "locality"
     },
     {
-      "name": "country_code",
-      "description": "ISO 3166-1 alpha-2 country code. Optional: it can be computed from `latitude`/`longitude`; give it when the report names the country but not the place, or near a border or at sea.",
-      "type": "string",
-      "example": "KE",
-      "constraints": { "pattern": "^[A-Z]{2}$" },
-      "dwc": "countryCode"
-    },
-    {
       "name": "latitude",
-      "description": "Latitude in decimal degrees (WGS 84) of the encounter. Give both coordinates when known. Leave empty when using `site_id` or when only a locality or country is known.",
+      "description": "Latitude in decimal degrees (WGS 84). Required with the other coordinate and uncertainty when no site is referenced.",
       "type": "number",
       "example": "-3.31",
       "constraints": { "minimum": -90, "maximum": 90 },
@@ -159,7 +151,7 @@
     },
     {
       "name": "longitude",
-      "description": "Longitude in decimal degrees (WGS 84) of the encounter. Give both coordinates when known. Leave empty when using `site_id` or when only a locality or country is known.",
+      "description": "Longitude in decimal degrees (WGS 84). Required with the other coordinate and uncertainty when no site is referenced.",
       "type": "number",
       "example": "40.02",
       "constraints": { "minimum": -180, "maximum": 180 },
@@ -167,7 +159,7 @@
     },
     {
       "name": "coordinate_uncertainty",
-      "description": "Radius in metres of the circle around `latitude`/`longitude` that certainly contains the true position. Replaces the schemes' coordinate-accuracy codes (e.g. a place known to the nearest village or 10 km).",
+      "description": "Radius in metres around the coordinate pair that encompasses the plausible location. For an area, cover its full extent. Required when no site is referenced.",
       "type": "number",
       "example": "5000",
       "constraints": { "minimum": 1 },

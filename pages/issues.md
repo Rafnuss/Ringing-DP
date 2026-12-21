@@ -25,7 +25,7 @@ Open questions in [{{ repo.title }}]({{ repo.url }}/issues?q=is%3Aissue+label%3A
 {% elsif key == "euring" %}What Ringing DP does meanwhile:
 
 - **Species** are kept as Avibase taxon concepts, not as scheme numbers.
-- **Place codes** are not used: sites have an optional ISO 3166-1 `country_code`, which can also be computed from the coordinates.
+- **Place codes** are not used: derive a country for export from the coordinates and their uncertainty where the location is unambiguous.
 - Unofficial: no EURING decision exists for these questions yet.
 {% endif %}{% endfor %}
 

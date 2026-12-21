@@ -20,7 +20,7 @@ A row goes to `captures` when the bird was caught and handled during one of the 
 
 Rules:
 
-1. **A report holds its own place.** Give a coordinate pair with its uncertainty when known. If only a locality or country was reported, keep that level of precision. Use `site_id` instead only when the place is a site of the dataset, e.g. a colour ring read at the ringing station. A one-off place needs no site row.
+1. **A report holds its own place.** Give a coordinate pair and its uncertainty in metres, or use `site_id` to inherit all three from a site. When georeferencing a place name, use a radius that reflects the precision of the source. A one-off place needs no site row.
 2. **A report holds its own date.** `datetime` is required. An uncertain date is a month, a year or an interval, not a code.
 3. **The bird links the two tables.** `bird_id` is the same in `captures` and `reports`, so the history of a bird is the rows of both tables with its `bird_id`, sorted by date.
 4. **No effort.** Reports never count towards effort and must not be used to compute catch rates.

@@ -34,7 +34,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 ## Ring issuer codes
 
-Use these aliases when importing or exporting EURING issuer codes. The Ringing DP value applies to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`.
+Use these aliases when importing or exporting EURING issuer codes. The Ringing DP value applies to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. The table covers the issuers supported by this draft. The [EURING exchange-code table mirrored by the euring Python package](https://github.com/observation/euring/blob/main/src/euring/data/code_table_ringing_scheme.py) includes additional current and historical issuers. Add a vocabulary value and alias for an unsupported issuer before importing its records.
 
 | EURING code | Ringing DP value |
 |---|---|

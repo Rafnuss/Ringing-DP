@@ -21,7 +21,7 @@
   name: EURING
   title: EURING Exchange Code 2020
   region: Europe, North Africa and the Middle East
-  members: About 40 national schemes exchange data in this format, for example the BTO (Britain and Ireland, GBT), Vogelwarte Sempach (Switzerland, SWS), Helgoland and Radolfzell (Germany, DEH and DER) and Aranzadi (Spain, ESS).
+  members: About 40 national schemes exchange data in this format, for example the BTO (Britain and Ireland, GBT), Vogelwarte Sempach (Switzerland, HES), Helgoland and Radolfzell (Germany, DEW and DER) and Aranzadi (Spain, ESS).
   code_system: euring_2020
   page: /schemes/euring/
   record: One line per encounter, 64 fields separated by `|`. Fields 1–33 are always coded; biometrics follow.
@@ -263,8 +263,8 @@
       table: condition
     - name: Coords, Locality, Prov
       example: "3355S 1828E | Rondebosch | WC"
-      to: [sites.geometry, sites.latitude, sites.longitude, sites.coordinate_uncertainty, sites.locality, sites.country_code]
-      value: ["3355S 1828E", "-33.925", "18.475", "1310", Rondebosch, ZA]
+      to: [sites.geometry, sites.latitude, sites.longitude, sites.coordinate_uncertainty, sites.locality]
+      value: ["3355S 1828E", "-33.925", "18.475", "1310", Rondebosch]
       how: The minute square is named by its north-west corner; its centre and half-diagonal give the point and its uncertainty. The province goes to the site name or remarks.
       match: close
     - name: Mass
@@ -368,9 +368,9 @@
       table: encounter
     - name: Place, Latitude, Longitude
       example: "Lake Burley Griffin | 35-18S | 149-07E"
-      to: [sites.locality, sites.latitude, sites.longitude, sites.country_code]
-      value: [Lake Burley Griffin, "-35.3", "149.117", AU]
-      how: Degrees and minutes become decimal degrees; the banding place becomes a row of sites.
+      to: [sites.locality, sites.latitude, sites.longitude, sites.coordinate_uncertainty]
+      value: [Lake Burley Griffin, "-35.3", "149.116667", "1500"]
+      how: Degrees and minutes become decimal degrees. The illustrative radius covers a minute of coordinate precision; use a larger radius if the source location is less precise.
       match: close
     - name: Species
       example: "529 Superb Fairy-wren"

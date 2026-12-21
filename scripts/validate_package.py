@@ -18,24 +18,20 @@ SCORE_LIMITS = {
 
 def row_errors(table, row, indexes):
     """Check relationships that cannot be expressed by individual column constraints."""
-    for prefix in {"sites": ("",), "reports": ("",), "nets": ("start_", "end_")}.get(table, ()):
-        if bool(row.get(prefix + "latitude")) != bool(row.get(prefix + "longitude")):
-            yield f"give {prefix}latitude and {prefix}longitude together"
-    if table in ("sites", "reports") and row.get("coordinate_uncertainty") and not row.get("latitude"):
-        yield "coordinate_uncertainty requires a point"
-    if table == "sites":
-        if not (row.get("latitude") or row.get("geometry")):
-            yield "supply a point or geometry"
-        if row.get("geometry"):
-            if json.loads(row["geometry"]).get("type") not in ("Polygon", "MultiPolygon"):
-                yield "geometry must be a Polygon or MultiPolygon"
-            if row.get("coordinate_uncertainty"):
-                yield "omit coordinate_uncertainty with geometry"
+    if table == "sites" and row.get("geometry"):
+        if json.loads(row["geometry"]).get("type") not in ("Polygon", "MultiPolygon"):
+            yield "geometry must be a Polygon or MultiPolygon"
     if table == "reports":
-        if not any(row.get(k) for k in ("site_id", "latitude", "country_code", "locality")):
-            yield "give a site, coordinates, locality or country"
-        if row.get("site_id") and (row.get("latitude") or row.get("locality")):
-            yield "use site_id instead of coordinates or locality"
+        location = ("latitude", "longitude", "coordinate_uncertainty")
+        if row.get("site_id"):
+            if any(row.get(key) for key in (*location, "locality")):
+                yield "use site_id instead of coordinates, uncertainty or locality"
+        elif not all(row.get(key) for key in location):
+            yield "give latitude, longitude and coordinate_uncertainty, or site_id"
+    if table == "nets":
+        for pole in ("start", "end"):
+            if bool(row.get(f"{pole}_latitude")) != bool(row.get(f"{pole}_longitude")):
+                yield f"give {pole}_latitude and {pole}_longitude together"
     if table == "nets" and row.get("end_latitude") and row.get("end_longitude"):
         if not (row.get("start_latitude") and row.get("start_longitude")):
             yield "give the first pole before the second"
