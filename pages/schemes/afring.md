@@ -31,15 +31,15 @@ Ringing year: 1 July to 30 June for both SAFRING and RSEA. All outstanding data 
 
 ## Submission format and tools
 
-There is no published exchange format. Ringers fill in an Excel template and upload it on the portal ("My Data" → "Data Upload"; login with the SAFRING or ADU number). Three versions are documented:
+For current submissions, follow the [AFRING data upload instructions](https://www.ringing.africa/upload_data). The schedules below document older formats.
 
 | Version | Where | Columns (in order) |
 |---|---|---|
 | SAFRING electronic schedule, manual §9.3 (2001) | [Ringing manual ch. 9](https://www.ringing.africa/resources/manuals/ring-manual-09.pdf) | Ring, Code, Date, Species, Ringer, Age, Sex, Marking, Condition, Coords, Locality, Province, YrR, Mass, Wing, Moult, Colour rings, Sent |
 | SAFRING "Excel Rings program", Version 1, 21 June 2002, as distributed in 2022 | [Safring-form-for-data-upload.xls](https://birds4africa.org/wp-content/uploads/2022/11/Safring-form-for-data-upload.xls) (sheets Introduction, Methods, Species, Lookups, Rings) | Ring, Code, Date, Species, Name, Ringer, Age, Sex, Mark, Cond, Coords, Locality, Prov, Country, Mass, Wing, Head, Culmen, Tail, Tarsus, Moult, Brood, Colour rings, Sent, Notes, Ring_time, Trainee |
-| RSEA Electronic Ring Schedule, March 2016 (current file name `Ring eSchedule template RSEA_Ver_23.01.xls`) | column lists of template versions are not published (see [issues]({{ '/issues/#afring' | relative_url }})) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
+| RSEA Electronic Ring Schedule, March 2016 | [Ngulia workbooks](https://github.com/A-Rocha-Kenya/ngulia-dataset) | Scheme, Code, Ring, SpeciesNo, Name, Age, Sex, Wing, Head, Tarsus, TM, Mass, (Fat), Bill, BM, Tail, Primary Moult, Secondaries, Tertials, Tail Moult, Body Moult, Brood, RingedBy, AFRING_No, Notes, Plumage, Mark, Cond, Colour rings, Date, Locality, Country, Coords, Latitude, Longitude, Sent |
 
-The 2002 SAFRING workbook's Introduction still describes `YrR` and a Colour column, but its Rings sheet has `Country`, `Ring_time` and `Trainee` instead of `YrR`. The portal "How to" page asks for a trainee's name in a "secondary ringer" column. So the live upload sheet is probably newer than any of these. *Unverified*: the column list of the current portal upload sheet, which needs a login.
+The 2002 SAFRING workbook's Introduction still describes `YrR` and a Colour column, but its Rings sheet has `Country`, `Ring_time` and `Trainee` instead of `YrR`. The portal "How to" page asks for a trainee's name in a "secondary ringer" column.
 
 No mobile data-entry app was found. *BirdRing* (App Store) is a colour-ring reading app for European projects and has nothing to do with AFRING.
 
