@@ -3,7 +3,7 @@ message: If you use Ringing DP, please cite it.
 type: software
 license: MIT
 title: Ringing Data Package (Ringing DP)
-version: "0.1.0-beta"
+version: "0.2.0-beta"
 authors:
   - family-names: Nussbaumer
     given-names: Raphaël

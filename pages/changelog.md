@@ -5,7 +5,9 @@ permalink: /changelog/
 
 Ringing DP is in beta: fields and values may change between versions. See the [manifest guide]({{ '/datapackage/' | relative_url }}) for how to reference a version.
 
-## Unreleased
+## v0.2.0-beta
+
+[Release](https://github.com/Rafnuss/Ringing-DP/releases/tag/v0.2.0-beta)
 
 - The checker gives the same warnings in every time zone when a time lacks its UTC offset.
 - `sites`: give either `geometry`, or `latitude`, `longitude` and `coordinate_uncertainty`. If both are given, `geometry` is used.
