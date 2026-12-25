@@ -12,11 +12,12 @@ Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datap
 
 - `ringing-dp-profile.json`: package profile (required resources, versioning)
 - `*-table-schema.json` defines each table. Include sessions, reports or both. Captures need sessions. Sessions and nets need sites. Reports can stand alone when they supply their own locations.
+- `rules.csv`: the rules across columns and tables, one DuckDB query each
 - `vocabularies/*.csv`: the allowed values (`value`, `label`, `definition`); copied into the schemas by `scripts/sync_vocabularies.py`
 - `translations/<code_system>/*.csv`: scheme codes → Ringing DP values (`code`, fields…, `match`, `note`)
 - `example/`: an example package (three sessions of A Rocha Kenya, Watamu)
 - `pages/`, `_layouts/`, `_includes/`, `_data/`: the Jekyll website (`_data/` holds symlinks to the schemas, vocabularies and translations)
-- `tests/`: validation of the profile, schemas, vocabularies, translations and example
+- `tests/`: validation of the profile, schemas, vocabularies, translations and example; `tests/cases.csv` lists edits of `tests/full_package/` (synthetic, every field filled) with the rules each must trigger
 - `scripts/format_json.py`: formats the schemas (code lists one per line)
 
 ## Local development
@@ -28,8 +29,11 @@ python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r tests/requirements.txt
 python scripts/fetch_code_lists.py
 python tests/validate_profile_and_schemas.py
+python tests/check_cases.py
 python scripts/validate_package.py example/datapackage.json
 ```
+
+Each query in `rules.csv` returns the `row` numbers that break the rule (the header is row 1). `{table}` stands for each table listed in `tables`. Queries see every standard table with all its columns, typed as in the schema; absent tables are empty, absent or unreadable values are null, and dates stay text. The table `package` holds the manifest as JSON in `descriptor`. Other rule names in the checker's output are `profile`, `file`, `inline-schema`, `schema` (column rules and keys) and `link` (`links_to`). Every rule needs a case in `tests/cases.csv`.
 
 The package checker uses the local draft for standard tables in uncompressed CSV files. See the [package guide](pages/datapackage.md) for inline schema checks and limitations.
 

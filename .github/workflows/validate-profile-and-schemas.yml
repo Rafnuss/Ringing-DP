@@ -25,3 +25,4 @@ jobs:
       - name: Run validation tests
         run: |
           python tests/validate_profile_and_schemas.py
+          python tests/check_cases.py

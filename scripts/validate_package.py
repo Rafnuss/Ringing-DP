@@ -1,172 +1,171 @@
-"""Check a local CSV package against the Ringing DP draft in this checkout."""
+"""Check a local CSV package against the Ringing DP draft in this checkout.
+
+The table schemas give the rules of single columns, `rules.csv` the rules across columns and tables.
+"""
+import argparse
 import csv
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
 
+import duckdb
 from frictionless import Package
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-SCORE_LIMITS = {
-    ("fat_score", "fat_scale"): {"kaiser_1993": 8, "maps": 7, "ngulia": 4},
-    ("muscle_score", "muscle_scale"): {"euring": 3},
-    ("brood_patch", "brood_patch_scale"): {"rsea": 2, "maps": 5},
-}
+with (ROOT / "rules.csv").open(encoding="utf-8") as fh:
+    RULES = list(csv.DictReader(fh))
+SCHEMAS = {p.name.split("-")[0]: json.loads(p.read_text()) for p in ROOT.glob("*-table-schema.json")}
+SQL_TYPES = {"integer": "BIGINT", "number": "DOUBLE", "boolean": "BOOLEAN"}
+# Errors in single cells. Any other error means the file cannot be read reliably.
+CELL_ERRORS = {"type-error", "constraint-error", "unique-error", "primary-key", "foreign-key"}
 
 
-def row_errors(table, row, indexes):
-    """Check relationships that cannot be expressed by individual column constraints."""
-    if table == "sites" and row.get("geometry"):
-        if json.loads(row["geometry"]).get("type") not in ("Polygon", "MultiPolygon"):
-            yield "geometry must be a Polygon or MultiPolygon"
-    if table == "reports":
-        location = ("latitude", "longitude", "coordinate_uncertainty")
-        if row.get("site_id"):
-            if any(row.get(key) for key in (*location, "locality")):
-                yield "use site_id instead of coordinates, uncertainty or locality"
-        elif not all(row.get(key) for key in location):
-            yield "give latitude, longitude and coordinate_uncertainty, or site_id"
-    if table == "nets":
-        for pole in ("start", "end"):
-            if bool(row.get(f"{pole}_latitude")) != bool(row.get(f"{pole}_longitude")):
-                yield f"give {pole}_latitude and {pole}_longitude together"
-    if table == "nets" and row.get("end_latitude") and row.get("end_longitude"):
-        if not (row.get("start_latitude") and row.get("start_longitude")):
-            yield "give the first pole before the second"
-        elif all(float(row["start_" + axis]) == float(row["end_" + axis]) for axis in ("latitude", "longitude")):
-            yield "net poles must be distinct"
-    if table == "sessions":
-        if row.get("visit_period") and row.get("protocol") not in ("constant_effort", "maps"):
-            yield "visit_period requires constant_effort or maps"
-        if row.get("net_ids"):
-            ids = row["net_ids"].split(",")
-            nets = [indexes["nets"][key] for key in ids]
-            if len(ids) != len(set(ids)):
-                yield "duplicate net in net_ids"
-            if any(net["site_id"] != row["site_id"] for net in nets):
-                yield "net belongs to another site"
-            if row.get("net_count"):
-                yield "omit net_count with net_ids"
-            if row.get("net_length") and all(n.get("length") or n.get("end_latitude") for n in nets):
-                yield "omit net_length when all lengths can be derived"
-    if table == "captures":
-        if row.get("net_id") and "nets" in indexes:
-            session = indexes["sessions"][row["session_id"]]
-            if indexes["nets"][row["net_id"]]["site_id"] != session["site_id"]:
-                yield "capture net belongs to another site"
-        for (score, scale), limits in SCORE_LIMITS.items():
-            if row.get(score):
-                if not row.get(scale):
-                    yield f"{score} requires {scale}"
-                elif row[scale] in limits and float(row[score]) > limits[row[scale]]:
-                    yield f"{score} exceeds the {row[scale]} scale"
-    if table in ("captures", "reports"):
-        if any(row.get("verbatim_" + key) for key in ("age", "sex", "marks", "condition", "encounter")) and not row.get("code_system"):
-            yield "verbatim codes require code_system"
-        if row.get("calendar_year_exact") and not row.get("calendar_year"):
-            yield "calendar_year_exact requires calendar_year"
-        if row.get("age_years_min") and row.get("age_years_max") and float(row["age_years_min"]) > float(row["age_years_max"]):
-            yield "age_years_min exceeds age_years_max"
+def problem(rule, table, message, row=None, level="error"):
+    return {"level": level, "rule": rule, "table": table, "row": row, "message": message}
 
-    if table not in ("captures", "reports", "sessions"):
-        return
-    dates = [row.get("start_datetime"), row.get("end_datetime")] if table == "sessions" else (row.get("datetime") or "").split("/")
-    try:
-        for date in filter(None, dates):
-            # A year or month is valid in reports. Pad only for the calendar check.
-            if len(date) == 4:
-                date += "-01"
-            if len(date) == 7:
-                date += "-01"
-            datetime.fromisoformat(date.replace("Z", "+00:00"))
-    except ValueError:
-        yield "invalid calendar date"
-        return
-    if len(dates) == 2 and all(dates):
-        start, end = dates
-        if "T" in start and "T" in end:
-            reversed_dates = datetime.fromisoformat(start.replace("Z", "+00:00")) > datetime.fromisoformat(end.replace("Z", "+00:00"))
-        else:
-            precision = min(len(start), len(end), 10)
-            reversed_dates = start[:precision] > end[:precision]
-        if reversed_dates:
-            yield "end precedes start"
+
+def check_inline_schema(name, inline):
+    """An inline schema may add fields but not change the standard ones."""
+    schema = SCHEMAS[name]
+    declared = {f["name"]: f for f in inline["fields"]}
+    for key in ("primaryKey", "foreignKeys", "fieldsMatch", "missingValues"):
+        if inline.get(key) != schema.get(key):
+            yield problem("inline-schema", name, f"retain the standard {key}")
+    if len(declared) != len(inline["fields"]):
+        yield problem("inline-schema", name, "duplicate inline fields")
+    for field in schema["fields"]:
+        inline_field = declared.get(field["name"], {})
+        if any(inline_field.get(k) != field.get(k) for k in ("name", "type", "format", "constraints", "links_to")):
+            yield problem("inline-schema", name, f"{field['name']}: retain the standard type, format, constraints and links")
+
+
+def load_tables(descriptor, files):
+    """One DuckDB table per standard table, with all standard columns.
+
+    Absent columns, absent tables and values of the wrong type are null or empty. `row` is the
+    record number in the file, counting the header as 1.
+    """
+    db = duckdb.connect()
+    db.execute("CREATE TABLE package AS SELECT ?::VARCHAR AS descriptor", [json.dumps(descriptor)])
+    for name, schema in SCHEMAS.items():
+        header = []
+        if name in files:
+            with files[name].open(newline="", encoding="utf-8-sig") as fh:
+                header = next(csv.reader(fh))
+            db.read_csv(
+                str(files[name]), header=True, auto_detect=False, delimiter=",", quotechar='"', escapechar='"',
+                columns={column: "VARCHAR" for column in header},
+            ).create("source")
+        columns = [
+            f'TRY_CAST({f["name"] if f["name"] in header else "NULL"} AS {SQL_TYPES.get(f["type"], "VARCHAR")}) AS {f["name"]}'
+            for f in schema["fields"]
+        ]
+        source = "source" if header else "(SELECT 1) WHERE false"
+        db.execute(f"CREATE TABLE {name} AS SELECT row_number() OVER () + 1 AS row, {', '.join(columns)} FROM {source}")
+        db.execute("DROP TABLE IF EXISTS source")
+    return db
+
+
+def check_links(db, files):
+    """Check the `links_to` properties of the schemas."""
+    for name in files:
+        for field in SCHEMAS[name]["fields"]:
+            link = field.get("links_to")
+            if link and (link["resource"] in files or link.get("required")):
+                values = f"unnest(string_split({field['name']}, ','))" if link.get("multiple") else field["name"]
+                missing = db.execute(
+                    f"SELECT row, value FROM (SELECT row, {values} AS value FROM {name}) "
+                    f"WHERE value IS NOT NULL AND value NOT IN (SELECT {link['field']} FROM {link['resource']}) ORDER BY row"
+                ).fetchall()
+                for row, value in missing:
+                    yield problem("link", name, f"{field['name']} {value} missing from {link['resource']}", row)
+
+
+def check_rules(db, tables):
+    """Run `rules.csv`. Each query returns the rows that break the rule."""
+    for rule in RULES:
+        for table in rule["tables"].split(","):
+            if table in tables:
+                for (row,) in db.execute(rule["sql"].replace("{table}", table) + " ORDER BY row").fetchall():
+                    yield problem(rule["id"], table, rule["message"], row, rule["level"])
 
 
 def validate_package(path):
-    descriptor = json.loads(path.read_text())
+    """List the problems of a package, as dictionaries with level, rule, table, row and message."""
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
     profile = json.loads((ROOT / "ringing-dp-profile.json").read_text())
     validator = Draft202012Validator(profile["allOf"][1])
-    errors = [f"{e.json_path}: {e.message}" for e in validator.iter_errors(descriptor)]
-    if errors:
-        return errors
+    problems = [problem("profile", "package", f"{e.json_path}: {e.message}") for e in validator.iter_errors(descriptor)]
+    if problems:
+        return problems
 
-    standard = {p.name.split("-")[0] for p in ROOT.glob("*-table-schema.json")}
-    resources = {}
-    indexes = {}
     names = [r["name"] for r in descriptor["resources"]]
     if len(names) != len(set(names)):
-        errors.append("duplicate resource names")
+        problems.append(problem("profile", "package", "duplicate resource names"))
+    files = {}
+    resources = []
     for resource in descriptor["resources"]:
         name = resource["name"]
-        if name not in standard:
+        if name not in SCHEMAS:
             continue
-        schema = json.loads((ROOT / f"{name}-table-schema.json").read_text())
-        fields = {f["name"]: f for f in schema["fields"]}
-        inline = resource["schema"]
-        if isinstance(inline, dict):
-            declared = {f["name"]: f for f in inline["fields"]}
-            for key in ("primaryKey", "foreignKeys", "fieldsMatch", "missingValues"):
-                if inline.get(key) != schema.get(key):
-                    errors.append(f"{name}: retain the standard {key}")
-            if len(declared) != len(inline["fields"]):
-                errors.append(f"{name}: duplicate inline fields")
-            for key, field in fields.items():
-                if key not in declared or any(declared[key].get(k) != field.get(k) for k in ("type", "format", "constraints", "links_to")):
-                    errors.append(f"{name}.{key}: retain the standard inline type, format, constraints and links")
-        elif inline.rsplit("/", 1)[0].replace("/refs/tags/", "/") != descriptor["$schema"].rsplit("/", 1)[0].replace("/refs/tags/", "/"):
-            errors.append(f"{name}: use the same version as the package profile")
+        schema = resource["schema"]
+        if isinstance(schema, dict):
+            problems.extend(check_inline_schema(name, schema))
+        elif schema.rsplit("/", 1)[0].replace("/refs/tags/", "/") != descriptor["$schema"].rsplit("/", 1)[0].replace("/refs/tags/", "/"):
+            problems.append(problem("profile", name, "use the same version as the package profile"))
         file = path.parent / resource["path"]
         if file.suffix != ".csv" or not file.is_file():
-            errors.append(f"{name}: expected a local CSV at {file}")
+            problems.append(problem("file", name, f"expected a local CSV at {file}"))
             continue
         with file.open(newline="", encoding="utf-8-sig") as fh:
-            reader = csv.DictReader(fh)
-            for key, field in fields.items():
-                if field.get("constraints", {}).get("required") and key not in (reader.fieldnames or []):
-                    errors.append(f"{name}: missing required column {key}")
-            if name in ("sites", "nets", "sessions", "ringers", "taxa"):
-                key = schema["primaryKey"][0]
-                indexes[name] = {r.get(key): r for r in reader}
-        resources[name] = dict(name=name, path=resource["path"], schema=schema)
-    if errors:
-        return errors
+            header = next(csv.reader(fh), [])
+        for field in SCHEMAS[name]["fields"]:
+            if field.get("constraints", {}).get("required") and field["name"] not in header:
+                problems.append(problem("schema", name, f"missing required column {field['name']}"))
+        files[name] = file
+        resources.append(dict(name=name, path=resource["path"], schema=SCHEMAS[name]))
+    if problems:
+        return problems
 
-    report = Package({"resources": list(resources.values())}, basepath=str(path.parent)).validate()
-    if not report.valid:
-        return [f"{task.name}: {e.message}" for task in report.tasks for e in task.errors] + [e.message for e in report.errors]
+    report = Package({"resources": resources}, basepath=str(path.parent)).validate()
+    cell_errors = [(task.name, e) for task in report.tasks for e in task.errors]
+    problems = [problem("schema", name, e.message, getattr(e, "row_number", None)) for name, e in cell_errors]
+    problems += [problem("schema", "package", e.message) for e in report.errors]
+    if report.errors or any(e.type not in CELL_ERRORS for _, e in cell_errors):
+        return problems
 
-    for name, resource in resources.items():
-        links = {f["name"]: f["links_to"] for f in resource["schema"]["fields"] if "links_to" in f}
-        with (path.parent / resource["path"]).open(newline="", encoding="utf-8-sig") as fh:
-            for number, row in enumerate(csv.DictReader(fh), 2):
-                where = f"{name} row {number}"
-                missing = []
-                for key, link in links.items():
-                    target = link["resource"]
-                    if row.get(key) and (target in indexes or link.get("required")):
-                        values = row[key].split(",") if link.get("multiple") else [row[key]]
-                        missing.extend(f"{where}: {key} {v} missing from {target}" for v in values if v not in indexes.get(target, {}))
-                errors.extend(missing)
-                if not missing:
-                    errors.extend(f"{where}: {msg}" for msg in row_errors(name, row, indexes))
-    return errors
+    db = load_tables(descriptor, files)
+    problems.extend(check_links(db, files))
+    problems.extend(check_rules(db, {"package", *files}))
+    return problems
+
+
+def print_problems(problems):
+    """Print one line per rule, table and message, with its first rows."""
+    groups = {}
+    for p in problems:
+        groups.setdefault((p["level"], p["rule"], p["table"], p["message"]), []).append(p["row"])
+    for level in ("error", "warning", "note"):
+        for (group_level, rule, table, message), rows in groups.items():
+            if group_level == level:
+                rows = [str(row) for row in rows if row]
+                where = f" (rows {', '.join(rows[:5])}{f' and {len(rows) - 5} more' if len(rows) > 5 else ''})" if rows else ""
+                print(f"{level} [{rule}] {table}: {message}{where}")
 
 
 if __name__ == "__main__":
-    errors = validate_package(Path(sys.argv[1]).resolve())
-    if errors:
-        sys.exit("\n".join(errors))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("package", type=Path, help="path of datapackage.json")
+    parser.add_argument("--csv", type=Path, help="write every problem to this CSV file")
+    args = parser.parse_args()
+    problems = validate_package(args.package.resolve())
+    print_problems(problems)
+    if args.csv:
+        with args.csv.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, ["level", "rule", "table", "row", "message"])
+            writer.writeheader()
+            writer.writerows(problems)
+    if any(p["level"] == "error" for p in problems):
+        sys.exit("Ringing DP checks failed")
     print("Ringing DP checks passed")

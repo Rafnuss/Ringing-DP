@@ -9,6 +9,7 @@ Ringing DP has no released version. See the [manifest guide]({{ '/datapackage/' 
 
 Scheme-neutral redesign, based on a review of EURING, AFRING (SAFRING, RSEA), North America (BBL, MAPS), ABBBS, New Zealand and GBIF practice.
 
+- Rules across columns and tables are DuckDB queries in `rules.csv`, with levels error, warning and note. New warnings: captures outside their session, birds with several taxa, rings on several birds, birds marked twice and mass outliers.
 - The earlier `recorded_by` column is now `ringer_id` in `sessions`, `captures` and `reports`, matching the identifier in `ringers`. To migrate a draft package, rename the CSV header and update any inline schemas or import/export scripts that reference it.
 - `ring_scheme`, `previous_ring_scheme` and `ringer_scheme` share a readable vocabulary. Convert three-letter issuer codes in draft data using the [EURING crosswalk]({{ '/crosswalk/#ring-issuer-codes' | relative_url }}), for example `GPN` becomes `eastern_african_ringing`. Keep existing `bird_id` values stable.
 - Values are snake_case words from [vocabularies]({{ '/vocabularies/' | relative_url }}) (`vocabularies/*.csv`), not RSEA codes.

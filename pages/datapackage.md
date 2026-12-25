@@ -49,10 +49,16 @@ Use exact column names. Include all starred columns and leave missing optional v
 ## Rules across columns
 
 - Provide a [site location]({{ '/tables/sites/' | relative_url }}) or a [report location]({{ '/tables/reports/' | relative_url }}) with a WGS 84 coordinate pair and uncertainty in metres. A report can inherit all three from a linked site. Use an uncertainty radius that covers the plausible area and leave records without a defensible location in the source data.
-- Give real calendar dates. Times of day require a UTC offset or `Z` for UTC. Date-only records remain valid when the time is unknown. An interval or session cannot end before it starts.
-- Follow the [net effort rules]({{ '/tables/sessions/#recording-net-effort' | relative_url }}). A capture and its identified net must belong to the same site.
-- Supply `code_system` with any standard verbatim code and `calendar_year` with `calendar_year_exact`. The lower age bound cannot exceed the upper bound.
-- Include the corresponding scale with a fat, muscle or brood patch score and stay within its documented range.
+- Times of day require a UTC offset or `Z` for UTC. Date-only records remain valid when the time is unknown.
+- Follow the [net effort rules]({{ '/tables/sessions/#recording-net-effort' | relative_url }}).
+
+The checks below complement the column rules of the table schemas. An **error** makes the package invalid. A **warning** marks valid but suspicious records to review. A **note** suggests useful metadata.
+
+| Rule | Level | Tables | Check |
+|---|---|---|---|
+{% for rule in site.data.rules %}| `{{ rule.id }}` | {{ rule.level }} | {{ rule.tables | replace: ",", ", " }} | {{ rule.message }} |
+{% endfor %}
+The rules are SQL queries for DuckDB in [`rules.csv`]({{ site.github.repository_url }}/blob/main/rules.csv), so any software can run the same ones.
 
 ## Check the package
 
@@ -63,7 +69,7 @@ python -m pip install -r tests/requirements.txt
 python scripts/validate_package.py example/datapackage.json
 ```
 
-Replace the example path with your own manifest. The checker uses this checkout’s standard schemas for local, uncompressed CSV files. It checks the Ringing DP part of the manifest, required columns, values, keys and relationships between fields. It does not fetch remote files or validate custom resources. An inline schema lists column rules inside the manifest. The checker compares its standard fields against the original schema and checks the CSV against the original rules, so an extension cannot silently weaken them. Use a Data Package v2 validator for the base profile and project-specific constraints.
+Replace the example path with your own manifest. The command fails only on errors. Add `--csv problems.csv` to save every problem with its table and row; row 1 is the header. The checker uses this checkout’s standard schemas for local, uncompressed CSV files. It checks the Ringing DP part of the manifest, required columns, values, keys and relationships between fields. It does not fetch remote files or validate custom resources. An inline schema lists column rules inside the manifest. The checker compares its standard fields against the original schema and checks the CSV against the original rules, so an extension cannot silently weaken them. Use a Data Package v2 validator for the base profile and project-specific constraints.
 
 ## Ringing schemes
 
