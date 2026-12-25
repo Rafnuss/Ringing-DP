@@ -1,4 +1,4 @@
-"""Check a local CSV package against the Ringing DP draft in this checkout.
+"""Check a local CSV package against the Ringing DP version in this checkout.
 
 The table schemas give the rules of single columns, `rules.csv` the rules across columns and tables.
 """

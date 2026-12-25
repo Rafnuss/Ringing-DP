@@ -4,7 +4,7 @@ permalink: /
 description: Data exchange format for bird-ringing data
 ---
 
-**Draft for discussion.** Ringing schemes use different codes for the same observations. The same digit means different things from one scheme to the next, so data cannot be combined or published together without careful, case-by-case conversion.
+**Beta, for testing and discussion.** Ringing schemes use different codes for the same observations. The same digit means different things from one scheme to the next, so data cannot be combined or published together without careful, case-by-case conversion.
 
 **Ringing Data Package** (Ringing DP) proposes one shared format. Values are readable words (`juvenile`, `recapture`, `maximum_chord`) from shared vocabularies. [Translation tables]({{ '/crosswalk/' | relative_url }}) show how each scheme’s codes map to these values. Keep the original codes alongside them to preserve details that the shared values cannot express. It is a [Frictionless Data Package](https://datapackage.org/) extension, like [Camtrap DP](https://camtrap-dp.tdwg.org/) and [GeoLocator DP](https://geopressure.org/GeoLocator-DP/), with a [proposed Darwin Core mapping for GBIF]({{ '/schemes/gbif/#6-recommended-gbif-mapping-for-ringing-dp' | relative_url }}).
 

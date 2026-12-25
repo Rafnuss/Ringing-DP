@@ -2,7 +2,7 @@
 
 Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datapackage.org/) extension for bird-ringing data. It is scheme-neutral: values are words from shared vocabularies, and each ringing scheme's codes (EURING, AFRING/SAFRING/RSEA, North American BBL, ABBBS, ...) are kept verbatim and translated with published translation tables. It is designed to be published to GBIF as Darwin Core.
 
-**Status: draft proposal, for discussion with ringing schemes. There is no released version.**
+**Status: beta (v0.1.0-beta), for testing with example datasets and discussion with ringing schemes. Fields and values may still change.**
 
 ## Documentation
 
@@ -35,7 +35,7 @@ python scripts/validate_package.py example/datapackage.json
 
 Each query in `rules.csv` returns the `row` numbers that break the rule (the header is row 1). `{table}` stands for each table listed in `tables`. Queries see every standard table with all its columns, typed as in the schema; absent tables are empty, absent or unreadable values are null, and dates stay text. The table `package` holds the manifest as JSON in `descriptor`. Other rule names in the checker's output are `profile`, `file`, `inline-schema`, `schema` (column rules and keys) and `link` (`links_to`). Every rule needs a case in `tests/cases.csv`.
 
-The package checker uses the local draft for standard tables in uncompressed CSV files. See the [package guide](pages/datapackage.md) for inline schema checks and limitations.
+The package checker uses the schemas and rules of this checkout for standard tables in uncompressed CSV files. See the [package guide](pages/datapackage.md) for inline schema checks and limitations.
 
 Website (Ruby 3.3.4, see `.ruby-version`). Fetch the scheme code lists as shown above before building the site.
 

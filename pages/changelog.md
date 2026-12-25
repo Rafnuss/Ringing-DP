@@ -3,9 +3,11 @@ title: Changes
 permalink: /changelog/
 ---
 
-Ringing DP has no released version. See the [manifest guide]({{ '/datapackage/' | relative_url }}) for how to reference the draft.
+Ringing DP is in beta: fields and values may change between versions. See the [manifest guide]({{ '/datapackage/' | relative_url }}) for how to reference a version.
 
-## Current draft
+## v0.1.0-beta
+
+[Release](https://github.com/Rafnuss/Ringing-DP/releases/tag/v0.1.0-beta)
 
 Scheme-neutral redesign, based on a review of EURING, AFRING (SAFRING, RSEA), North America (BBL, MAPS), ABBBS, New Zealand and GBIF practice.
 

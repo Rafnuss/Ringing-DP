@@ -20,20 +20,20 @@ Add [nets]({{ '/tables/nets/' | relative_url }}) and their sites when listing `s
 
 ## Write the manifest
 
-Start from the [example manifest]({{ '/example/datapackage.json' | relative_url }}). Keep one resource for each included file. Match its `name`, `path` and table `schema`. Use the same draft or release throughout. The package and each resource have different [`$schema` values](#manifest).
+Start from the [example manifest]({{ '/example/datapackage.json' | relative_url }}). Keep one resource for each included file. Match its `name`, `path` and table `schema`. Use the same version throughout. The package and each resource have different [`$schema` values](#manifest).
 
 For example, this complete manifest describes a package with one file, `reports.csv`.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/ringing-dp-profile.json",
+  "$schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.1.0-beta/ringing-dp-profile.json",
   "resources": [
     {
       "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
       "name": "reports",
       "path": "reports.csv",
       "type": "table",
-      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/main/reports-table-schema.json"
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.1.0-beta/reports-table-schema.json"
     }
   ]
 }
@@ -62,7 +62,7 @@ The rules are SQL queries for DuckDB in [`rules.csv`]({{ site.github.repository_
 
 ## Check the package
 
-From a checkout of [Ringing DP]({{ site.github.repository_url }}), run the following commands in a Python environment.
+From a checkout of [Ringing DP]({{ site.github.repository_url }}) at the version your package declares (`git checkout v0.1.0-beta`), run the following commands in a Python environment.
 
 ```bash
 python -m pip install -r tests/requirements.txt
