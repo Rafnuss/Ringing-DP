@@ -1,3 +1,3 @@
 site_id,locality,latitude,longitude,coordinate_uncertainty,geometry,elevation,habitat,site_remarks
-L17,"Mwamba Plot 28, Watamu",-3.375,39.99167,1310,"{""type"":""Polygon"",""coordinates"":[[[39.98333,-3.38333],[40.0,-3.38333],[40.0,-3.36667],[39.98333,-3.36667],[39.98333,-3.38333]]]}",,,
-L55,Gede Ruins Forest,-3.310855,40.016521,1000,,,,Illustrative uncertainty for this example. Original positional accuracy is unavailable.
+mwamba-plot-28,"Mwamba Plot 28, Watamu",-3.375,39.99167,1310,"{""type"":""Polygon"",""coordinates"":[[[39.98333,-3.38333],[40.0,-3.38333],[40.0,-3.36667],[39.98333,-3.36667],[39.98333,-3.38333]]]}",,,
+gede-ruins-forest,Gede Ruins Forest,-3.310855,40.016521,1000,,,,Illustrative uncertainty for this example. Original positional accuracy is unavailable.

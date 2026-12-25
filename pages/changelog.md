@@ -16,6 +16,7 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 - New optional table `measurements`: one row per value, for measurements without a standard field in `captures`.
 - New error `measurement-in-captures`: a `measurement_type` is also a column of `captures`.
 - New note `extra-column`: an extra column is not described in an inline schema.
+- The example, the test package and the documentation use readable site names in `site_id` and `net_id`, such as `mwamba-plot-28`.
 - EURING ringing scheme codes are in `translations/euring_2020/ringing_scheme.csv`, with the columns of the other translation tables. They were in `_data/ringing_scheme_aliases.csv`.
 - EURING condition `7` and `8`, metal ring information `2` and `3`, and manipulated `N` and `U` are `broad` matches: both codes of each pair give the same values.
 - A scheme code is written back only when it is the single `exact` match.

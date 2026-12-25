@@ -57,8 +57,8 @@ These CSV excerpts show only the relevant columns. Ringer `R07` works at both si
 
 ```csv
 session_id,site_id,project_id,ringer_id
-S01,L01,MONITOR,R07
-S02,L02,COLOUR,R07
+S01,forest-station,MONITOR,R07
+S02,lake-station,COLOUR,R07
 ```
 
 `projects.csv`
