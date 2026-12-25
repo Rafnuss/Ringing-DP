@@ -5,6 +5,10 @@ permalink: /changelog/
 
 Ringing DP is in beta: fields and values may change between versions. See the [manifest guide]({{ '/datapackage/' | relative_url }}) for how to reference a version.
 
+## Unreleased
+
+- The checker gives the same warnings in every time zone when a time lacks its UTC offset.
+
 ## v0.1.0-beta
 
 [Release](https://github.com/Rafnuss/Ringing-DP/releases/tag/v0.1.0-beta)

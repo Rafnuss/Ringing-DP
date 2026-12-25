@@ -43,7 +43,7 @@ def check_inline_schema(name, inline):
 def load_tables(descriptor, files):
     """One DuckDB table per standard table, with all standard columns.
 
-    Absent columns, absent tables and values of the wrong type are null or empty. `row` is the
+    Absent tables are empty. Absent columns and values that break their column's type or pattern are null. `row` is the
     record number in the file, counting the header as 1.
     """
     db = duckdb.connect()
@@ -57,10 +57,12 @@ def load_tables(descriptor, files):
                 str(files[name]), header=True, auto_detect=False, delimiter=",", quotechar='"', escapechar='"',
                 columns={column: "VARCHAR" for column in header},
             ).create("source")
-        columns = [
-            f'TRY_CAST({f["name"] if f["name"] in header else "NULL"} AS {SQL_TYPES.get(f["type"], "VARCHAR")}) AS {f["name"]}'
-            for f in schema["fields"]
-        ]
+        columns = []
+        for f in schema["fields"]:
+            value = f["name"] if f["name"] in header else "NULL"
+            if pattern := f.get("constraints", {}).get("pattern"):
+                value = f"CASE WHEN regexp_full_match({value}, '{pattern}') THEN {value} END"
+            columns.append(f"TRY_CAST({value} AS {SQL_TYPES.get(f['type'], 'VARCHAR')}) AS {f['name']}")
         source = "source" if header else "(SELECT 1) WHERE false"
         db.execute(f"CREATE TABLE {name} AS SELECT row_number() OVER () + 1 AS row, {', '.join(columns)} FROM {source}")
         db.execute("DROP TABLE IF EXISTS source")
