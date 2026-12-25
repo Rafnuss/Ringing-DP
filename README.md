@@ -11,7 +11,7 @@ Ringing DP (Ringing Data Package) is a [Frictionless Data Package](https://datap
 ## Repository contents
 
 - `ringing-dp-profile.json`: package profile (required resources, versioning)
-- `*-table-schema.json` defines each table. Include sessions, reports or both. Captures need sessions. Sessions and nets need sites. Reports can stand alone when they supply their own locations.
+- `*-table-schema.json` defines each table. Include sessions, reports or both. Captures need sessions. Sessions and nets need sites. Measurements need captures. Reports can stand alone when they supply their own locations.
 - `rules.csv`: the rules across columns and tables, one DuckDB query each
 - `vocabularies/*.csv`: the allowed values (`value`, `label`, `definition`); copied into the schemas by `scripts/sync_vocabularies.py`
 - `translations/<code_system>/*.csv`: scheme codes → Ringing DP values (`code`, fields…, `match`, `note`)
@@ -33,7 +33,7 @@ python tests/check_cases.py
 python scripts/validate_package.py example/datapackage.json
 ```
 
-Each query in `rules.csv` returns the `row` numbers that break the rule (the header is row 1). `{table}` stands for each table listed in `tables`. Queries see every standard table with all its columns, typed as in the schema; absent tables are empty, absent values and values that break their column's type or pattern are null, and dates stay text. The table `package` holds the manifest as JSON in `descriptor`. Other rule names in the checker's output are `profile`, `file`, `inline-schema`, `schema` (column rules and keys) and `link` (`links_to`). Every rule needs a case in `tests/cases.csv`.
+Each query in `rules.csv` returns the `row` numbers that break the rule (the header is row 1). `{table}` stands for each table listed in `tables`. Queries see every standard table with all its columns, typed as in the schema; absent tables are empty, absent values and values that break their column's type or pattern are null, and dates stay text. The table `columns` lists the columns of each table (`table`, `name`), standard and extra. The table `package` holds the manifest as JSON in `descriptor`. Other rule names in the checker's output are `profile`, `file`, `inline-schema`, `schema` (column rules and keys), `link` (`links_to`) and `extra-column`. Every rule needs a case in `tests/cases.csv`.
 
 The package checker uses the schemas and rules of this checkout for standard tables in uncompressed CSV files. See the [package guide](pages/datapackage.md) for inline schema checks and limitations.
 

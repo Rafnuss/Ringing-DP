@@ -8,6 +8,13 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 ## Unreleased
 
 - The checker gives the same warnings in every time zone when a time lacks its UTC offset.
+- `sites`: give either `geometry`, or `latitude`, `longitude` and `coordinate_uncertainty`. If both are given, `geometry` is used.
+- `coordinate_uncertainty` of a site is the radius that contains every net and capture place, including the error of the coordinates.
+- New error `net-outside-site`: a net pole lies outside the polygon or radius of its site.
+- New optional table `measurements`: one row per value, for measurements without a standard field in `captures`.
+- New error `measurement-in-captures`: a `measurement_type` is also a column of `captures`.
+- New note `extra-column`: an extra column is not described in an inline schema.
+- `mass-outlier` uses 3 interquartile ranges beyond the quartiles of each taxon, with at least 20 birds weighed.
 
 ## v0.1.0-beta
 

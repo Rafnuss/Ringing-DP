@@ -21,6 +21,7 @@ TABLE_SCHEMA_PATHS = [
     REPOSITORY_ROOT_PATH / "taxa-table-schema.json",
     REPOSITORY_ROOT_PATH / "nets-table-schema.json",
     REPOSITORY_ROOT_PATH / "ringers-table-schema.json",
+    REPOSITORY_ROOT_PATH / "measurements-table-schema.json",
 ]
 VOCABULARIES_PATH = REPOSITORY_ROOT_PATH / "vocabularies"
 TRANSLATIONS_PATH = REPOSITORY_ROOT_PATH / "translations"
@@ -28,7 +29,7 @@ CODE_SOURCES_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_sources.json"
 CODE_LISTS_PATH = REPOSITORY_ROOT_PATH / "_data" / "code_lists"
 MATCH_VALUES = {"exact", "close", "broad", "related", "none"}
 
-EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"}
+EXPECTED_SCHEMA_RESOURCES = {"sites", "sessions", "captures", "reports", "taxa", "nets", "ringers", "measurements"}
 sys.path.insert(0, str(REPOSITORY_ROOT_PATH / "scripts"))
 from validate_package import validate_package
 from sync_vocabularies import synced
@@ -478,7 +479,7 @@ def check_translations_against_code_lists() -> bool:
 
 def check_links_to(schema_descriptors: Dict[Path, dict]) -> bool:
     """Conditional links must reference a single primary key."""
-    keys = {d["name"]: d["primaryKey"] for d in schema_descriptors.values()}
+    keys = {d["name"]: d.get("primaryKey") for d in schema_descriptors.values()}
     ok = True
     for descriptor in schema_descriptors.values():
         for field in descriptor.get("fields", []):

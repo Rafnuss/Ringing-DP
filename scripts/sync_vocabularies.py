@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from format_json import dump  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMAS = ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"]
+SCHEMAS = ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers", "measurements"]
 
 
 def read_vocabulary(name):

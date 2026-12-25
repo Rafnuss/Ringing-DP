@@ -61,6 +61,13 @@
       "path": "ringers.csv",
       "type": "table",
       "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.1.0-beta/ringers-table-schema.json"
+    },
+    {
+      "$schema": "https://datapackage.org/profiles/2.0/dataresource.json",
+      "name": "measurements",
+      "path": "measurements.csv",
+      "type": "table",
+      "schema": "https://raw.githubusercontent.com/Rafnuss/Ringing-DP/v0.1.0-beta/measurements-table-schema.json"
     }
   ]
 }

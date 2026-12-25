@@ -251,6 +251,10 @@ In an Event-core archive (a *sampling-event* dataset) every occurrence needs an 
 
 Every field whose `dwc` starts with `eMoF:` gives one eMoF row when it is not empty: `eventID` (core id), `occurrenceID` = the capture or report, `measurementID` = `<capture_id>:<field>`, `measurementType` = the name after `eMoF:`, `measurementTypeID` = the P01 or MVB code given there (otherwise a Ringing DP term IRI). `measurementUnit` is the unit of the field description (`mm`, P06 `UXMM`; `g`, P06 `UGRM`). A field whose `dwc` is `eMoF: measurementMethod of …` fills `measurementMethod` of that row instead of a row of its own. For coded values, `measurementValue` is the label and `measurementValueID` the Ringing DP value IRI. Scores stay as given (strings for moult scores).
 
+Each row of `measurements` gives one eMoF row, with `measurementID` = `<capture_id>:<measurement_type>`, followed by a number when the type is repeated for the capture.
+
+{% include dwc-mapping.html table="measurements" %}
+
 ### 6.4 taxa
 
 The optional `taxa` table is not published as a separate GBIF file in an occurrence dataset. Its names are copied onto each occurrence (§6.2); where it is absent or a name is empty, the exporter looks the name up from `avibase_id` in the checklist. It could also be published on its own as a checklist dataset (Taxon core), but that adds little.

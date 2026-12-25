@@ -16,7 +16,7 @@ Every Ringing Data Package has a `datapackage.json` manifest that lists its reso
 | Reports that use `site_id` | Reports and sites |
 | Both captures and reports | Combine the relevant tables once each. Use the same `bird_id` for the same individual. |
 
-Add [nets]({{ '/tables/nets/' | relative_url }}) and their sites when listing `sessions.net_ids`. Include [taxa]({{ '/tables/taxa/' | relative_url }}) or [ringers]({{ '/tables/ringers/' | relative_url }}) for lookup details. When a directory is included, every reference to it must resolve.
+Add [nets]({{ '/tables/nets/' | relative_url }}) and their sites when listing `sessions.net_ids`. Include [taxa]({{ '/tables/taxa/' | relative_url }}) or [ringers]({{ '/tables/ringers/' | relative_url }}) for lookup details, and [measurements]({{ '/tables/measurements/' | relative_url }}) for values without a standard field. When a directory is included, every reference to it must resolve.
 
 ## Write the manifest
 
@@ -48,7 +48,9 @@ Use exact column names. Include all starred columns and leave missing optional v
 
 ## Rules across columns
 
-- Provide a [site location]({{ '/tables/sites/' | relative_url }}) or a [report location]({{ '/tables/reports/' | relative_url }}) with a WGS 84 coordinate pair and uncertainty in metres. A report can inherit all three from a linked site. Use an uncertainty radius that covers the plausible area and leave records without a defensible location in the source data.
+- Locate each [site]({{ '/tables/sites/' | relative_url }}) with a polygon, or with a WGS 84 coordinate pair and an uncertainty radius in metres that contain all its nets.
+- Locate each [report]({{ '/tables/reports/' | relative_url }}) with a coordinate pair and uncertainty, or through a linked site. Use an uncertainty radius that covers the plausible area.
+- Leave records without a defensible location in the source data.
 - Times of day require a UTC offset or `Z` for UTC. Date-only records remain valid when the time is unknown.
 - Follow the [net effort rules]({{ '/tables/sessions/#recording-net-effort' | relative_url }}).
 

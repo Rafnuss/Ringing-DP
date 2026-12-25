@@ -43,11 +43,12 @@ def check_inline_schema(name, inline):
 def load_tables(descriptor, files):
     """One DuckDB table per standard table, with all standard columns.
 
-    Absent tables are empty. Absent columns and values that break their column's type or pattern are null. `row` is the
+    The table `columns` lists the standard columns of each table and any extra ones in its file. Absent tables are empty. Absent columns and values that break their column's type or pattern are null. `row` is the
     record number in the file, counting the header as 1.
     """
     db = duckdb.connect()
     db.execute("CREATE TABLE package AS SELECT ?::VARCHAR AS descriptor", [json.dumps(descriptor)])
+    db.execute('CREATE TABLE columns ("table" VARCHAR, name VARCHAR)')
     for name, schema in SCHEMAS.items():
         header = []
         if name in files:
@@ -57,6 +58,8 @@ def load_tables(descriptor, files):
                 str(files[name]), header=True, auto_detect=False, delimiter=",", quotechar='"', escapechar='"',
                 columns={column: "VARCHAR" for column in header},
             ).create("source")
+        names = dict.fromkeys([f["name"] for f in schema["fields"]] + header)
+        db.executemany("INSERT INTO columns VALUES (?, ?)", [[name, column] for column in names])
         columns = []
         for f in schema["fields"]:
             value = f["name"] if f["name"] in header else "NULL"
@@ -107,6 +110,7 @@ def validate_package(path):
         problems.append(problem("profile", "package", "duplicate resource names"))
     files = {}
     resources = []
+    notes = []
     for resource in descriptor["resources"]:
         name = resource["name"]
         if name not in SCHEMAS:
@@ -125,6 +129,10 @@ def validate_package(path):
         for field in SCHEMAS[name]["fields"]:
             if field.get("constraints", {}).get("required") and field["name"] not in header:
                 problems.append(problem("schema", name, f"missing required column {field['name']}"))
+        described = {f["name"] for f in (schema if isinstance(schema, dict) else SCHEMAS[name])["fields"]}
+        for column in header:
+            if column not in described:
+                notes.append(problem("extra-column", name, f"describe the extra column {column} in an inline schema", level="note"))
         files[name] = file
         resources.append(dict(name=name, path=resource["path"], schema=SCHEMAS[name]))
     if problems:
@@ -132,7 +140,7 @@ def validate_package(path):
 
     report = Package({"resources": resources}, basepath=str(path.parent)).validate()
     cell_errors = [(task.name, e) for task in report.tasks for e in task.errors]
-    problems = [problem("schema", name, e.message, getattr(e, "row_number", None)) for name, e in cell_errors]
+    problems = notes + [problem("schema", name, e.message, getattr(e, "row_number", None)) for name, e in cell_errors]
     problems += [problem("schema", "package", e.message) for e in report.errors]
     if report.errors or any(e.type not in CELL_ERRORS for _, e in cell_errors):
         return problems

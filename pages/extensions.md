@@ -11,7 +11,7 @@ All Ringing DP tables allow additional columns (`fieldsMatch: partial`). Choose 
 
 ## Extra columns in `captures.csv`
 
-Use the names below for measurements outside the core, so that packages from different projects line up. Units are mm unless stated.
+Use the names below for measurements outside the core, so that packages from different projects line up. The same names serve as `measurement_type` in the [measurements table]({{ '/tables/measurements/' | relative_url }}), which explains when to use a column or a row. Units are mm unless stated.
 
 | Column | Content | EURING |
 |---|---|---|
@@ -112,7 +112,6 @@ Use the [ringing scheme vocabulary]({{ '/vocabularies/#ringing_scheme' | relativ
 |---|---|---|
 | `session_nets` | Nets of one session opened or closed at different times, or net runs (MAPS), which `sessions.net_ids` cannot express | `session_id`, `net_id`, opening and closing times; `net_ids`, `net_count` and `net_length` of the session are then left empty, as they can be computed (DwC-DP `survey`) |
 | `mark_history` | colour rings, flags and tracking devices before and after each encounter (as New Zealand's FALCON) | one row per mark per encounter: type, colour, code, leg, position, action (DwC-DP `organism-identifier`) |
-| `measurements` | long format (`capture_id`, `measurement_type`, `value`, `unit`, `method`) for any measurement, like the Darwin Core *Extended Measurement Or Fact* extension | replaces the extra columns above |
 | `ring_stock` | ring series received, issued, used, lost; which schedule they were submitted in | `ring_number` ranges and status |
 
 Open an [issue](https://github.com/Rafnuss/Ringing-DP/issues) with an example dataset if you need one of these.

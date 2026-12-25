@@ -34,12 +34,13 @@ Include sessions, reports or both. [Choose the tables for your dataset]({{ '/dat
 
 | File | Contents | Darwin Core | Required? |
 |---|---|---|---|
-| [`sites.csv`]({{ '/tables/sites/' | relative_url }}) | one place: name, coordinates with uncertainty, optional footprint and habitat | Location | for sessions, nets or linked reports |
+| [`sites.csv`]({{ '/tables/sites/' | relative_url }}) | one place: name, location (polygon, or coordinates with uncertainty) and habitat | Location | for sessions, nets or linked reports |
 | [`sessions.csv`]({{ '/tables/sessions/' | relative_url }}) | one period of catching at one site with a constant set of nets, usually one morning: start and end, effort | Event | for captures |
 | [`captures.csv`]({{ '/tables/captures/' | relative_url }}) | one bird caught in a session: marking or recapture, with its measurements | Occurrence + MeasurementOrFact | for birds handled in sessions |
 | [`reports.csv`]({{ '/tables/reports/' | relative_url }}) | one encounter outside the sessions: a resighting, a bird found, or an encounter reported by another ringer or scheme, with its own date and place | Occurrence | for encounters outside sessions |
 | [`taxa.csv`]({{ '/tables/taxa/' | relative_url }}) | one taxon, keyed by its Avibase concept, with the dataset's own name or code | (names copied to Occurrence) | optional |
 | [`nets.csv`]({{ '/tables/nets/' | relative_url }}) | one fixed net position at a site: poles, length, height, shelves, mesh | effort derived for Event | for session net lists |
+| [`measurements.csv`]({{ '/tables/measurements/' | relative_url }}) | one value measured on a captured bird that has no standard field in `captures` | MeasurementOrFact | optional |
 | [`ringers.csv`]({{ '/tables/ringers/' | relative_url }}) | one ringer or group named in `ringer_id`: optional name, initials, affiliation, contact details and ORCID | `recordedBy`, `recordedByID` | optional |
 | [`datapackage.json`]({{ '/datapackage/' | relative_url }}) | the manifest: resources, version, metadata | EML | required |
 

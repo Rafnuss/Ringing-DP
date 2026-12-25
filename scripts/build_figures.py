@@ -23,16 +23,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Table boxes: position (x, y) and the fields shown besides keys and required fields.
 LAYOUT = {
-    "sites": (20, 40, []),
+    "sites": (20, 40, ["latitude", "longitude", "coordinate_uncertainty", "geometry"]),
     "sessions": (250, 40, ["catching_method", "net_count", "net_length"]),
     "captures": (480, 40, ["datetime", "life_stage", "calendar_year", "sex", "wing", "mass",
                            "fat_score", "primary_moult", "marks", "code_system"]),
     "taxa": (750, 40, ["vernacular_name"]),
     "nets": (20, 330, ["length", "height"]),
     "reports": (250, 290, ["latitude", "longitude", "vitality", "circumstances"]),
+    "measurements": (750, 170, []),
     "ringers": (750, 330, ["name", "orcid"]),
 }
-DIRECTORIES = {"taxa", "nets", "ringers"}
+DIRECTORIES = {"taxa", "nets", "ringers", "measurements"}
 W, ROW, HEAD = 200, 19, 30
 
 

@@ -22,7 +22,7 @@
         },
         "resources": {
           "title": "Data Resources",
-          "description": "Include `sessions`, `reports` or both. Captures require sessions. Sessions and nets require sites. Reports can stand alone unless they reference sites. Each standard resource may appear once. Other resource names are available for project tables.",
+          "description": "Include `sessions`, `reports` or both. Captures require sessions. Measurements require captures. Sessions and nets require sites. Reports can stand alone unless they reference sites. Each standard resource may appear once. Other resource names are available for project tables.",
           "type": "array",
           "minItems": 1,
           "allOf": [
@@ -30,6 +30,10 @@
             {
               "if": { "contains": { "properties": { "name": { "const": "captures" } } } },
               "then": { "contains": { "properties": { "name": { "const": "sessions" } } } }
+            },
+            {
+              "if": { "contains": { "properties": { "name": { "const": "measurements" } } } },
+              "then": { "contains": { "properties": { "name": { "const": "captures" } } } }
             },
             {
               "if": { "contains": { "properties": { "name": { "enum": ["sessions", "nets"] } } } },
@@ -69,6 +73,11 @@
               "contains": { "properties": { "name": { "const": "ringers" } }, "required": ["name"] },
               "minContains": 0,
               "maxContains": 1
+            },
+            {
+              "contains": { "properties": { "name": { "const": "measurements" } }, "required": ["name"] },
+              "minContains": 0,
+              "maxContains": 1
             }
           ],
           "items": {
@@ -79,7 +88,7 @@
                 "if": {
                   "required": ["name"],
                   "properties": {
-                    "name": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"] }
+                    "name": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers", "measurements"] }
                   }
                 },
                 "then": {
@@ -91,13 +100,14 @@
                     { "properties": { "name": { "const": "reports" }, "schema": { "pattern": "/reports-table-schema\\.json$" } } },
                     { "properties": { "name": { "const": "taxa" }, "schema": { "pattern": "/taxa-table-schema\\.json$" } } },
                     { "properties": { "name": { "const": "nets" }, "schema": { "pattern": "/nets-table-schema\\.json$" } } },
-                    { "properties": { "name": { "const": "ringers" }, "schema": { "pattern": "/ringers-table-schema\\.json$" } } }
+                    { "properties": { "name": { "const": "ringers" }, "schema": { "pattern": "/ringers-table-schema\\.json$" } } },
+                    { "properties": { "name": { "const": "measurements" }, "schema": { "pattern": "/measurements-table-schema\\.json$" } } }
                   ],
                   "properties": {
                     "name": {
                       "type": "string",
                       "description": "Identifier of the resource. See [Data Package specification](https://datapackage.org/standard/data-resource/#name).",
-                      "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"]
+                      "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers", "measurements"]
                     },
                     "type": {
                       "type": "string",
@@ -137,7 +147,7 @@
                 "if": {
                   "required": ["name"],
                   "properties": {
-                    "name": { "not": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers"] } }
+                    "name": { "not": { "enum": ["sites", "sessions", "captures", "reports", "taxa", "nets", "ringers", "measurements"] } }
                   }
                 },
                 "then": {

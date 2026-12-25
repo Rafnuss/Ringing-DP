@@ -43,7 +43,7 @@ Scores without a common meaning are stored as numbers with the name of their sca
 ### 7. Precision is explicit
 
 - Dates and times are one ISO 8601 value, as in Darwin Core `eventDate`: a date (`2019-05-06`), or a date and time with its UTC offset (`2019-05-06T06:00:00+03:00`). A time without an offset is refused, so there is never a doubt about the time zone, and a session over midnight simply ends on the next day. A report may give a month (`2019-05`) or an interval (`2019-05-01/2019-05-10`), which replaces the schemes' date-accuracy codes.
-- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. A place that is an area (a minute square, a 10-minute block, a reserve, a coarsened private place) is given as an optional GeoJSON `geometry`; give a representative point and an uncertainty radius that covers the area. Keep the original grid label in an extra column if the grid system or rounding convention matters.
+- Coordinates are decimal WGS 84 with `coordinate_uncertainty` in metres. A place that is an area (a minute square, a 10-minute block, a reserve, a coarsened private place) can be given as a GeoJSON `geometry`. For a site, the polygon replaces the point and radius, which can be computed from it. For a report, also give a representative point and an uncertainty radius that covers the area. Keep the original grid label in an extra column if the grid system or rounding convention matters.
 
 ### 8. Effort is numeric
 
@@ -57,7 +57,7 @@ Compute catch rates using captures as the numerator and effort from sessions as 
 
 The [table diagram]({{ '/#the-tables' | relative_url }}) shows which facts are shared. A fixed net position can be reused across sessions. A ringer can work across sites. A taxon concept can retain its ID when a checklist changes the scientific name. Keeping these details in optional tables avoids repeating them on every capture.
 
-Common measurements have their own columns so researchers can compare records directly. Less common measurements can use [extra columns]({{ '/extensions/' | relative_url }}). The [GBIF mapping]({{ '/schemes/gbif/#6-recommended-gbif-mapping-for-ringing-dp' | relative_url }}) shows how to turn measurements into separate rows for publication.
+Common measurements have their own columns so researchers can compare records directly. Less common measurements can use [extra columns]({{ '/extensions/' | relative_url }}) or the [measurements table]({{ '/tables/measurements/' | relative_url }}). The [GBIF mapping]({{ '/schemes/gbif/#6-recommended-gbif-mapping-for-ringing-dp' | relative_url }}) shows how to turn measurements into separate rows for publication.
 
 ## Open decisions
 
