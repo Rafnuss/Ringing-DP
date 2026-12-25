@@ -5,6 +5,18 @@ permalink: /changelog/
 
 Ringing DP is in beta: fields and values may change between versions. See the [manifest guide]({{ '/datapackage/' | relative_url }}) for how to reference a version.
 
+## Unreleased
+
+- `ringing_scheme` has every issuer of the EURING scheme table, 154 more values such as `poland_gdansk`. The six earlier values are unchanged.
+- New `ring_action` value `none`: a bird without a metal ring, known by other marks only.
+- New EURING 2020 translation tables: species (to Avibase concepts), circumstances, type of other marks and accuracy of co-ordinates. EURING catching method `O` is a `broad` match, so `other` is no longer written back as `O`.
+- [How to read a EURING file]({{ '/crosswalk/#reading-a-euring-file' | relative_url }}).
+- `fat-score-range` and `brood-patch-score-range` also check the EURING scales (maximum 8 and 5).
+- New warnings: `encounter-before-marking`, `encounter-after-death`, `bird-several-sexes`, `bird-ages-conflict` and `wing-outlier`.
+- `ring-several-birds` ignores ring numbers that are not valid.
+- The checker lists equal errors in a column on one line.
+- Extensions: names `brood_size` and `pullus_age`, and the AFRING scale for `body_moult_condition`.
+
 ## v0.2.0-beta
 
 [Release](https://github.com/Rafnuss/Ringing-DP/releases/tag/v0.2.0-beta)

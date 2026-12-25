@@ -6,7 +6,7 @@ window.RINGING_DP = {
   baseurl: {{ site.baseurl | jsonify }},
   repository: {{ site.github.repository_url | default: "https://github.com/Rafnuss/Ringing-DP" | jsonify }},
   schemes: {{ site.data.schemes | jsonify }},
-  translations: {{ site.data.translations | jsonify }},
+  translations: { {% for system in site.data.translations %}{{ system[0] | jsonify }}: { {% for table in system[1] %}{% unless table[0] == "species" %}{{ table[0] | jsonify }}: {{ table[1] | jsonify }},{% endunless %}{% endfor %} },{% endfor %} },
   codeSystems: {{ site.data.vocabularies.code_system | jsonify }},
   captureFields: {{ site.data["captures-table-schema"].fields | map: "name" | jsonify }},
   reportFields: {{ site.data["reports-table-schema"].fields | map: "name" | jsonify }},

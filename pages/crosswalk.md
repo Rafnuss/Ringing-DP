@@ -34,7 +34,28 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 ## Ring issuer codes
 
-The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the three-letter issuer codes. Its values apply to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. The table covers the issuers supported by this draft. The [EURING exchange-code table mirrored by the euring Python package](https://github.com/observation/euring/blob/main/src/euring/data/code_table_ringing_scheme.py) includes additional current and historical issuers. Add a vocabulary value and a row in the table for an unsupported issuer before importing its records.
+The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the three-letter issuer codes. Its values apply to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. It covers every issuer of the EURING scheme table, inside and outside Europe. Schemes that no longer exist are included, because their rings are still reported.
+
+## EURING species codes
+
+[`species.csv`]({{ '/translations/euring_2020/species.csv' | relative_url }}) gives the Avibase concept (`avibase_id`) of each EURING species code, following the eBird/Clements checklist of 2026. It is too long to show on this page. `note` starts with the EURING name. The concept is left empty when the checklist has none with the same meaning: groups without a checklist entry, some hybrids, and old "sensu lato" species whose members are now separate species. A European stonechat coded `11390` (*Saxicola torquatus* sensu lato), for example, is not given the African species that kept the name. Choose the taxon yourself in such cases.
+
+## Reading a EURING file
+
+The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function for it, `read_euring()`. Other importers should make the same choices:
+
+| EURING record | Ringing DP |
+|---|---|
+| bird caught and handled by a ringer | a row of `captures`; the others are `reports` |
+| no session in the record | one session per site and day, with the effort left empty |
+| pullus with *Catching Method* `-` | `catching_method` = `hand` |
+| *Metal Ring Information* `0` | `ring_action` = `none`; the number given by the scheme (such as `NMR…`) goes to `ring_number` |
+| ring dots | removed |
+| *Species*, *Sex* and *Age* mentioned and concluded | the concluded value |
+| *Primary Moult* with `X` (no such primary) or `V` (old primary in a suspended moult) | a final `X` is dropped, `V` becomes `0` |
+| *Accuracy of Date* `1` to `7` | an interval in `reports.datetime`; a capture keeps the date |
+| *Time* without time zone | the time only when the time zone is known, otherwise the date |
+| ring number that cannot be read in full, or a place without coordinates | not converted: the bird or the place is not known |
 
 ## Defaults during import
 
@@ -58,7 +79,9 @@ The [defaults CSV]({{ site.github.repository_url }}/blob/main/_data/import_defau
 
 {% for table in tables %}[{{ table[0] | replace: "_", " " }}](#{{ system.value }}-{{ table[0] }}){% unless forloop.last %} · {% endunless %}{% endfor %}
 
-{% for table in tables %}{% assign list_name = table[0] %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[list_name] %}{% else %}{% assign code_list = nil %}{% endif %}
+{% for table in tables %}{% if table[0] == "species" %}<h4 id="{{ system.value }}-species">species <a class="small" href="{{ '/translations/euring_2020/species.csv' | relative_url }}">CSV</a></h4>
+<p class="small">See <a href="#euring-species-codes">EURING species codes</a>.</p>
+{% continue %}{% endif %}{% assign list_name = table[0] %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[list_name] %}{% else %}{% assign code_list = nil %}{% endif %}
 <h4 id="{{ system.value }}-{{ table[0] }}">{{ table[0] | replace: "_", " " }} <a class="small" href="{{ '/translations/' | append: system.value | append: '/' | append: table[0] | append: '.csv' | relative_url }}">CSV</a></h4>
 <table class="small">
   <thead><tr>{% for cell in table[1][0] %}<th>{% if cell[0] == "code" or cell[0] == "match" or cell[0] == "note" %}{{ cell[0] }}{% else %}<code>{{ cell[0] }}</code>{% endif %}</th>{% if cell[0] == "code" and code_list %}<th>label</th>{% endif %}{% endfor %}</tr></thead>
