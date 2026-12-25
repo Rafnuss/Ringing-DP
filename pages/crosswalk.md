@@ -34,12 +34,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 ## Ring issuer codes
 
-Use these aliases when importing or exporting EURING issuer codes. The Ringing DP value applies to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. The table covers the issuers supported by this draft. The [EURING exchange-code table mirrored by the euring Python package](https://github.com/observation/euring/blob/main/src/euring/data/code_table_ringing_scheme.py) includes additional current and historical issuers. Add a vocabulary value and alias for an unsupported issuer before importing its records.
-
-| EURING code | Ringing DP value |
-|---|---|
-{% for row in site.data.ringing_scheme_aliases %}| `{{ row.euring_code }}` | `{{ row.ringing_scheme }}` |
-{% endfor %}
+The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the three-letter issuer codes. Its values apply to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. The table covers the issuers supported by this draft. The [EURING exchange-code table mirrored by the euring Python package](https://github.com/observation/euring/blob/main/src/euring/data/code_table_ringing_scheme.py) includes additional current and historical issuers. Add a vocabulary value and a row in the table for an unsupported issuer before importing its records.
 
 ## Defaults during import
 
@@ -76,7 +71,7 @@ The [defaults CSV]({{ site.github.repository_url }}/blob/main/_data/import_defau
 
 ## Writing back to a scheme
 
-When exporting to the original scheme, reuse the verbatim codes if the observations are unchanged. For a new record, look for a unique `exact` match across all relevant fields. If several codes fit or none matches exactly, check the scheme’s instructions before choosing a code. Concepts without a code in the target scheme go to its remarks field (for EURING: secondary, tertial and tail moult, body moult, colour-mark combinations).
+When exporting to the original scheme, reuse the verbatim codes if the observations are unchanged. For a new record, write a code only when it is the single `exact` match across all fields of the table. Otherwise leave the code empty, or choose it with the scheme’s instructions. Concepts without a code in the target scheme go to its remarks field (for EURING: secondary, tertial and tail moult, body moult, colour-mark combinations).
 
 ## Darwin Core
 

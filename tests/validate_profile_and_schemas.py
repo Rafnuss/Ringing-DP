@@ -357,13 +357,6 @@ def check_vocabularies(schema_descriptors: Dict[Path, dict]) -> bool:
             if (row["table"], row["requires_field"]) not in fields or row["value"] not in field.get("constraints", {}).get("enum", []):
                 print(f"✕ invalid import default {row}")
                 encountered_errors = True
-    with (REPOSITORY_ROOT_PATH / "_data/ringing_scheme_aliases.csv").open() as fh:
-        seen = set()
-        for row in csv.DictReader(fh):
-            if row["euring_code"] in seen or row["ringing_scheme"] not in fields["captures", "ring_scheme"]["constraints"]["enum"]:
-                print(f"✕ duplicate or invalid issuer alias {row}")
-                encountered_errors = True
-            seen.add(row["euring_code"])
     return not encountered_errors
 
 
@@ -445,7 +438,8 @@ def check_translations_against_code_lists() -> bool:
     documents when none are named). For every translation table of that code
     system, the codes must be exactly the codes of those documents (accepted or
     deprecated) in the matching list: a code
-    added or retired there must be translated or removed here.
+    added or retired there must be translated or removed here. Tables named in
+    `without_list` have no list in that repository and are skipped.
     Run scripts/fetch_code_lists.py first.
     """
     sources = load_json(CODE_SOURCES_PATH)
@@ -457,6 +451,8 @@ def check_translations_against_code_lists() -> bool:
             return False
         for path in sorted((TRANSLATIONS_PATH / system).glob("*.csv")):
             where = f"translations/{system}/{path.name}"
+            if path.stem in source.get("without_list", []):
+                continue
             code_list = folder / path.name
             if not code_list.exists():
                 print(f"✕ {where}: no list `{path.stem}` in {source['repository']}-codes")

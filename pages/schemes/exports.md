@@ -31,7 +31,7 @@ An exporter reads the schemas and translation tables; it does not copy them. A p
 3. **Retrap or ringed elsewhere.** A recapture is a retrap when the same `captures.bird_id` has a `marking` capture in the dataset; otherwise the bird was ringed elsewhere.
 4. **Local time.** Platforms that want a date and clock time get the local time of the ISO 8601 value, using its UTC offset.
 5. **Taxa.** Map `captures.avibase_id` to the platform's checklist (EURING species code, Clements for eBird, the Trektellen list, ITIS for Movebank) through the Avibase concept. List what does not match; do not guess.
-6. **Codes.** Take scheme codes from the translation tables, read backwards. Where several codes give the same value, use the code the table marks `exact`.
+6. **Codes.** Follow [Writing back to a scheme]({{ '/crosswalk/#writing-back-to-a-scheme' | relative_url }}).
 7. **What does not fit stays behind.** Fields the platform cannot hold stay in the Ringing DP. They go into a comment field only where this page says so.
 8. **Names.** With consent, use `ringers.name` or format the available name parts as described in the [ringer table]({{ '/tables/ringers/' | relative_url }}). Use the ringer code when no publishable name is available. Omit email, phone and postal address from public exports.
 

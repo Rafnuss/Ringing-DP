@@ -21,7 +21,11 @@
       "repository": "euring",
       "documents": [
         "euring_2020"
-      ]
+      ],
+      "without_list": [
+        "ringing_scheme"
+      ],
+      "note": "The EURING repository has no list of ringing schemes, so ringing_scheme covers only the issuers of the Ringing DP vocabulary."
     }
   }
 }
