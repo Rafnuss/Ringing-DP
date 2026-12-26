@@ -80,7 +80,7 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 |---|---|
 | banding, and recapture by a bander | a row of `captures`; the others are `reports` |
 | banding or recapture without an exact date | a row of `reports`, as a session needs a day |
-| no session in the record | one session per location, day and permit or bander, with the effort left empty |
+| no session in the record | one session per location, day and permit, with the effort left empty |
 | band `0841-45601` | `ring_number` = `084145601`, without the hyphen |
 | hummingbird band `720012345` | `B12345`, the letter on the band |
 | replaced, added or second band | all the bands of a bird have one `bird_id`, made from its first band |
