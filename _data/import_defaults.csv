@@ -1,3 +1,4 @@
 input_profile,table,source_field,requires_field,field,value,source
 EURING Exchange Code 2000+,captures,Wing Length,wing,wing_method,maximum_chord,https://euring.org/files/documents/EURING2000%2BCodev115.pdf#page=26
 SAFRING ringing manual,captures,Wing length,wing,wing_method,maximum_chord,https://safring.birdmap.africa/downloads/ring-manual-06.pdf#page=2
+BBL Bander Portal,captures,Wing Chord,wing,wing_method,natural_chord,https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/files/MTAB105_1.pdf

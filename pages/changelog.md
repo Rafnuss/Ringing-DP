@@ -11,6 +11,8 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 - New `ring_action` value `none`: a bird without a metal ring, known by other marks only.
 - New EURING 2020 translation tables: species (every code for a bird has an Avibase concept, also species before a split), circumstances, type of other marks and accuracy of co-ordinates. EURING catching method `O` is a `broad` match, so `other` is no longer written back as `O`.
 - [How to read a EURING file]({{ '/crosswalk/#reading-a-euring-file' | relative_url }}).
+- New BBL translation tables: species numbers and 4-letter codes, disposition, band status and coordinate precision. The tables for how obtained, how aged, how sexed and auxiliary markers also have the codes that the BBL no longer uses.
+- [How to read a BBL file]({{ '/crosswalk/#reading-a-bbl-file' | relative_url }}).
 - `fat-score-range` and `brood-patch-score-range` also check the EURING scales (maximum 8 and 5).
 - New warnings: `encounter-before-marking`, `encounter-after-death`, `bird-several-sexes`, `bird-ages-conflict` and `wing-outlier`.
 - `ring-several-birds` ignores ring numbers that are not valid.

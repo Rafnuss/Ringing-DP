@@ -46,6 +46,14 @@ The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the th
 
 Only `99999` (ring destroyed or lost) has no concept, as there is no bird.
 
+## BBL species codes
+
+[`species.csv`]({{ '/translations/bbl/species.csv' | relative_url }}) gives the Avibase concept of the species numbers and 4-letter codes of the North American Bird Banding Laboratory (BBL). A number and its 4-letter code are two rows. `note` starts with the English name.
+
+- The BBL has codes for subspecies, forms, hybrids and unidentified birds, such as `5671` Oregon Junco, `1326` Mallard x American Black Duck and `4665` Alder/Willow Flycatcher. Each gets its own concept, not that of the species.
+- A species split since the code was made, such as `6270` Warbling Vireo, gets the concept that includes all the new species.
+- The BBL does not publish its list in a form that a program can read. The codes come from the [Breeding Bird Survey](https://www.pwrc.usgs.gov/bbs/) of the USGS, which uses the same numbers, and from BBL memos. A few numbers can be missing: give their concept during the import.
+
 ## Reading a EURING file
 
 The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function for it, `read_euring()`. Other importers should make the same choices:
@@ -63,6 +71,28 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | *Time* without time zone | the time only when the time zone is known, otherwise the date |
 | place known only by its place code (*Accuracy of Co-ordinates* `9` or `Z`), or without coordinates | the importer asks for the point and the radius that covers the area, which can be a whole region or country |
 | ring number that cannot be read in full | not converted: the bird is not known |
+
+## Reading a BBL file
+
+`read_bbl()` in the R package [ringingdp](https://github.com/Rafnuss/ringingdp) reads the public data release of the BBL and the banding and recapture files of the Bander Portal. Other importers should make the same choices:
+
+| BBL record | Ringing DP |
+|---|---|
+| banding, and recapture by a bander | a row of `captures`; the others are `reports` |
+| banding or recapture without an exact date | a row of `reports`, as a session needs a day |
+| no session in the record | one session per location, day and permit or bander, with the effort left empty |
+| band `0841-45601` | `ring_number` = `084145601`, without the hyphen |
+| hummingbird band `720012345` | `B12345`, the letter on the band |
+| replaced, added or second band | all the bands of a bird have one `bird_id`, made from its first band |
+| disposition `5`, or band status `1` | `ring_action` = `replaced`, the old band in `previous_ring_number` |
+| second band of a double-banded bird (`S`, or band status `7`) | no row of its own: it is the capture of the first band, whose remarks give the second one |
+| band destroyed or lost (disposition `4` and `8`), band without a bird (how obtained `70`) | not converted: there is no bird |
+| banding status and extra information, such as `318` | `vitality`, `released`, `manipulation` and `marks`; the code stays in `verbatim_condition` |
+| wing chord | `wing_method` = `natural_chord` |
+| month or day code of an [inexact date]({{ '/schemes/north-america/#413-inexact-dates' | relative_url }}), such as `94` for the hunting season | an interval in `reports.datetime` |
+| day of the letter (`51` to `81`) | only the year, as the bird can be found long before the letter; the day of the letter goes to the remarks |
+| block of 1 or 10 minutes, or of 1 degree | the radius that covers the block, at the equator |
+| place known only by its town, county, state or country | the importer asks for the radius that covers the area |
 
 ## Defaults during import
 
@@ -86,8 +116,8 @@ The [defaults CSV]({{ site.github.repository_url }}/blob/main/_data/import_defau
 
 {% for table in tables %}[{{ table[0] | replace: "_", " " }}](#{{ system.value }}-{{ table[0] }}){% unless forloop.last %} · {% endunless %}{% endfor %}
 
-{% for table in tables %}{% if table[0] == "species" %}<h4 id="{{ system.value }}-species">species <a class="small" href="{{ '/translations/euring_2020/species.csv' | relative_url }}">CSV</a></h4>
-<p class="small">See <a href="#euring-species-codes">EURING species codes</a>.</p>
+{% for table in tables %}{% if table[0] == "species" %}{% if system.value == "bbl" %}{% assign species_title = "BBL species codes" %}{% else %}{% assign species_title = "EURING species codes" %}{% endif %}<h4 id="{{ system.value }}-species">species <a class="small" href="{{ '/translations/' | append: system.value | append: '/species.csv' | relative_url }}">CSV</a></h4>
+<p class="small">See <a href="#{{ species_title | slugify }}">{{ species_title }}</a>.</p>
 {% continue %}{% endif %}{% assign list_name = table[0] %}{% if source %}{% assign code_list = site.data.code_lists[source.repository].codes[list_name] %}{% else %}{% assign code_list = nil %}{% endif %}
 <h4 id="{{ system.value }}-{{ table[0] }}">{{ table[0] | replace: "_", " " }} <a class="small" href="{{ '/translations/' | append: system.value | append: '/' | append: table[0] | append: '.csv' | relative_url }}">CSV</a></h4>
 <table class="small">
