@@ -38,7 +38,13 @@ The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the th
 
 ## EURING species codes
 
-[`species.csv`]({{ '/translations/euring_2020/species.csv' | relative_url }}) gives the Avibase concept (`avibase_id`) of each EURING species code, following the eBird/Clements checklist of 2026. It is too long to show on this page. `note` starts with the EURING name. The concept is left empty when the checklist has none with the same meaning: groups without a checklist entry, some hybrids, and old "sensu lato" species whose members are now separate species. A European stonechat coded `11390` (*Saxicola torquatus* sensu lato), for example, is not given the African species that kept the name. Choose the taxon yourself in such cases.
+[`species.csv`]({{ '/translations/euring_2020/species.csv' | relative_url }}) gives the Avibase concept (`avibase_id`) of each EURING species code, following the eBird/Clements checklist of 2026. It is too long to show on this page. `note` starts with the EURING name. Every code for a bird has a concept:
+
+- Concepts that the checklist lacks, such as species before a split, come from Avibase itself. A European stonechat coded `11390` (*Saxicola torquatus* sensu lato) gets the concept that includes the European, African and Siberian stonechats, not the African species that kept the name.
+- When no concept with the same meaning was found, the code gets a wider one, marked `broad`: a genus or family for a rare hybrid, for example.
+- Unknown species (`00000`) are *Aves sp.*, `avibase-AF0D818A`.
+
+Only `99999` (ring destroyed or lost) has no concept, as there is no bird.
 
 ## Reading a EURING file
 
@@ -55,7 +61,8 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | *Primary Moult* with `X` (no such primary) or `V` (old primary in a suspended moult) | a final `X` is dropped, `V` becomes `0` |
 | *Accuracy of Date* `1` to `7` | an interval in `reports.datetime`; a capture keeps the date |
 | *Time* without time zone | the time only when the time zone is known, otherwise the date |
-| ring number that cannot be read in full, or a place without coordinates | not converted: the bird or the place is not known |
+| place known only by its place code (*Accuracy of Co-ordinates* `9` or `Z`), or without coordinates | the importer asks for the point and the radius that covers the area, which can be a whole region or country |
+| ring number that cannot be read in full | not converted: the bird is not known |
 
 ## Defaults during import
 
