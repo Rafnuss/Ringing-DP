@@ -25,6 +25,16 @@ def problem(rule, table, message, row=None, level="error"):
     return {"level": level, "rule": rule, "table": table, "row": row, "message": message}
 
 
+def cell_message(error):
+    """Say what is wrong with a cell without repeating it, so that equal errors are listed together."""
+    field = getattr(error, "field_name", None)
+    if not field:
+        return error.note
+    if error.type == "constraint-error" and error.note.startswith('constraint "enum"'):
+        return f"{field}: not a value of its vocabulary"
+    return f"{field}: {error.note}"
+
+
 def check_inline_schema(name, inline):
     """An inline schema may add fields but not change the standard ones."""
     schema = SCHEMAS[name]
@@ -140,7 +150,7 @@ def validate_package(path):
 
     report = Package({"resources": resources}, basepath=str(path.parent)).validate()
     cell_errors = [(task.name, e) for task in report.tasks for e in task.errors]
-    problems = notes + [problem("schema", name, e.message, getattr(e, "row_number", None)) for name, e in cell_errors]
+    problems = notes + [problem("schema", name, cell_message(e), getattr(e, "row_number", None)) for name, e in cell_errors]
     problems += [problem("schema", "package", e.message) for e in report.errors]
     if report.errors or any(e.type not in CELL_ERRORS for _, e in cell_errors):
         return problems

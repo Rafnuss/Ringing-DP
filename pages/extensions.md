@@ -22,10 +22,12 @@ Use the names below for measurements outside the core, so that packages from dif
 | `inner_foot_span` | inner foot span | – |
 | `p1_minus_primary_coverts` | length of P1 (reduced outer primary) minus the longest primary covert | – |
 | `wear_primaries`, `wear_secondaries`, `wear_tertials`, `wear_tail` | feather wear, A Rocha Kenya scale 1–8 (1 fresh … 8 extremely worn); empty when not scored | – |
-| `body_moult_condition` | condition of the body plumage (old, mixed, new); scale to document | – |
+| `body_moult_condition` | state of the body moult; for AFRING data, its *Active Body Moult Progression* scale from 0 to 5 ([codes](https://github.com/Rafnuss/afring-codes/blob/main/codes/body_moult_progression.csv)), otherwise a scale to document | – |
 | `breeding_plumage_percent` | percentage of breeding plumage (%) | Plumage Code (waders 1–7) |
 | `plumage_code` | EURING plumage code | Plumage Code |
 | `old_greater_coverts` | number of old greater coverts (EURING `0`–`9`, `A`) | Old Greater Coverts |
+| `brood_size` | number of young alive in the nest | Brood Size (without the 50 added for several females) |
+| `pullus_age` | age of the pullus in days | Pullus Age |
 | `cloacal_protuberance`, `skull` | MAPS cloacal protuberance (0–3) and skull ossification (0–6) scores | – |
 
 ## Extra columns in `sessions.csv`

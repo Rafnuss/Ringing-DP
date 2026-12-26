@@ -37,4 +37,8 @@ CES and MAPS analyses use only the standard visits and the standard nets, so a d
 3. **Extra nets** opened during a standard visit are a separate session at the same site and time, with its own `net_ids` and another `protocol`. Birds caught in them belong to that session, so the standard session keeps only its own nets and catch.
 4. **Nets closed early** (wind, sun) split the session as in rule 1 above. A MAPS export adds up the net-hours of the pieces.
 
+## Source data without sessions
+
+Exchange formats such as EURING record single encounters. When converting them, make one session per site and day, leave the end time and all effort fields empty, and say in the package description that the sessions were inferred. Do not use inferred sessions to calculate effort.
+
 See [Projects, scheme identifiers and permits]({{ '/extensions/#projects-scheme-identifiers-and-permits' | relative_url }}) for project and permit links.
