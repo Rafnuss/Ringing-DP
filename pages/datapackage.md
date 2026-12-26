@@ -84,7 +84,7 @@ A source package will usually come from one ringing programme. Name that program
 | `code_system` in captures and reports | The coding rules used for that encounter's `verbatim_*` values. |
 | `ringers.ringer_scheme` | The scheme that assigned the accompanying `scheme_ringer_id`. |
 
-Use only values in the [ringing scheme vocabulary]({{ '/vocabularies/#ringing_scheme' | relative_url }}) for scheme identifiers. The list is part of the Ringing DP version. Map external codes using the [EURING issuer crosswalk]({{ '/crosswalk/#ring-issuer-codes' | relative_url }}). `code_system` has its own vocabulary for encoding standards such as EURING 2020 or AFRING, which can serve several schemes.
+Use only values in the [ringing scheme vocabulary]({{ '/vocabularies/#ringing_scheme' | relative_url }}) for scheme identifiers. The list is part of the Ringing DP version. Map external codes using the [EURING issuer crosswalk]({{ '/crosswalk/#ring-issuer-codes' | relative_url }}). `code_system` has its own vocabulary for encoding standards such as EURING 2020 or AFRING, which can serve several schemes. Use `other` for a scheme that is not in the list, and name it in `capture_remarks` or `report_remarks`.
 
 For example, a bird ringed in Kenya can be encountered in Europe wearing the same ring. Both rows retain `eastern_african_ringing` and the original ring number. If the bird is re-ringed by the BTO, record `british_irish_ringing` as the new issuer and `eastern_african_ringing` as the previous issuer. Keep the same `bird_id` when the link has been confirmed.
 
