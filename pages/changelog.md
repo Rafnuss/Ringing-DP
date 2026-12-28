@@ -8,6 +8,7 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 ## Unreleased
 
 - `ringing_scheme` has every issuer of the EURING scheme table, 154 more values such as `poland_gdansk`. The six earlier values are unchanged.
+- New `ringing_scheme` value `other`, for a ring of a scheme that is not in the list. Name the scheme in the remarks.
 - New `ring_action` value `none`: a bird without a metal ring, known by other marks only.
 - New EURING 2020 translation tables: species (every code for a bird has an Avibase concept, also species before a split), circumstances, type of other marks and accuracy of co-ordinates. EURING catching method `O` is a `broad` match, so `other` is no longer written back as `O`.
 - [How to read a EURING file]({{ '/crosswalk/#reading-a-euring-file' | relative_url }}).

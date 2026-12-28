@@ -34,7 +34,7 @@ No age is converted across systems: an RSEA immature is not given a calendar yea
 
 ## Ring issuer codes
 
-The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the three-letter issuer codes. Its values apply to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. It covers every issuer of the EURING scheme table, inside and outside Europe. Schemes that no longer exist are included, because their rings are still reported.
+The [EURING ringing scheme table](#euring_2020-ringing_scheme) translates the three-letter issuer codes. Its values apply to `ring_scheme`, `previous_ring_scheme` and `ringer_scheme`. It covers every issuer of the EURING scheme table, inside and outside Europe. Schemes that no longer exist are included, because their rings are still reported. A ring of any other scheme gets `other`.
 
 ## EURING species codes
 
@@ -83,6 +83,7 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | no session in the record | one session per location, day and permit, with the effort left empty |
 | band `0841-45601` | `ring_number` = `084145601`, without the hyphen |
 | hummingbird band `720012345` | `B12345`, the letter on the band |
+| recaptured bird with a ring of another country, such as `AR C 04123` | `ring_scheme` = `other`; the remarks give the ring as written |
 | replaced, added or second band | all the bands of a bird have one `bird_id`, made from its first band |
 | disposition `5`, or band status `1` | `ring_action` = `replaced`, the old band in `previous_ring_number` |
 | second band of a double-banded bird (`S`, or band status `7`) | no row of its own: it is the capture of the first band, whose remarks give the second one |
