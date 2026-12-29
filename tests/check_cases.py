@@ -45,6 +45,10 @@ def main():
         records = [dict(zip(rows[0], row)) for row in rows[1:]]
         unfilled = [f["name"] for f in SCHEMAS[name]["fields"] if not any(r.get(f["name"]) for r in records)]
         errors += [f"full_package: {name}.{field} is never filled" for field in unfilled]
+    for rule in RULES:
+        known = {f["name"] for table in rule["tables"].split(",") if table in SCHEMAS for f in SCHEMAS[table]["fields"]}
+        unknown = set(filter(None, rule["fields"].split(","))) - known
+        errors += [f"{rule['id']}: unknown column {field}" for field in sorted(unknown)]
     with ProcessPoolExecutor(max_workers=4) as pool:
         results = pool.map(run_case, [[], *cases.values()])
     if problems := next(results):

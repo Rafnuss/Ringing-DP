@@ -71,7 +71,7 @@ Rows: captures in sessions with `sessions.protocol` `constant_effort` and a `ses
 | `wing`, `weight`, `fat` | `captures.wing`, `captures.mass`, `captures.fat_score` | fat on the national scheme's scale (`captures.fat_scale`) |
 | `brood`, `moult` | `captures.brood_patch`, `captures.primary_moult` | scale and coding **unverified** |
 | `weighTime` | `captures.datetime` | local time |
-| `p3` | the extra column `third_primary` ([extensions]({{ '/extensions/' | relative_url }})) | |
+| `p3` | `captures.p8` | third primary from the outside |
 
 ## MAPS effort
 

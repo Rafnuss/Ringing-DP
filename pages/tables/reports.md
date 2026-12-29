@@ -13,6 +13,7 @@ A row goes to `captures` when the bird was caught and handled during one of the 
 |---|---|---|
 | bird ringed in a session of the dataset | `captures` | `marking` |
 | bird with a ring (own or foreign) caught in a session of the dataset | `captures` | `recapture` |
+| bird caught in a session of the dataset but not ringed (escaped, released or died before ringing) | `captures` | `unringed` |
 | colour rings or ring number read on a free bird, by a ringer or anyone else | `reports` | `resighting` |
 | bird found dead, sick or injured, shot, trapped or caught by someone who was not ringing | `reports` | `found` |
 | bird caught by a ringer outside the dataset's sessions (another station, another scheme), as reported | `reports` | `recapture` |

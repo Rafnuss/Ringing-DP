@@ -18,8 +18,8 @@
     - term: encounter
       use: used
       definition: >-
-        Any occasion on which a ringed bird is recorded: its marking, a recapture, a
-        resighting or a finding. One row of `captures` or of `reports`.
+        Any occasion on which a bird is recorded: its marking, a recapture, a
+        resighting or a finding, or the capture of a bird that stays unringed. One row of `captures` or of `reports`.
       ringing_dp: "`captures`, `reports`, `encounter_type`"
       schemes:
         EURING: encounter (one record, including the ringing)
@@ -34,10 +34,11 @@
       use: used
       definition: >-
         A bird caught and handled during a session of the dataset, whether it is ringed
-        then (`marking`) or already has a ring (`recapture`). One row of `captures`.
+        then (`marking`), already has a ring (`recapture`) or leaves without one
+        (`unringed`). One row of `captures`.
       ringing_dp: "`captures`, `capture_id`"
       schemes:
-        MAPS: capture (every bird caught, new or recapture)
+        MAPS: capture (every bird caught, new, recapture or unbanded)
       dwc: Occurrence of the session's Event
       note: >-
         A bird that was not caught (a resighting), or that was caught outside the

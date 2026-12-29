@@ -34,7 +34,7 @@ Source codes let a reviewer check and repeat an interpretation. The [translation
 
 ### 5. Scores keep their scale
 
-Scores without a common meaning are stored as numbers with the name of their scale: `fat_score = 3`, `fat_scale = kaiser_1993`. Fat (Kaiser 0–8, MAPS 0–7, EURING), pectoral muscle and brood patch work this way. Moult strings (`5555432100`) are already shared and stay as they are.
+Scores without a common meaning are stored as numbers with the name of their scale: `fat_score = 3`, `fat_scale = kaiser_1993`. Fat (Kaiser 0–8, MAPS 0–7, EURING), pectoral muscle, brood patch and body moult work this way. Moult strings (`5555432100`) are already shared and stay as they are.
 
 ### 6. The bird is an entity
 
