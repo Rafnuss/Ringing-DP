@@ -22,6 +22,8 @@ Use the names below for measurements outside the core, so that packages from dif
 | `p1_minus_primary_coverts` | length of P1 (reduced outer primary) minus the longest primary covert | – |
 | `wear_primaries`, `wear_secondaries`, `wear_tertials`, `wear_tail` | feather wear, A Rocha Kenya scale 1–8 (1 fresh … 8 extremely worn); empty when not scored | – |
 | `body_moult_condition` | state of the body moult; for AFRING data, its *Active Body Moult Progression* scale from 0 to 5 ([codes](https://github.com/Rafnuss/afring-codes/blob/main/codes/body_moult_progression.csv)), otherwise a scale to document | – |
+| `moult` | moult of the whole bird as one state: `juvenile_plumage` (wholly juvenile, EURING `J`), `partial_post_juvenile` (post-juvenile moult without flight feathers, `P`), `flight_feathers` (active moult that includes flight feathers, `M`), `body` (active body or covert moult that is not part of the post-juvenile or main moult, `B`) or `none` (examined, not in moult and not in juvenile plumage, `X`); empty when not examined (`U`) | Moult |
+| `primary_moult_state` | state of the primaries when recorded as one word: `old`, `active`, `suspended` or `complete`. Put the scores of single feathers in `primary_moult` | – |
 | `breeding_plumage_percent` | percentage of breeding plumage (%) | Plumage Code (waders 1–7) |
 | `plumage_code` | EURING plumage code | Plumage Code |
 | `old_greater_coverts` | number of old greater coverts (EURING `0`–`9`, `A`) | Old Greater Coverts |

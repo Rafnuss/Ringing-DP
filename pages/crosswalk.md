@@ -68,6 +68,8 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | ring dots | removed |
 | *Species*, *Sex* and *Age* mentioned and concluded | the concluded value |
 | *Primary Moult* with `X` (no such primary) or `V` (old primary in a suspended moult) | a final `X` is dropped, `V` becomes `0` |
+| *Moult* | the measurement `moult`, with the words of the [extensions]({{ '/extensions/' | relative_url }}); nothing for `U` |
+| *Sexing Method* of a bird of unknown sex | left out |
 | *Accuracy of Date* `1` to `7` | an interval in `reports.datetime`; a capture keeps the date |
 | *Time* without time zone | the time only when the time zone is known, otherwise the date |
 | place known only by its place code (*Accuracy of Co-ordinates* `9` or `Z`), or without coordinates | the importer asks for the point and the radius that covers the area, which can be a whole region or country |
@@ -91,6 +93,7 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | band destroyed or lost (disposition `4` and `8`), band without a bird (how obtained `70`) | not converted: there is no bird |
 | banding status and extra information, such as `318` | `vitality`, `released`, `manipulation` and `marks`; the code stays in `verbatim_condition` |
 | wing chord | `wing_method` = `natural_chord` |
+| body molt | `body_moult`, with `body_moult_scale` = `maps` |
 | month or day code of an [inexact date]({{ '/schemes/north-america/#413-inexact-dates' | relative_url }}), such as `94` for the hunting season | an interval in `reports.datetime` |
 | day of the letter (`51` to `81`) | only the year, as the bird can be found long before the letter; the day of the letter goes to the remarks |
 | block of 1 or 10 minutes, or of 1 degree | the radius that covers the block, at the equator |

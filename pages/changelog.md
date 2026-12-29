@@ -19,8 +19,11 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 - `ring-several-birds` ignores ring numbers that are not valid.
 - New `encounter_type` value `unringed` in `captures`, for a bird caught but not ringed, so that catch rates count every bird. `bird_id`, `ring_scheme`, `ring_number` and `ring_action` are now required for all other captures by the new error `ring-missing`, and must be empty for an `unringed` bird (new error `unringed-with-ring`).
 - `third_primary` is no longer a suggested extra column: it is the same feather as `p8`.
-- The checker lists equal errors in a column on one line.
-- Extensions: names `brood_size` and `pullus_age`, and the AFRING scale for `body_moult_condition`.
+- New column `body_moult_scale`, required with `body_moult`: `rsea` (three digits), `maps` (one digit) or `other`. The digits of `rsea` stand for head, upperparts and underparts. New errors `body-moult-scale-missing` and `body-moult-score-format`.
+- New errors for records that contradict themselves: `marking-with-old-ring`, `resighting-ring-handled`, `resighting-dead`, `resighting-caught`, `dead-released`, `found-dead-alive`, `previous-ring-unexpected`, `previous-ring-same`, `sex-missing`, `ages-contradict`, `measurement-zero`, `bill-not-below-head`, `p8-not-below-wing`, `date-in-future` and `session-zero-nets`.
+- New warnings for unlikely records: `mark-missing`, `detail-without-value`, `mark-type-missing`, `male-by-brood-patch`, `young-moult-or-brood-patch`, `stage-too-old`, `capture-repeated`, `bird-stage-reversed` and `bird-wing-differs`. `measurement-outlier` replaces `mass-outlier` and `wing-outlier`, and also checks `p8`, `tarsus`, `bill`, `head` and `tail`. New note `method-missing`.
+- The checker prints one line per check with examples, and saves the identifier and the values of each problem with `--csv`. `rules.csv` has a new column `fields`.
+- Extensions: names `moult`, `primary_moult_state`, `brood_size` and `pullus_age`, and the AFRING scale for `body_moult_condition`.
 
 ## v0.2.0-beta
 

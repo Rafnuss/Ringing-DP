@@ -28,7 +28,7 @@
     ["Sex", ["sex", "sex_certainty", "sex_method"]],
     ["Measurements", ["wing", "wing_method", "tarsus", "tarsus_method", "bill", "bill_method", "head", "tail", "mass", "p8"]],
     ["Scores", ["fat_score", "fat_scale", "muscle_score", "muscle_scale", "brood_patch", "brood_patch_scale"]],
-    ["Moult", ["primary_moult", "secondary_moult", "tertial_moult", "tail_moult", "body_moult"]],
+    ["Moult", ["primary_moult", "secondary_moult", "tertial_moult", "tail_moult", "body_moult", "body_moult_scale"]],
     ["Marks", ["marks", "colour_marks", "tag_id"]],
     ["Ringer", ["ringer_id"]],
   ];

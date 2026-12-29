@@ -60,7 +60,7 @@ The checks below complement the column rules of the table schemas. An **error** 
 |---|---|---|---|
 {% for rule in site.data.rules %}| `{{ rule.id }}` | {{ rule.level }} | {{ rule.tables | replace: ",", ", " }} | {{ rule.message }} |
 {% endfor %}
-The rules are SQL queries for DuckDB in [`rules.csv`]({{ site.github.repository_url }}/blob/main/rules.csv), so any software can run the same ones.
+The rules are SQL queries for DuckDB in [`rules.csv`]({{ site.github.repository_url }}/blob/main/rules.csv), so any software can run the same ones. Each query returns the rows that break the rule. The column `fields` lists the columns to show with them; a query can return its own `fields` for a row, and a `detail` to compare the values with.
 
 ## Check the package
 
@@ -71,7 +71,7 @@ python -m pip install -r tests/requirements.txt
 python scripts/validate_package.py example/datapackage.json
 ```
 
-Replace the example path with your own manifest. The command fails only on errors. Add `--csv problems.csv` to save every problem with its table and row; row 1 is the header. The checker uses this checkout’s standard schemas for local, uncompressed CSV files. It checks the Ringing DP part of the manifest, required columns, values, keys and relationships between fields. It does not fetch remote files or validate custom resources. An inline schema lists column rules inside the manifest. The checker compares its standard fields against the original schema and checks the CSV against the original rules, so an extension cannot silently weaken them. Use a Data Package v2 validator for the base profile and project-specific constraints.
+Replace the example path with your own manifest. The command fails only on errors. It prints one line per check, with the number of problems and three examples: the identifier of the record and the values to look at. Notes are only counted; add `--notes` to list them. Add `--csv problems.csv` to save every problem with its table, row, identifier, columns and values; row 1 is the header. The checker uses this checkout’s standard schemas for local, uncompressed CSV files. It checks the Ringing DP part of the manifest, required columns, values, keys and relationships between fields. It does not fetch remote files or validate custom resources. An inline schema lists column rules inside the manifest. The checker compares its standard fields against the original schema and checks the CSV against the original rules, so an extension cannot silently weaken them. Use a Data Package v2 validator for the base profile and project-specific constraints.
 
 ## Ringing schemes
 
