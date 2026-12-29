@@ -53,7 +53,7 @@ def check_inline_schema(name, inline):
 def load_tables(descriptor, files):
     """One DuckDB table per standard table, with all standard columns.
 
-    The table `columns` lists the standard columns of each table and any extra ones in its file. Absent tables are empty. Absent columns and values that break their column's type or pattern are null. `row` is the
+    The table `columns` lists the standard columns of each table and any extra ones in its file. Absent tables are empty. Absent columns and values that break their column's type or pattern are null; `unreadable` lists the columns of the latter in each row. `row` is the
     record number in the file, counting the header as 1.
     """
     db = duckdb.connect()
@@ -71,11 +71,16 @@ def load_tables(descriptor, files):
         names = dict.fromkeys([f["name"] for f in schema["fields"]] + header)
         db.executemany("INSERT INTO columns VALUES (?, ?)", [[name, column] for column in names])
         columns = []
+        unreadable = []
         for f in schema["fields"]:
             value = f["name"] if f["name"] in header else "NULL"
             if pattern := f.get("constraints", {}).get("pattern"):
                 value = f"CASE WHEN regexp_full_match({value}, '{pattern}') THEN {value} END"
-            columns.append(f"TRY_CAST({value} AS {SQL_TYPES.get(f['type'], 'VARCHAR')}) AS {f['name']}")
+            value = f"TRY_CAST({value} AS {SQL_TYPES.get(f['type'], 'VARCHAR')})"
+            columns.append(f"{value} AS {f['name']}")
+            if f["name"] in header:
+                unreadable.append(f"CASE WHEN {f['name']} IS NOT NULL AND {value} IS NULL THEN '{f['name']}' END")
+        columns.append(f"[{', '.join(unreadable)}]::VARCHAR[] AS unreadable")
         source = "source" if header else "(SELECT 1) WHERE false"
         db.execute(f"CREATE TABLE {name} AS SELECT row_number() OVER () + 1 AS row, {', '.join(columns)} FROM {source}")
         db.execute("DROP TABLE IF EXISTS source")

@@ -64,6 +64,7 @@ The R package [ringingdp](https://github.com/Rafnuss/ringingdp) has a function f
 | no session in the record | one session per site and day, with the effort left empty |
 | pullus with *Catching Method* `-` | `catching_method` = `hand` |
 | *Metal Ring Information* `0` | `ring_action` = `none`; the number given by the scheme (such as `NMR…`) goes to `ring_number` |
+| *Third Primary* | `p8`, the same feather numbered from the inside |
 | ring dots | removed |
 | *Species*, *Sex* and *Age* mentioned and concluded | the concluded value |
 | *Primary Moult* with `X` (no such primary) or `V` (old primary in a suspended moult) | a final `X` is dropped, `V` becomes `0` |

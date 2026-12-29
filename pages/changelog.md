@@ -17,6 +17,8 @@ Ringing DP is in beta: fields and values may change between versions. See the [m
 - `fat-score-range` and `brood-patch-score-range` also check the EURING scales (maximum 8 and 5).
 - New warnings: `encounter-before-marking`, `encounter-after-death`, `bird-several-sexes`, `bird-ages-conflict` and `wing-outlier`.
 - `ring-several-birds` ignores ring numbers that are not valid.
+- New `encounter_type` value `unringed` in `captures`, for a bird caught but not ringed, so that catch rates count every bird. `bird_id`, `ring_scheme`, `ring_number` and `ring_action` are now required for all other captures by the new error `ring-missing`, and must be empty for an `unringed` bird (new error `unringed-with-ring`).
+- `third_primary` is no longer a suggested extra column: it is the same feather as `p8`.
 - The checker lists equal errors in a column on one line.
 - Extensions: names `brood_size` and `pullus_age`, and the AFRING scale for `body_moult_condition`.
 

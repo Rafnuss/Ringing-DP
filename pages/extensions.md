@@ -15,7 +15,6 @@ Use the names below for measurements outside the core, so that packages from dif
 
 | Column | Content | EURING |
 |---|---|---|
-| `third_primary` | length of the third primary (from the outside) | Third Primary |
 | `hind_claw` | hind claw length | Hind Claw |
 | `tail_difference` | difference between longest and shortest rectrix | Tail Difference |
 | `bill_depth`, `bill_width` | bill depth and width at the nostrils, or as stated in the metadata | – |

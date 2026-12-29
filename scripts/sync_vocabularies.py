@@ -6,8 +6,8 @@ Each field with a `vocabulary` property gets the values of
 - a single-value field gets `categories` (value + label) and an `enum` constraint;
 - a field with `"multiple": true` (comma-separated values) gets a `pattern` constraint;
 - a field with `vocabulary_subset` (a list of values) gets only those values, in
-  the order of the vocabulary, e.g. `captures.encounter_type` allows `marking` and
-  `recapture` but not `resighting` or `found`, which belong in `reports`.
+  the order of the vocabulary, e.g. `captures.encounter_type` allows `marking`,
+  `recapture` and `unringed` but not `resighting` or `found`, which belong in `reports`.
 
 The vocabulary CSVs are the source; run this after changing one, then commit
 both. The tests fail when the schemas and the vocabularies disagree.
